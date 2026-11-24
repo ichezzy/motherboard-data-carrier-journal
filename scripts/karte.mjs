@@ -14,6 +14,7 @@ import { istFund } from "./geheim.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { symbolFuer, beuteDaten, freischalten, warneOhneGeheimmodus, seiteOeffnen } from "./beute.mjs";
 import { tileRechteck, tokenRechteck, enthaelt, inReichweite } from "./karte-logik.mjs";
+import { charakterVon } from "./leser.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -321,7 +322,7 @@ async function beantworteEinstecken({ tileUuid, tokenUuid }, { user }) {
 
     // Wer dort steht, bekommt es – bei verknüpften Tokens der Charakter dahinter.
     const besitzer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
-    const actor = (tokenDoc.actorLink && tokenDoc.actor) || user.character;
+    const actor = (tokenDoc.actorLink && tokenDoc.actor) || charakterVon(user);
     if (!actor || !actor.testUserPermission(user, besitzer)) throw new Error(L("DATENTRAEGER.Entschluesseln.KeinCharakter"));
 
     const [item] = await actor.createEmbeddedDocuments("Item", [itemDaten]);

@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** Version 0.6 will simplify the gap system (two carrier types, the same five gap categories for both). See *Roadmap*.
+> **Work in progress.** 0.6.0 simplified the gap system: two carrier types, the same five gap categories for both. Next: automatic unlocking and access cards bound to one module (0.6.1), then Cordex levels (0.7). See *Roadmap*.
 
 ## Installation
 
@@ -20,58 +20,54 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 ## Using it
 
-**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type (Anthanen · Signal · Module), write the text, set audio, noise bed and image.
+**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, can carry audio) or **CTC Module** (corporate, no audio) – then write the text and set image, audio and noise bed. Pages of the old type *Signal* load as Anthanen Discs.
 
-**Mark a gap:** Select text → **Mark Gap** → gap, who can read it, an optional DC. The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos.
+**Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, readers). The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a toolbar: *View as* a player, *Readers*, *Result* and **Show…** (pick the roll result, suggested from the last Duality roll in chat), **Enter Result…**, **Loot**.
 
 **Look:** Each type has its own animated skin; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
 
-**Audio:** Everyone can play it in the window, with a quiet noise bed underneath. The GM can *Play for Everyone*.
+**Audio (Anthanen Discs):** Everyone can play it in the window, with a quiet noise bed underneath. The GM can *Play for Everyone*.
 
 ## Marker syntax
 
 ```
-{{untranslated: The front has fallen.}}
 {{untranslated | Clank, @Erinys: Salvage on demand.}}
 {{redacted | DC 18: Name of the client}}
+{{overwritten: The debt is open >> The debt is settled}}
 {{locked | Level 2: Balance 12 Kn >> Version 3.0 required}}
-{{cutoff}}
+{{corrupted: Westhalde}}
+{{corrupted}}
 ```
 
-- `{{ gap | readers : text >> replacement }}` – only gap and text are required.
+- `{{ category | readers : text >> replacement }}` – only category and text are required; `{{corrupted}}` needs no text.
 - **Readers** (one rule is enough): `Clank` = ancestry · `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+.
-- `>> replacement` for crosstalk, overwritten, locked (default *Version 3.0 required*) and infested.
-- Gap words are English; the old German words still work. Case doesn't matter. A marker stays inside one paragraph. Foundry syntax (`[[/r …]]`, `@UUID[…]{…}`) may appear inside.
+- `>> replacement` for overwritten and locked (default *Version 3.0 required*).
+- Older words still work and map onto the five categories: decayed, cutoff, infested → corrupted · static → redacted · crosstalk → overwritten · foreign → untranslated, plus the German words. Case doesn't matter. A marker stays inside one paragraph. Foundry syntax (`[[/r …]]`, `@UUID[…]{…}`) may appear inside.
 
-| Gap | Who can't read it sees | Opens by roll without own DC |
-|---|---|---|
-| untranslated · foreign | Cordex glyphs | – |
-| decayed | dark gap (missing for everyone) | never |
-| infested | blue, flickering, stuttering text | – |
-| static | noise ░▒▓ | page Difficulty |
-| crosstalk | the replacement (jingle) | page Difficulty |
-| cutoff | nothing from here on | only with own DC |
-| locked | the message box | page Difficulty |
-| redacted | black bars | page Difficulty |
-| overwritten | only the replacement | only with own DC |
-| corrupted | character garbage | only with own DC |
+| Category | Anthanen Disc shows | CTC Module shows | Opens |
+|---|---|---|---|
+| corrupted | dark gap | character garbage | never – lost for everyone; without text everything after it is lost |
+| overwritten | the replacement (or nothing) – nobody notices | same | decryption total ≥ page Difficulty + 5 (or own DC); then marked as *restored* |
+| redacted | noise ░▒▓ | black bars | decryption total ≥ page Difficulty (or own DC) |
+| locked | the message box | same | access card of the level, or by roll (page Difficulty or own DC) – meant for CTC Modules |
+| untranslated | Cordex glyphs | same | Clank and the readers you set – meant for Anthanen Discs |
 
 **Cordex glyphs:** an own script built from parts (40 glyphs), drawn as SVG with a circuit trace under each word. A whole word becomes 2–5 glyphs, so it can't be decoded letter by letter.
 
 ## Decrypting
 
-Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; **Share with Everyone** shares it. The roll total is compared against every passage's DC.
+Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** with their character – the assigned one, or else a character they own (the selected token's, if several) → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; **Share with Everyone** shares it. The roll total is compared against every passage's DC.
 
 | Result | Consequence for the data carrier |
 |---|---|
 | Critical Success / Success with Hope | none |
 | Success with Fear | **Cost** – only the GM sees the text from the *Cost* field |
-| Failure with Hope | one passage decays for everyone; the roller gets the *Hint* |
+| Failure with Hope | one passage becomes corrupted for everyone; the roller gets the *Hint* |
 | Failure with Fear | destroyed – unreadable for everyone |
 
-**Dice at the table:** **Enter Result…** lets the GM record a physical roll (character, total, Hope/Fear/Critical) with the same consequences.
+**Dice at the table:** **Enter Result…** lets the GM record a physical roll (character, total, Hope/Fear/Critical) with the same consequences; the character's players get the result as a whisper. A result counts as *their own* for every player who owns the character.
 
 ## Findings, loot, the map
 
@@ -109,6 +105,7 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 1. ✔ Page type, markers, per-reader view, Clank rule, audio
 2. ✔ Skins, hologram window, Cordex glyphs, noise bed, read levels from the Duality result
 3. ✔ Secret Mode, decryption roll with consequences, Findings, loot, map, DC per passage, manual results, access cards (0.5.2)
-4. **0.6 – simplification:** two types (*Anthanen Disc* with audio, always in Cordex · *CTC Module* without audio; Signal pages become Anthanen discs), the same gap categories for both (corrupted · overwritten · redacted · locked · untranslated), automatic unlocking when a character receives the item, a player inbox folder, access cards bound to one module
-5. **0.7 – Cordex:** Cordex level 0–3 per character (set by the GM, Clanks start at 1), Translate roll, compendium with the Cordex feature
+4. ✔ **0.6.0 – simplification:** two types (*Anthanen Disc* with audio · *CTC Module* without audio; Signal pages become Anthanen Discs), the same five categories for both, overwritten restorable by roll, characters by ownership, whispered manual results
+   **0.6.1:** automatic unlocking when a character receives the item, a player inbox folder, access cards bound to one module
+5. **0.7 – Cordex:** Anthanen Discs always in Cordex; Cordex level 0–3 per character (set by the GM, Clanks start at 1), Translate roll, compendium with the Cordex feature
 6. Later: text from audio (forced alignment), gaps in the audio per listener

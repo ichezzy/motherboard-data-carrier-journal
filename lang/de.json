@@ -9,15 +9,14 @@
   "DATENTRAEGER": {
     "Sheet": "Datenträger",
     "Art": {
-      "anthanen": "Anthanen",
-      "signal": "Signal",
-      "modul": "Modul"
+      "anthanen": "Anthanen Disc",
+      "modul": "CTC Module"
     },
     "Daten": {
       "FIELDS": {
         "art": {
           "label": "Art",
-          "hint": "Bestimmt die Optik und welche Lücken der Markier-Dialog anbietet."
+          "hint": "Bestimmt die Optik und welche Kategorien der Markier-Dialog zuerst anbietet. Anthanen Discs können Audio haben, CTC Modules nicht."
         },
         "text": {
           "label": "Text",
@@ -37,7 +36,7 @@
         },
         "preis": {
           "label": "Preis bei Success with Fear",
-          "hint": "Nur du siehst ihn, wenn ein Spieler mit Success with Fear entschlüsselt. Leer = Standard je Art (Anthanen: das Motherboard hört mit · Signal: der Sender peilt zurück · Modul: PHI protokolliert)."
+          "hint": "Nur du siehst ihn, wenn ein Spieler mit Success with Fear entschlüsselt. Leer = Standard je Art (Anthanen Disc: das Motherboard hört mit · CTC Module: PHI protokolliert)."
         },
         "hinweis": {
           "label": "Hinweis bei Failure with Hope",
@@ -46,7 +45,7 @@
         "entschluesseln": {
           "trait": {
             "label": "Trait",
-            "hint": "Womit entschlüsselt wird. Standard: Knowledge bei Anthanen, Instinct bei Signal, Finesse bei Modul."
+            "hint": "Womit entschlüsselt wird. Standard: Knowledge bei Anthanen Discs, Finesse bei CTC Modules."
           },
           "difficulty": {
             "label": "Difficulty",
@@ -60,12 +59,12 @@
       }
     },
     "Bearbeiten": {
-      "LueckenDieserArt": "Lücken dieser Art",
+      "LueckenDieserArt": "Kategorien dieser Art",
       "Markierungen": "Markierungen",
       "KeineMarkierungen": "Noch keine Markierungen.",
       "NachSpeichern": "Stand nach dem letzten Speichern.",
       "Niemand": "nur GM",
-      "Syntax": "Syntax: {{Art | Leser: Text >> Ersatz}} – Leser: Clank (Ancestry), @Name (Charakter), Success with Hope (Lesestufe). {{abgerissen}} schneidet ab hier ab."
+      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren."
     },
     "Stufe": {
       "Label": "Ergebnis",
@@ -84,30 +83,32 @@
       "Knopf": "Lücke markieren",
       "Titel": "Lücke markieren",
       "Auswahl": "Ausgewählt",
-      "ArtDerLuecke": "Art der Lücke",
+      "ArtDerLuecke": "Kategorie",
       "Ersatz": "Ersatztext",
-      "ErsatzHinweis": "Nur bei übersprochen, überschrieben, gesperrt und befallen: Wer nicht lesen kann, sieht ihn statt des Originals.",
-      "WerLiest": "Wer kann lesen? Eine Regel reicht.",
-      "Ancestry": "Ancestry",
-      "AncestryHinweis": "Mehrere mit Komma trennen.",
       "Charaktere": "Charaktere",
       "KeineCharaktere": "Keine Charaktere in dieser Welt.",
       "Stufe": "Lesbar ab Ergebnis",
       "StufeKeine": "– keine Lesestufe –",
-      "StufeHinweis": "Wird für alle lesbar, wenn du beim Zeigen dieses oder ein besseres Ergebnis wählst.",
-      "ZerfallenHinweis": "Bei „zerfallen“ fehlt die Stelle für alle.",
       "Ok": "Markieren",
       "Abbrechen": "Abbrechen",
       "KeinEditor": "Der Editor ist noch nicht bereit. Klick einmal in den Text und versuch es noch mal.",
-      "NichtLeer": "Markiere zuerst ein Stück Text. Nur „abgerissen“ und „zerfallen“ gehen ohne.",
+      "NichtLeer": "Markiere zuerst ein Stück Text. Nur „corrupted“ geht ohne – dann ist ab hier alles verloren.",
       "EinAbsatz": "Eine Markierung muss innerhalb eines Absatzes bleiben.",
-      "Andere": "Andere Lücken",
+      "Andere": "Andere Kategorien",
       "DC": "DC",
       "DCLeer": "Difficulty der Seite",
-      "DCHinweis": "Öffnet die Stelle für jeden, der mit mindestens diesem Gesamtwert entschlüsselt. Leer: locked, redacted, static und crosstalk nehmen die Difficulty der Seite; andere Lücken gehen per Wurf nicht auf.",
       "Karte": "Zugangskarte",
-      "KarteKeine": "– keine –",
-      "KarteHinweis": "Öffnet die Stelle ohne Wurf für jeden, der eine Karte mit mindestens diesem Level trägt. Mit Aussteller zählen nur dessen Karten."
+      "KarteKeine": "– keine, nur per Wurf –",
+      "ErsatzLeer": "nichts – einfach ausgelassen",
+      "ClankLiest": "Clank kann es lesen",
+      "DCLeerPlus": "Difficulty der Seite + 5",
+      "Hinweis": {
+        "corrupted": "Für alle verloren – lässt sich nicht öffnen. Ohne markierten Text ist ab dieser Stelle alles verloren.",
+        "overwritten": "Spieler sehen den Ersatz (oder nichts) und merken es nicht. Ein Entschlüsseln mit Difficulty der Seite + 5 – oder deinem DC – stellt das Original wieder her.",
+        "redacted": "Sichtbar verborgen: Rauschen auf Anthanen Discs, Balken auf CTC Modules. Öffnet sich mit einem Gesamtwert ab der Difficulty der Seite – oder deinem DC.",
+        "locked": "Für CTC Modules gedacht. Öffnet sich mit einer Zugangskarte dieses Levels oder per Wurf (Difficulty der Seite oder dein DC).",
+        "untranslated": "Cordex. Lesbar für Clank und die Charaktere, die du ankreuzt."
+      }
     },
     "Ansicht": {
       "Als": "Ansicht",
@@ -117,24 +118,29 @@
       "FuerAlle": "Für alle abspielen",
       "StoppAlle": "Für alle stoppen",
       "GmNotiz": "GM-Notiz",
-      "SignalVerloren": "– Signal verloren –",
       "FuerDichLesbar": "Für dich lesbar",
       "SoSiehtEs": "So sieht es {name}",
       "LiestAls": "liest als {name}",
       "Lesbar": "lesbar",
-      "Abgerissen": "abgerissen – ab hier fehlt alles",
+      "Abgerissen": "corrupted – ab hier ist alles verloren",
       "NeuAufbauen": "Neu aufbauen",
       "Rauschen": "Rauschen",
       "Cordex": "Cordex",
-      "LaeuftFuerAlle": "Läuft für alle"
+      "LaeuftFuerAlle": "Läuft für alle",
+      "Wiederhergestellt": "Wiederhergestellt – diese Stelle war überschrieben",
+      "Abbruch": {
+        "anthanen": "– das Licht erlischt; mehr lässt sich nicht lesen –",
+        "modul": "▌ ENDE DER LESBAREN DATEN"
+      }
     },
     "Warnung": {
       "UnbekannteArt": "Unbekannte Lücke „{art}“ – Spieler sehen hier eine dunkle Lücke.",
       "UeberAbsatz": "Geht über mehrere Absätze – besser je Absatz markieren.",
       "UnbekannterCharakter": "Kein Charakter „{name}“ gefunden.",
       "UnbekannteAncestry": "Kein Charakter mit der Ancestry „{name}“ gefunden.",
-      "ZerfallenOhneLeser": "„zerfallen“ fehlt für alle – die Leser werden ignoriert.",
-      "LeerText": "Kein Text markiert."
+      "ZerfallenOhneLeser": "„corrupted“ ist für alle verloren – die Leser werden ignoriert.",
+      "LeerText": "Kein Text markiert.",
+      "FalscheArt": "„{kategorie}“ ist für die Art {art} gedacht."
     },
     "Leser": {
       "Titel": "Leser",
@@ -160,7 +166,7 @@
       "Fenster": {
         "Name": "Journalfenster",
         "Hint": "Wie das Journalfenster aussieht, wenn es einen Datenträger zeigt.",
-        "art": "Je nach Art (Anthanen als Hologramm)",
+        "art": "Je nach Art (Anthanen Discs als Hologramm)",
         "holo": "Immer als Hologramm",
         "normal": "Normales Journal"
       },
@@ -271,26 +277,24 @@
       "ZuruecksetzenFrage": "Ergebnis, Entschlüsseln-Versuch und alle Schäden werden entfernt – der Datenträger ist wieder wie neu.",
       "PreisTitel": "Success with Fear – der Preis",
       "Verstanden": "Verstanden",
-      "ZerfallenTip": "beim Entschlüsseln zerfallen",
+      "ZerfallenTip": "beim Entschlüsseln korrumpiert",
       "Preis": {
         "anthanen": "Das Motherboard hört mit. Etwas antwortet – vielleicht nicht jetzt, aber es weiß, wer gelesen hat.",
-        "signal": "Der Sender peilt zurück. Wer da sendet, weiß jetzt, wo ihr seid.",
         "modul": "PHI protokolliert den Zugriff. Die Kennung des Lesegeräts ist gemeldet."
       },
       "Folge": {
         "zerstoert": "Der Datenträger ist zerstört.",
-        "zerfallen": "Eine Stelle ist zerfallen.",
+        "zerfallen": "Eine Stelle ist jetzt korrumpiert.",
         "preis": ""
       },
       "Ergebnis": {
         "lesbar": "Entschlüsselt: {stufe}.",
         "preis": "Entschlüsselt: {stufe}. Der Zugriff ist nicht unbemerkt geblieben.",
-        "zerfallen": "{stufe}: Ein Stück des Trägers ist zerfallen.",
+        "zerfallen": "{stufe}: Ein Stück des Trägers ist jetzt korrumpiert.",
         "zerstoert": "{stufe}: Der Datenträger ist zerstört."
       },
       "Kaputt": {
         "anthanen": "Der Takt bricht. Blaues Licht frisst die Zeilen.",
-        "signal": "– Signal verloren –",
         "modul": "DATENTRÄGER BESCHÄDIGT · LESEN NICHT MÖGLICH"
       }
     },
@@ -308,7 +312,6 @@
       "OhneGeheimmodus": "Ohne Geheimmodus kann ein Spieler den ganzen Text über die Entwicklerkonsole lesen.",
       "Beschreibung": {
         "anthanen": "Eine flache, runde Scheibe aus dunklem Metall. Auf ihr liegt kein Staub.",
-        "signal": "Ein Mitschnitt aus dem Puffer eines Masts.",
         "modul": "Ein graues Plättchen, kaum größer als ein Fingerglied, an einer Kante blanke Kontakte."
       }
     },
@@ -346,7 +349,8 @@
       "Ok": "Eintragen",
       "KeinTotal": "Bitte den Gesamtwert eintragen.",
       "SchonVersucht": "An diesem Datenträger gibt es schon einen Versuch – erst zurücksetzen.",
-      "Marke": "von Hand eingetragen"
+      "Marke": "von Hand eingetragen",
+      "Chat": "{name} – „{seite}“: {stufe} ({total} gegen {difficulty}), vom GM eingetragen."
     },
     "Freischalten": {
       "Gm": "{name} kann jetzt „{seite}“ lesen.",

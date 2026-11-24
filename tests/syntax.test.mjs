@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import { zerlege, luecken, erkenneLuecke, leseLeser, markierungsRahmen, falte } from "../scripts/syntax.mjs";
 
 test("Umlaute und Schreibweisen der Lücken", () => {
-  assert.equal(erkenneLuecke("unübersetzt"), "unübersetzt");
-  assert.equal(erkenneLuecke("Unuebersetzt"), "unübersetzt");
-  assert.equal(erkenneLuecke("  GESCHWAERZT "), "geschwärzt");
-  assert.equal(erkenneLuecke("beschaedigt"), "beschädigt");
+  assert.equal(erkenneLuecke("unübersetzt"), "untranslated");
+  assert.equal(erkenneLuecke("Unuebersetzt"), "untranslated");
+  assert.equal(erkenneLuecke("  GESCHWAERZT "), "redacted");
+  assert.equal(erkenneLuecke("beschaedigt"), "corrupted");
   assert.equal(erkenneLuecke("unübersezt"), null);
 });
 
 test("einfache Markierung ohne Leser", () => {
   const [l] = luecken("<p>Front {{unübersetzt: ist gefallen}}.</p>");
-  assert.equal(l.art, "unübersetzt");
+  assert.equal(l.art, "untranslated");
   assert.equal(l.inhalt, "ist gefallen");
   assert.deepEqual(l.leser, []);
   assert.equal(l.gueltig, true);
@@ -70,7 +70,7 @@ test("Formatierung im markierten Text", () => {
 
 test("abgerissen ohne Text", () => {
   const [l] = luecken("<p>Melder unterwegs. Antwort erb{{abgerissen}}eten.</p>");
-  assert.equal(l.art, "abgerissen");
+  assert.equal(l.art, "corrupted", "cutoff is corrupted without text since 0.6.0");
   assert.equal(l.inhalt, "");
 });
 
@@ -101,32 +101,37 @@ test("leseLeser ignoriert Leeres", () => {
 });
 
 test("Rahmen für den Markier-Knopf – schreibt die englischen Wörter", () => {
-  const r = markierungsRahmen({ art: "unübersetzt", ancestries: ["Clank"], charaktere: ["Erinys"] });
+  const r = markierungsRahmen({ art: "untranslated", ancestries: ["Clank"], charaktere: ["Erinys"] });
   assert.equal(r.vor, "{{untranslated | Clank, @Erinys: ");
   assert.equal(r.nach, "}}");
-  const g = markierungsRahmen({ art: "gesperrt", ersatz: "Version 3.0 required" });
+  const g = markierungsRahmen({ art: "locked", ersatz: "Version 3.0 required" });
   assert.equal(g.vor + "Balance" + g.nach, "{{locked: Balance >> Version 3.0 required}}");
-  assert.equal(markierungsRahmen({ art: "abgerissen", ancestries: ["Clank"] }).ohneText, "{{cutoff | Clank}}");
+  assert.equal(markierungsRahmen({ art: "corrupted" }).ohneText, "{{corrupted}}");
 });
 
-test("Englische und alte deutsche Wörter meinen dieselbe Lücke", () => {
-  const paare = [["untranslated", "unübersetzt"], ["decayed", "zerfallen"], ["infested", "befallen"],
-    ["static", "verrauscht"], ["crosstalk", "übersprochen"], ["cutoff", "abgerissen"], ["foreign", "fremd"],
-    ["locked", "gesperrt"], ["redacted", "geschwärzt"], ["overwritten", "überschrieben"], ["corrupted", "beschädigt"]];
-  for (const [en, de] of paare) {
-    assert.equal(erkenneLuecke(en), de, en);
-    assert.equal(erkenneLuecke(de), de, de);
-    assert.equal(erkenneLuecke(en.toUpperCase()), de, en.toUpperCase());
+test("Alle alten Wörter landen in einer der fünf Kategorien (0.6.0)", () => {
+  const erwartet = {
+    untranslated: ["untranslated", "unübersetzt", "foreign", "fremd"],
+    locked: ["locked", "gesperrt"],
+    redacted: ["redacted", "geschwärzt", "static", "verrauscht"],
+    overwritten: ["overwritten", "überschrieben", "crosstalk", "übersprochen"],
+    corrupted: ["corrupted", "beschädigt", "korrumpiert", "decayed", "zerfallen", "cutoff", "abgerissen", "infested", "befallen"]
+  };
+  for (const [kategorie, woerter] of Object.entries(erwartet)) {
+    for (const wort of woerter) {
+      assert.equal(erkenneLuecke(wort), kategorie, wort);
+      assert.equal(erkenneLuecke(wort.toUpperCase()), kategorie, wort.toUpperCase());
+    }
   }
   const [l] = luecken("{{Locked | Clank: Balance >> Version 3.0 required}}");
-  assert.equal(l.art, "gesperrt");
+  assert.equal(l.art, "locked");
   assert.equal(l.ersatz, "Version 3.0 required");
 });
 
 test("Rahmen und Parser passen zusammen", () => {
-  const r = markierungsRahmen({ art: "überschrieben", charaktere: ["Vanya"], ersatz: "Schuld offen" });
+  const r = markierungsRahmen({ art: "overwritten", charaktere: ["Vanya"], ersatz: "Schuld offen" });
   const [l] = luecken(`<p>${r.vor}Schuld beglichen${r.nach.replace(">>", "&gt;&gt;")}</p>`);
-  assert.equal(l.art, "überschrieben");
+  assert.equal(l.art, "overwritten");
   assert.equal(l.inhalt, "Schuld beglichen");
   assert.equal(l.ersatz, "Schuld offen");
   assert.deepEqual(l.leser, [{ art: "charakter", name: "Vanya" }]);

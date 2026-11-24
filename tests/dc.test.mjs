@@ -14,9 +14,9 @@ test("„DC n“ ist eine Leser-Regel", () => {
 });
 
 test("Markier-Knopf schreibt den DC vorne hin", () => {
-  const r = markierungsRahmen({ art: "geschwärzt", dc: 18, ancestries: ["Clank"] });
+  const r = markierungsRahmen({ art: "redacted", dc: 18, ancestries: ["Clank"] });
   assert.equal(r.vor, "{{redacted | DC 18, Clank: ");
-  assert.equal(markierungsRahmen({ art: "gesperrt", dc: null }).vor, "{{locked: ");
+  assert.equal(markierungsRahmen({ art: "locked", dc: null }).vor, "{{locked: ");
 });
 
 test("Welcher DC gilt", () => {

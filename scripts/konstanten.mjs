@@ -14,61 +14,64 @@ export const SEITEN_TYP = `${MODUL_ID}.datentraeger`;
 /** Kanal für den Modul-Socket (braucht "socket": true in module.json). */
 export const SOCKET = `module.${MODUL_ID}`;
 
-/** Die drei Arten von Datenträgern. */
-export const ARTEN = ["anthanen", "signal", "modul"];
-
-/** Welche Lücken zu welcher Art gehören (Reihenfolge = Reihenfolge im Dialog). */
-export const LUECKEN = {
-  anthanen: ["unübersetzt", "zerfallen", "befallen"],
-  signal: ["verrauscht", "übersprochen", "abgerissen", "fremd"],
-  modul: ["gesperrt", "geschwärzt", "überschrieben", "beschädigt"]
-};
-
-export const ALLE_LUECKEN = Object.values(LUECKEN).flat();
+/**
+ * The two data carrier types (0.6.0). Pages of the old type "signal" load as "anthanen"
+ * (DatentraegerDaten.migrateData) – their audio stays.
+ */
+export const ARTEN = ["anthanen", "modul"];
 
 /**
- * Das englische Wort jeder Lücke – so steht sie im Text und in der Oberfläche.
- * Intern bleiben die deutschen Namen (CSS, Flags); der Parser versteht beide.
+ * The five gap categories (0.6.0) – the same for every type; only the look differs.
+ *  corrupted    – lost for everyone; without text everything after the marker is lost
+ *  overwritten  – silently replaced; a strong roll restores the original
+ *  redacted     – visibly blacked out (noise on Anthanen discs); opens by roll
+ *  locked       – CTC Modules: opens with an access card or by roll
+ *  untranslated – Anthanen Discs: Cordex
  */
-export const LUECKEN_WORT = {
-  "unübersetzt": "untranslated",
-  zerfallen: "decayed",
-  befallen: "infested",
-  verrauscht: "static",
-  "übersprochen": "crosstalk",
-  abgerissen: "cutoff",
-  fremd: "foreign",
-  gesperrt: "locked",
-  "geschwärzt": "redacted",
-  "überschrieben": "overwritten",
-  "beschädigt": "corrupted"
+export const KATEGORIEN = ["corrupted", "overwritten", "redacted", "locked", "untranslated"];
+
+/** Which categories the marking dialog offers per type (order = dialog order). */
+export const KATEGORIEN_JE_ART = {
+  anthanen: ["untranslated", "redacted", "overwritten", "corrupted"],
+  modul: ["locked", "redacted", "overwritten", "corrupted"]
 };
 
-/** Anzeige-Wort einer Lücke (unbekannte bleiben, wie sie sind). */
+/** Categories meant for one type only – the checklist warns elsewhere, rendering still works. */
+export const NUR_FUER_ART = { locked: "modul", untranslated: "anthanen" };
+
+/** Older words (German and pre-0.6.0 English) → category. The parser understands all of them. */
+export const ALTE_WOERTER = {
+  "unübersetzt": "untranslated", fremd: "untranslated", foreign: "untranslated",
+  gesperrt: "locked",
+  "geschwärzt": "redacted", verrauscht: "redacted", static: "redacted",
+  "überschrieben": "overwritten", "übersprochen": "overwritten", crosstalk: "overwritten",
+  "beschädigt": "corrupted", korrumpiert: "corrupted", zerfallen: "corrupted", decayed: "corrupted",
+  abgerissen: "corrupted", cutoff: "corrupted", befallen: "corrupted", infested: "corrupted"
+};
+
+/** Display word of a category (the category key is already the English word). */
 export function lueckenWort(art) {
-  return LUECKEN_WORT[art] ?? art;
+  return art;
 }
 
-/** Lücken, bei denen hinter `>>` ein Ersatztext stehen kann. */
-export const MIT_ERSATZ = new Set(["übersprochen", "überschrieben", "gesperrt", "befallen"]);
+/** Categories that take a replacement text after `>>`. */
+export const MIT_ERSATZ = new Set(["overwritten", "locked"]);
 
 /**
- * Lücken, die ein Entschlüsseln-Wurf öffnet, auch ohne eigene Regel:
- * Ohne „DC n“ an der Stelle gilt die Difficulty der Seite (Schritt 1, 0.5.0).
- * corrupted, decayed, cutoff und overwritten öffnen nur mit einem DC, den der GM setzt.
+ * Categories a decryption roll opens without a rule of their own:
+ * default DC = page Difficulty + this surcharge. A passage's own `DC n` always wins.
  */
-export const DC_STANDARD = new Set(["gesperrt", "geschwärzt", "verrauscht", "übersprochen"]);
+export const DC_AUFSCHLAG = { redacted: 0, locked: 0, overwritten: 5 };
 
-/** Lücken, die für alle fehlen – Leser-Regeln werden ignoriert. */
-export const OHNE_LESER = new Set(["zerfallen"]);
+/** Categories that are lost for everyone – reader rules are ignored. */
+export const OHNE_LESER = new Set(["corrupted"]);
 
-/** Lücken, die auch ohne markierten Text Sinn ergeben: `{{abgerissen}}`, `{{zerfallen}}`. */
-export const OHNE_TEXT = new Set(["abgerissen", "zerfallen"]);
+/** Categories that make sense without marked text: `{{corrupted}}` = everything after is lost. */
+export const OHNE_TEXT = new Set(["corrupted"]);
 
-/** Ersatztext, wenn keiner angegeben ist. */
+/** Replacement text when none is given. */
 export const STANDARD_ERSATZ = {
-  gesperrt: "Version 3.0 required",
-  übersprochen: "♪ … ♪"
+  locked: "Version 3.0 required"
 };
 
 /**
@@ -107,7 +110,7 @@ export const QUERY = {
 export const TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
 
 /** Welcher Trait zum Entschlüsseln passt, wenn die Seite nichts anderes sagt. */
-export const STANDARD_TRAIT = { anthanen: "knowledge", signal: "instinct", modul: "finesse" };
+export const STANDARD_TRAIT = { anthanen: "knowledge", modul: "finesse" };
 
 export const STANDARD_DIFFICULTY = 12;
 

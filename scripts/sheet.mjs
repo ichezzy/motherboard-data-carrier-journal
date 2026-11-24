@@ -1,12 +1,12 @@
-import { MODUL_ID, LUECKEN, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
+import { MODUL_ID, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
 import { luecken, htmlZuText, falte } from "./syntax.mjs";
 import { beschreibeLeser } from "./sicht.mjs";
-import { spielerCharaktere, erkannteAncestries } from "./leser.mjs";
+import { spielerCharaktere, erkannteAncestries, meinCharakter } from "./leser.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
 import { markiereAuswahl } from "./markieren.mjs";
 import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } from "./audio.mjs";
 import { stufenOptionen, zeigenDialog } from "./zeigen.mjs";
-import { stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer } from "./seite.mjs";
+import { stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch } from "./seite.mjs";
 import { starteAufbau } from "./animation.mjs";
 import { starteRauschen, setzeRauschStaerke, stoppeRauschen } from "./rauschen.mjs";
 import { fnv1a, cordexAufloesen } from "./cordex.mjs";
@@ -100,7 +100,9 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       istGM: game.user.isGM,
       artLabel: L(`DATENTRAEGER.Art.${system.art}`),
       ueberschrift: Math.min(Math.max(Number(this.document.title?.level) || 1, 1), 6),
-      audio: system.audio || null,
+      // Audio only on Anthanen discs (0.6.0); a CTC Module keeps its file but doesn't play it.
+      audio: system.art === "anthanen" ? (system.audio || null) : null,
+      mitAudio: system.art === "anthanen",
       bild: system.bild || null
     });
     if (this.isView) await this._bereiteAnsicht(context);
@@ -125,7 +127,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     try {
       if (istGM) sicht = await sichtFuer(page, alsUser ?? game.user);
       else if (istVerschluesselt(page)) sicht = await sichtVomGM(page); // Geheimmodus: nur der GM kennt den Text
-      else sicht = await sichtFuer(page, game.user);
+      else sicht = await sichtFuer(page, game.user, { actorId: meinCharakter()?.id ?? null });
     } catch (err) {
       context.fehler = err.message;
     }
@@ -141,7 +143,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.wurf = { trait: L(`DATENTRAEGER.Trait.${trait}`), difficulty };
 
     if (!istGM) {
-      const eigener = Boolean(versuch && (versuch.userId === game.user.id || versuch.actorId === game.user.character?.id));
+      const eigener = istEigenerVersuch(versuch, game.user);
       context.entschluesselnMoeglich = !entschluesselnSperre(page);
       context.freigebenMoeglich = eigener && !versuch.geteilt && !zustand.zerstoert;
       if (versuch) {
@@ -203,7 +205,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     }
     context.edit = daten;
     context.geheimAn = geheimmodusAn();
-    context.lueckenHilfe = (LUECKEN[system.art] ?? []).map(lueckenWort).join(" · ");
+    context.lueckenHilfe = (KATEGORIEN_JE_ART[system.art] ?? []).map(lueckenWort).join(" · ");
 
     const { difficulty } = wurfVon(page);
     const charaktere = spielerCharaktere();
@@ -232,6 +234,9 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     if (l.ueberBlock) w.push(L("DATENTRAEGER.Warnung.UeberAbsatz"));
     if (l.gueltig && !l.inhalt && !OHNE_TEXT.has(l.art)) w.push(L("DATENTRAEGER.Warnung.LeerText"));
     if (OHNE_LESER.has(l.art) && l.leser.length) w.push(L("DATENTRAEGER.Warnung.ZerfallenOhneLeser"));
+    if (l.gueltig && NUR_FUER_ART[l.art] && NUR_FUER_ART[l.art] !== seitenArt) {
+      w.push(F("DATENTRAEGER.Warnung.FalscheArt", { kategorie: l.art, art: L(`DATENTRAEGER.Art.${NUR_FUER_ART[l.art]}`) }));
+    }
     for (const regel of l.leser) {
       if (regel.art === "charakter" && !namen.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannterCharakter", { name: regel.name }));
       if (regel.art === "ancestry" && !ancestries.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannteAncestry", { name: regel.name }));

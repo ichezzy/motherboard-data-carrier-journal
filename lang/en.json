@@ -9,15 +9,14 @@
   "DATENTRAEGER": {
     "Sheet": "Data Carrier",
     "Art": {
-      "anthanen": "Anthanen",
-      "signal": "Signal",
-      "modul": "Module"
+      "anthanen": "Anthanen Disc",
+      "modul": "CTC Module"
     },
     "Daten": {
       "FIELDS": {
         "art": {
           "label": "Type",
-          "hint": "Sets the look and which gaps the marking dialog offers."
+          "hint": "Sets the look and which gap categories the marking dialog offers first. Anthanen Discs can carry audio, CTC Modules can't."
         },
         "text": {
           "label": "Text",
@@ -37,7 +36,7 @@
         },
         "preis": {
           "label": "Cost on Success with Fear",
-          "hint": "Only you see it when a player decrypts with Success with Fear. Empty = default per type (Anthanen: the Motherboard is listening · Signal: the transmitter traces back · Module: PHI logs the access)."
+          "hint": "Only you see it when a player decrypts with Success with Fear. Empty = default per type (Anthanen Disc: the Motherboard is listening · CTC Module: PHI logs the access)."
         },
         "hinweis": {
           "label": "Hint on Failure with Hope",
@@ -46,7 +45,7 @@
         "entschluesseln": {
           "trait": {
             "label": "Trait",
-            "hint": "The trait used to decrypt. Default: Knowledge for Anthanen, Instinct for Signal, Finesse for Module."
+            "hint": "The trait used to decrypt. Default: Knowledge for Anthanen Discs, Finesse for CTC Modules."
           },
           "difficulty": {
             "label": "Difficulty",
@@ -60,12 +59,12 @@
       }
     },
     "Bearbeiten": {
-      "LueckenDieserArt": "Gaps for this type",
+      "LueckenDieserArt": "Categories for this type",
       "Markierungen": "Markers",
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{gap | reader: text >> replacement}} – readers: Clank (ancestry), @Name (character), Success with Hope (read level). {{cutoff}} cuts off everything after it."
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost."
     },
     "Stufe": {
       "Label": "Result",
@@ -84,30 +83,32 @@
       "Knopf": "Mark Gap",
       "Titel": "Mark Gap",
       "Auswahl": "Selected",
-      "ArtDerLuecke": "Gap",
+      "ArtDerLuecke": "Category",
       "Ersatz": "Replacement Text",
-      "ErsatzHinweis": "Only for crosstalk, overwritten, locked and infested: whoever can't read it sees this instead of the original.",
-      "WerLiest": "Who can read it? One rule is enough.",
-      "Ancestry": "Ancestry",
-      "AncestryHinweis": "Separate several with commas.",
       "Charaktere": "Characters",
       "KeineCharaktere": "No characters in this world.",
       "Stufe": "Readable from Result",
       "StufeKeine": "– no read level –",
-      "StufeHinweis": "Becomes readable for everyone when you show this result or a better one.",
-      "ZerfallenHinweis": "A “decayed” gap is missing for everyone.",
       "Ok": "Mark",
       "Abbrechen": "Cancel",
       "KeinEditor": "The editor isn't ready yet. Click into the text once and try again.",
-      "NichtLeer": "Select some text first. Only “cutoff” and “decayed” work without it.",
+      "NichtLeer": "Select some text first. Only “corrupted” works without – then everything after it is lost.",
       "EinAbsatz": "A marker has to stay within one paragraph.",
-      "Andere": "Other gaps",
+      "Andere": "Other categories",
       "DC": "DC",
       "DCLeer": "page Difficulty",
-      "DCHinweis": "Opens the passage for whoever decrypts with at least this total. Empty: locked, redacted, static and crosstalk use the page Difficulty; other gaps don't open by rolling.",
       "Karte": "Access Card",
-      "KarteKeine": "– none –",
-      "KarteHinweis": "Opens the passage for anyone carrying a card of at least this level, without a roll. With an issuer, only that issuer's cards count."
+      "KarteKeine": "– none, only by roll –",
+      "ErsatzLeer": "nothing – simply left out",
+      "ClankLiest": "Clank can read it",
+      "DCLeerPlus": "page Difficulty + 5",
+      "Hinweis": {
+        "corrupted": "Lost for everyone – it can't be opened. Without selected text, everything after this point is lost.",
+        "overwritten": "Players see the replacement (or nothing) and don't notice. A decryption total of page Difficulty + 5 – or your DC – restores the original.",
+        "redacted": "Visibly hidden: noise on Anthanen Discs, black bars on CTC Modules. Opens with a decryption total of the page Difficulty – or your DC.",
+        "locked": "Meant for CTC Modules. Opens with an access card of this level, or by roll (page Difficulty or your DC).",
+        "untranslated": "Cordex. Readable for Clank and the characters you tick."
+      }
     },
     "Ansicht": {
       "Als": "View as",
@@ -117,24 +118,29 @@
       "FuerAlle": "Play for Everyone",
       "StoppAlle": "Stop for Everyone",
       "GmNotiz": "GM Note",
-      "SignalVerloren": "– signal lost –",
       "FuerDichLesbar": "Readable for you",
       "SoSiehtEs": "As {name} sees it",
       "LiestAls": "reads as {name}",
       "Lesbar": "readable",
-      "Abgerissen": "cutoff – everything after this is missing",
+      "Abgerissen": "corrupted – everything after this is lost",
       "NeuAufbauen": "Rebuild",
       "Rauschen": "Noise",
       "Cordex": "Cordex",
-      "LaeuftFuerAlle": "Playing for everyone"
+      "LaeuftFuerAlle": "Playing for everyone",
+      "Wiederhergestellt": "Restored – this passage had been overwritten",
+      "Abbruch": {
+        "anthanen": "– the light fades; nothing more can be read –",
+        "modul": "▌ END OF READABLE DATA"
+      }
     },
     "Warnung": {
       "UnbekannteArt": "Unknown gap “{art}” – players see a dark gap here.",
       "UeberAbsatz": "Spans several paragraphs – better to mark each paragraph on its own.",
       "UnbekannterCharakter": "No character “{name}” found.",
       "UnbekannteAncestry": "No character with the ancestry “{name}” found.",
-      "ZerfallenOhneLeser": "“decayed” is missing for everyone – the readers are ignored.",
-      "LeerText": "No text marked."
+      "ZerfallenOhneLeser": "“corrupted” is lost for everyone – the readers are ignored.",
+      "LeerText": "No text marked.",
+      "FalscheArt": "“{kategorie}” is meant for the type {art}."
     },
     "Leser": {
       "Titel": "Readers",
@@ -160,7 +166,7 @@
       "Fenster": {
         "Name": "Journal Window",
         "Hint": "How the journal window looks while it shows a data carrier.",
-        "art": "By type (Anthanen as hologram)",
+        "art": "By type (Anthanen Discs as hologram)",
         "holo": "Always as hologram",
         "normal": "Normal journal"
       },
@@ -271,26 +277,24 @@
       "ZuruecksetzenFrage": "Result, decryption attempt and all damage are removed – the data carrier is as good as new.",
       "PreisTitel": "Success with Fear – the Cost",
       "Verstanden": "Understood",
-      "ZerfallenTip": "decayed during decryption",
+      "ZerfallenTip": "corrupted during decryption",
       "Preis": {
         "anthanen": "The Motherboard is listening. Something answers – maybe not now, but it knows who read.",
-        "signal": "The transmitter traces back. Whoever is sending now knows where you are.",
         "modul": "PHI logs the access. The reader's ID has been reported."
       },
       "Folge": {
         "zerstoert": "The data carrier is destroyed.",
-        "zerfallen": "A passage has decayed.",
+        "zerfallen": "A passage is now corrupted.",
         "preis": ""
       },
       "Ergebnis": {
         "lesbar": "Decrypted: {stufe}.",
         "preis": "Decrypted: {stufe}. The access did not go unnoticed.",
-        "zerfallen": "{stufe}: A piece of the carrier has decayed.",
+        "zerfallen": "{stufe}: A piece of the carrier is now corrupted.",
         "zerstoert": "{stufe}: The data carrier is destroyed."
       },
       "Kaputt": {
         "anthanen": "The pulse breaks. Blue light devours the lines.",
-        "signal": "– signal lost –",
         "modul": "DATA CARRIER DAMAGED · UNABLE TO READ"
       }
     },
@@ -308,7 +312,6 @@
       "OhneGeheimmodus": "Without Secret Mode, a player can read the full text through the developer console.",
       "Beschreibung": {
         "anthanen": "A flat, round disc of dark metal. No dust settles on it.",
-        "signal": "A recording from the buffer of a relay mast.",
         "modul": "A grey chip, barely bigger than a finger joint, with bare contacts along one edge."
       }
     },
@@ -346,7 +349,8 @@
       "Ok": "Enter",
       "KeinTotal": "Please enter the total.",
       "SchonVersucht": "This data carrier already has a decryption attempt – reset it first.",
-      "Marke": "entered by hand"
+      "Marke": "entered by hand",
+      "Chat": "{name} – “{seite}”: {stufe} ({total} vs. {difficulty}), entered by the GM."
     },
     "Freischalten": {
       "Gm": "{name} can now read “{seite}”.",

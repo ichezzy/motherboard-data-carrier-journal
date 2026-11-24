@@ -88,9 +88,10 @@ export async function vonHandDialog(page) {
   const actor = game.actors.get(eingabe.actorId);
   if (!actor) return;
 
+  let ergebnis;
   try {
     // Die Meldung (bzw. der Preis-Dialog) kommt aus versuchEintragen – wie beim Wurf in Foundry.
-    await versuchEintragen(page, {
+    ergebnis = await versuchEintragen(page, {
       userId: spielerVon(actor)?.id ?? null,
       actor,
       total: eingabe.total,
@@ -100,6 +101,30 @@ export async function vonHandDialog(page) {
       geteilt: eingabe.geteilt
     });
   } catch (err) {
-    ui.notifications.error(err.message);
+    return ui.notifications.error(err.message);
+  }
+  await ergebnisFluestern(page, actor, eingabe.total, ergebnis);
+}
+
+/**
+ * The players who own the character learn their result: a whisper to them (and the GMs),
+ * so a result entered by hand doesn't go unnoticed (0.6.0).
+ */
+async function ergebnisFluestern(page, actor, total, { stufe, folge }) {
+  const besitzer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+  const empfaenger = game.users.filter(u => u.isGM || actor.testUserPermission(u, besitzer)).map(u => u.id);
+  const { difficulty } = wurfVon(page);
+  const zeile = F("DATENTRAEGER.VonHand.Chat", { name: actor.name, seite: page.name, stufe, total, difficulty });
+  // Same consequence line a player sees after a roll in Foundry (the cost itself stays with the GM).
+  const folgeText = folge ? F(`DATENTRAEGER.Entschluesseln.Ergebnis.${folge}`, { stufe }) : "";
+  const ChatMessage = foundry.documents.ChatMessage?.implementation ?? globalThis.ChatMessage;
+  try {
+    await ChatMessage.create({
+      content: `<p>${escapeHtml(zeile)}</p>${folgeText ? `<p>${escapeHtml(folgeText)}</p>` : ""}`,
+      whisper: empfaenger,
+      speaker: ChatMessage.getSpeaker({ actor })
+    });
+  } catch (err) {
+    console.warn("motherboard-data-carrier-journal | Could not whisper the result", err);
   }
 }

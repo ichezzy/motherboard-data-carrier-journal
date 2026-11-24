@@ -1,7 +1,7 @@
 /**
  * Duality-Wurf → Lesestufe, und wer welche Stufe hat. Ohne Foundry, damit es testbar bleibt.
  */
-import { STUFEN, OHNE_TEXT, OHNE_LESER, DC_STANDARD } from "./konstanten.mjs";
+import { STUFEN, OHNE_TEXT, OHNE_LESER, DC_AUFSCHLAG } from "./konstanten.mjs";
 
 /**
  * @param {{kritisch: boolean, erfolg?: boolean, hope: boolean}} wurf
@@ -29,12 +29,13 @@ export function hoehereStufe(a, b) {
  * - gruppe: vom GM gewählt („Ergebnis“ / „Zeigen…“), gilt für alle
  * - versuch: das Entschlüsseln eines Spielers – gilt für ihn, nach „Für alle freigeben“ für alle
  * @param {{gruppe?: string|null, versuch?: {stufe: string, userId: string, actorId?: string, geteilt?: boolean}|null}} seite
- * @param {{userId?: string|null, actorId?: string|null}} leser
+ * @param {{userId?: string|null, actorId?: string|null, eigener?: boolean}} leser
+ *        eigener: already decided by the caller (e.g. "owns the character"); otherwise ids are compared
  */
-export function wirksameStufe({ gruppe = null, versuch = null } = {}, { userId = null, actorId = null } = {}) {
+export function wirksameStufe({ gruppe = null, versuch = null } = {}, { userId = null, actorId = null, eigener: istEigen } = {}) {
   let stufe = STUFEN.includes(gruppe) ? gruppe : null;
   if (versuch && STUFEN.includes(versuch.stufe)) {
-    const eigener = (userId && versuch.userId === userId) || (actorId && versuch.actorId === actorId);
+    const eigener = istEigen ?? ((userId && versuch.userId === userId) || (actorId && versuch.actorId === actorId));
     if (versuch.geteilt || eigener) stufe = hoehereStufe(stufe, versuch.stufe);
   }
   return stufe;
@@ -46,14 +47,16 @@ export function istErfolg(stufe) {
 }
 
 /**
- * Welcher DC gilt für diese Lücke? Der niedrigste „DC n“ an der Stelle; sonst bei
- * locked, redacted, static, crosstalk die Difficulty der Seite; sonst keiner (null).
+ * Which DC applies to this gap? The lowest `DC n` on the passage; otherwise the page Difficulty
+ * plus the category's surcharge (redacted, locked +0, overwritten +5); otherwise none (null).
+ * Corrupted never opens.
  */
 export function dcVon(luecke, difficulty = null) {
   if (!luecke?.gueltig || OHNE_LESER.has(luecke.art)) return null;
   const eigene = (luecke.leser ?? []).filter(r => r.art === "dc").map(r => r.wert);
   if (eigene.length) return Math.min(...eigene);
-  return DC_STANDARD.has(luecke.art) && Number.isFinite(difficulty) ? difficulty : null;
+  const aufschlag = DC_AUFSCHLAG[luecke.art];
+  return Number.isFinite(aufschlag) && Number.isFinite(difficulty) ? difficulty + aufschlag : null;
 }
 
 /**
@@ -61,10 +64,10 @@ export function dcVon(luecke, difficulty = null) {
  * - gruppe: vom GM beim Zeigen gesetzt (gilt für alle)
  * - versuch.total: eigenes Entschlüsseln, nach „Für alle freigeben“ für alle
  */
-export function wirksamerTotal({ gruppe = null, versuch = null } = {}, { userId = null, actorId = null } = {}) {
+export function wirksamerTotal({ gruppe = null, versuch = null } = {}, { userId = null, actorId = null, eigener: istEigen } = {}) {
   let total = Number.isFinite(gruppe) ? gruppe : null;
   if (versuch && Number.isFinite(versuch.total)) {
-    const eigener = (userId && versuch.userId === userId) || (actorId && versuch.actorId === actorId);
+    const eigener = istEigen ?? ((userId && versuch.userId === userId) || (actorId && versuch.actorId === actorId));
     if (versuch.geteilt || eigener) total = total === null ? versuch.total : Math.max(total, versuch.total);
   }
   return total;
@@ -78,8 +81,8 @@ function perStufeLesbar(luecke, stufe) {
 }
 
 /**
- * Failure with Hope: Ein Stück des Trägers zerfällt. Welche Stelle?
- * Nicht das Bruchstück, das bei dieser Stufe lesbar bleibt, und nichts, was schon fehlt.
+ * Failure with Hope: one passage becomes corrupted. Which one?
+ * Not the fragment this result still opens, nothing already lost, never a corrupted marker.
  * @param {Array} luecken   Ergebnis von syntax.luecken()
  * @param {string} stufe
  * @param {number[]} schonZerfallen

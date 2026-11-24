@@ -12,6 +12,12 @@ export const GEHEIME_FELDER = ["text", "gmNotiz", "preis", "hinweis"];
 export class DatentraegerDaten extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["DATENTRAEGER.Daten"];
 
+  /** 0.6.0: the type "signal" is gone – such pages load as Anthanen discs (audio stays). */
+  static migrateData(source) {
+    if (source?.art === "signal") source.art = "anthanen";
+    return super.migrateData(source);
+  }
+
   static defineSchema() {
     return {
       art: new StringField({

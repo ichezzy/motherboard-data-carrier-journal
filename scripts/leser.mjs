@@ -59,11 +59,37 @@ export function leserFuerActor(actor) {
   };
 }
 
-/** Leser für einen Benutzer: GM sieht alles, Spieler lesen mit ihrem zugewiesenen Charakter. */
-export function leserFuerUser(user) {
+/**
+ * A user's character (0.6.0): a preferred owned character (e.g. the selected token) if given,
+ * else the assigned one, else the first owned character by name. Accounts without an assigned
+ * character (like a spectator account) still work this way.
+ * @param {User} user
+ * @param {{bevorzugt?: string|null}} [optionen]  actor id the client suggests – used only if the user owns it
+ */
+export function charakterVon(user, { bevorzugt = null } = {}) {
+  if (!user || user.isGM) return null;
+  const besitzer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+  const eigene = game.actors
+    .filter(a => a.type === "character" && a.testUserPermission(user, besitzer))
+    .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
+  if (bevorzugt) {
+    const gewaehlt = eigene.find(a => a.id === bevorzugt);
+    if (gewaehlt) return gewaehlt;
+  }
+  return user.character ?? eigene[0] ?? null;
+}
+
+/** This client's own character: the selected token's character counts first, then charakterVon(). */
+export function meinCharakter() {
+  const token = globalThis.canvas?.tokens?.controlled?.find(t => t.actor?.type === "character" && t.actor.isOwner);
+  return charakterVon(game.user, { bevorzugt: token?.actor?.id ?? null });
+}
+
+/** Leser für einen Benutzer: GM sieht alles, Spieler lesen mit ihrem Charakter (siehe charakterVon). */
+export function leserFuerUser(user, { actorId = null } = {}) {
   if (!user) return niemand();
   if (user.isGM) return gmLeser();
-  return leserFuerActor(user.character);
+  return leserFuerActor(charakterVon(user, { bevorzugt: actorId }));
 }
 
 /** Spielercharaktere der Welt (für Dialog, Prüfliste und Fenster „Leser“). */

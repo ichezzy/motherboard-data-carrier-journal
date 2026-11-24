@@ -11,7 +11,8 @@ import { MODUL_ID, SEITEN_TYP, QUERY, WURF_GUELTIG_MS } from "./konstanten.mjs";
 import { luecken } from "./syntax.mjs";
 import { stufeAusWurf, zerfallStelle } from "./wurf.mjs";
 import { oeffne, istFund } from "./geheim.mjs";
-import { sichtFuer, versuchVon, zustandVon, wurfVon } from "./seite.mjs";
+import { sichtFuer, versuchVon, zustandVon, wurfVon, istEigenerVersuch } from "./seite.mjs";
+import { charakterVon } from "./leser.mjs";
 import { fundeAktualisieren } from "./funde.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -44,12 +45,13 @@ function nurGM() {
 /*  Beim GM                                     */
 /* -------------------------------------------- */
 
-async function beantworteSicht({ uuid }, { user }) {
+async function beantworteSicht({ uuid, actorId = null }, { user }) {
   nurGM();
   const page = await seiteAus(uuid);
   let s;
   try {
-    s = await sichtFuer(page, user);
+    // actorId is only a suggestion – it counts only if the user owns that character.
+    s = await sichtFuer(page, user, { actorId });
   } catch (err) {
     console.warn(`${MODUL_ID} | Could not build the view for ${user.name}`, err);
     throw new Error(L("DATENTRAEGER.Anfrage.GmOhneSchluessel"));
@@ -70,13 +72,13 @@ function pruefeWurf(messageId, user) {
   return wurf;
 }
 
-async function beantworteEntschluesseln({ uuid, messageId }, { user }) {
+async function beantworteEntschluesseln({ uuid, messageId, actorId = null }, { user }) {
   nurGM();
   const page = await seiteAus(uuid);
   if (versuchVon(page)) throw new Error(L("DATENTRAEGER.Entschluesseln.SchonVersucht"));
   const zustand = zustandVon(page);
   if (zustand.zerstoert) throw new Error(L("DATENTRAEGER.Entschluesseln.Zerstoert"));
-  const actor = user.character;
+  const actor = charakterVon(user, { bevorzugt: actorId });
   if (!actor) throw new Error(L("DATENTRAEGER.Entschluesseln.KeinCharakter"));
 
   const wurf = pruefeWurf(messageId, user);
@@ -131,7 +133,7 @@ async function beantworteFreigeben({ uuid }, { user }) {
   nurGM();
   const page = await seiteAus(uuid);
   const versuch = versuchVon(page);
-  if (!versuch || (versuch.userId !== user.id && versuch.actorId !== user.character?.id)) {
+  if (!versuch || !istEigenerVersuch(versuch, user)) {
     throw new Error(L("DATENTRAEGER.Entschluesseln.NichtDein"));
   }
   if (!versuch.geteilt) {

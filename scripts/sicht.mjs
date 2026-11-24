@@ -85,20 +85,6 @@ function laenge(text, min = 3, max = 60) {
   return Math.min(max, Math.max(min, text.trim().length));
 }
 
-/** befallen: Wörter wiederholen sich, das letzte bricht ab. */
-function stottern(text, z) {
-  const woerter = text.split(/\s+/).filter(Boolean);
-  if (!woerter.length) return "…";
-  const out = [];
-  for (const w of woerter) {
-    out.push(w);
-    if (z() < 0.4) out.push(w);
-  }
-  const letztes = woerter.at(-1);
-  out.push(`${letztes.slice(0, Math.max(1, Math.ceil(letztes.length / 2)))}—`);
-  return out.join(" ");
-}
-
 /** verrauscht: Rauschen statt Buchstaben, Wortgrenzen bleiben. */
 function rauschen(text, z) {
   const zeichen = "░▒▓";
@@ -111,35 +97,45 @@ function salat(text, z) {
   return text.replace(/\S/g, () => zeichen[Math.floor(z() * zeichen.length)]);
 }
 
-function verdeckt(luecke, texte, archiv = false) {
+/**
+ * A lost passage, in the look of the carrier type: Anthanen discs show a dark gap,
+ * CTC Modules show character garbage.
+ */
+function verloren(text, seitenArt, z) {
+  return seitenArt === "modul"
+    ? span("beschaedigt", escapeHtml(salat(text, z)), "corrupted")
+    : span("zerfallen", " ".repeat(laenge(text)), "corrupted");
+}
+
+/**
+ * What someone who can't read the passage sees. Same function for every type,
+ * different look: e.g. redacted = noise on Anthanen discs, black bars on CTC Modules.
+ */
+function verdeckt(luecke, texte, archiv = false, seitenArt = "anthanen") {
   const text = htmlZuText(luecke.inhalt);
   const z = zufall(fnv1a(luecke.roh));
   const ersatz = luecke.ersatz ?? (STANDARD_ERSATZ[luecke.art] ? escapeHtml(STANDARD_ERSATZ[luecke.art]) : null);
   switch (luecke.art) {
-    case "unübersetzt":
-    case "fremd":
+    case "untranslated":
       return span("cordex", archiv ? cordexPlatzhalter(text, texte.cordex) : cordexHtml(text, texte.cordex), luecke.art);
-    case "befallen":
-      return span("befallen", luecke.ersatz ?? escapeHtml(stottern(text, z)), luecke.art);
-    case "verrauscht":
-      return span("rauschen", rauschen(text, z), luecke.art);
-    case "übersprochen":
-      return span("uebersprochen", ersatz, luecke.art);
-    case "abgerissen":
-      return span("abgerissen", escapeHtml(texte.signalVerloren), luecke.art);
-    case "gesperrt":
+    case "redacted":
+      return seitenArt === "modul"
+        ? span("geschwaerzt", text.replace(/\S/g, "█"), luecke.art)
+        : span("rauschen", rauschen(text, z), luecke.art);
+    case "locked":
       return span("gesperrt", `<i class="fa-solid fa-lock" inert></i> ${ersatz}`, luecke.art);
-    case "geschwärzt":
-      return span("geschwaerzt", text.replace(/\S/g, "█"), luecke.art);
-    case "überschrieben":
-      // Unauffällig: Wer nicht lesen kann, merkt nicht, dass hier etwas anderes stand.
+    case "overwritten":
+      // Inconspicuous: whoever can't read it doesn't notice that something else stood here.
       return luecke.ersatz ?? "";
-    case "beschädigt":
-      return span("beschaedigt", escapeHtml(salat(text, z)), luecke.art);
-    case "zerfallen":
+    case "corrupted":
+      if (!luecke.inhalt) {
+        // {{corrupted}} without text: everything after this is lost (baueSicht stops here).
+        return span("abgerissen", escapeHtml(texte.abbruch?.[seitenArt] ?? texte.abbruch?.anthanen ?? ""), luecke.art);
+      }
+      return verloren(text, seitenArt, z);
     default:
-      // Auch unbekannte Lücken: lieber zu als offen.
-      return span("zerfallen", " ".repeat(laenge(text)), luecke.art ?? "zerfallen");
+      // Unknown gaps (typos) too: rather closed than open.
+      return span("zerfallen", " ".repeat(laenge(text)), luecke.art ?? "corrupted");
   }
 }
 
@@ -149,8 +145,11 @@ function verdeckt(luecke, texte, archiv = false) {
 
 function gelesen(luecke, texte) {
   if (luecke.ueberBlock) return luecke.inhalt;
-  const tip = `${texte.fuerDichLesbar} (${lueckenWort(luecke.art)})`;
-  return `<span class="dt-gelesen" data-art="${escapeHtml(luecke.art)}" data-tooltip="${escapeHtml(tip)}">${luecke.inhalt}</span>`;
+  // An overwritten passage that was restored says so – the readers learn they were fooled.
+  const restored = luecke.art === "overwritten";
+  const tip = restored ? texte.wiederhergestellt : `${texte.fuerDichLesbar} (${lueckenWort(luecke.art)})`;
+  const klasse = restored ? "dt-gelesen dt-wiederhergestellt" : "dt-gelesen";
+  return `<span class="${klasse}" data-art="${escapeHtml(luecke.art)}" data-tooltip="${escapeHtml(tip)}">${luecke.inhalt}</span>`;
 }
 
 /** Leser-Regeln für Menschen – samt Standard-DC, wenn die Stelle keinen eigenen hat. */
@@ -172,8 +171,8 @@ function gmAnsicht(luecke, texte, difficulty) {
   const attr = `class="${klassen}" data-art="${escapeHtml(art)}" data-tooltip="${escapeHtml(info)}"`;
 
   if (OHNE_TEXT.has(art) && !luecke.inhalt) {
-    const zeichen = art === "abgerissen" ? `✂ ${texte.abgerissen}` : "▒▒▒";
-    return `<span ${attr}><span class="dt-gm-marke">${escapeHtml(zeichen)}</span></span>`;
+    // {{corrupted}} without text: from here on everything is lost for the players.
+    return `<span ${attr}><span class="dt-gm-marke">${escapeHtml(`✂ ${texte.abgerissen}`)}</span></span>`;
   }
 
   let ersatz = luecke.ersatz;
@@ -186,16 +185,19 @@ function gmAnsicht(luecke, texte, difficulty) {
 /* -------------------------------------------- */
 
 const STANDARD_TEXTE = {
-  signalVerloren: "– signal lost –",
   fuerDichLesbar: "Readable for you",
+  wiederhergestellt: "Restored – this passage had been overwritten",
   lesbar: "readable",
   niemand: "GM only",
-  abgerissen: "cutoff – everything after this is missing",
+  abgerissen: "corrupted – everything after this is lost",
   cordex: "Cordex",
-  zerfallenFehlschlag: "decayed during decryption",
+  zerfallenFehlschlag: "corrupted during decryption",
+  abbruch: {
+    anthanen: "– the light fades; nothing more can be read –",
+    modul: "▌ END OF READABLE DATA"
+  },
   kaputt: {
     anthanen: "The pulse breaks. Blue light devours the lines.",
-    signal: "– signal lost –",
     modul: "DATA CARRIER DAMAGED · UNABLE TO READ"
   }
 };
@@ -210,12 +212,9 @@ function kaputt(rohHtml, art, t) {
     .split("\n")
     .map(s => s.trim())
     .filter(Boolean);
-  const klasse = art === "anthanen" ? "befallen" : art === "signal" ? "rauschen" : "beschaedigt";
+  const klasse = art === "modul" ? "beschaedigt" : "befallen";
   const meldung = `<p class="dt-kaputt-meldung">${escapeHtml(t.kaputt?.[art] ?? t.kaputt?.modul ?? "")}</p>`;
-  const rest = zeilen.map(zeile => {
-    const inhalt = klasse === "rauschen" ? rauschen(zeile, z) : escapeHtml(salat(zeile, z));
-    return `<p>${span(`${klasse} dt-kaputt`, inhalt, "zerstört")}</p>`;
-  }).join("");
+  const rest = zeilen.map(zeile => `<p>${span(`${klasse} dt-kaputt`, escapeHtml(salat(zeile, z)), "zerstört")}</p>`).join("");
   return meldung + rest;
 }
 
@@ -233,10 +232,15 @@ function kaputt(rohHtml, art, t) {
  * @returns {{html: string, gesamt: number, lesbar: number, abgeschnitten: boolean, zerstoert: boolean}}
  */
 export function baueSicht(rohHtml, leser, texte = {}, zustand = {}) {
-  const t = { ...STANDARD_TEXTE, ...texte, kaputt: { ...STANDARD_TEXTE.kaputt, ...(texte.kaputt ?? {}) } };
+  const t = {
+    ...STANDARD_TEXTE, ...texte,
+    kaputt: { ...STANDARD_TEXTE.kaputt, ...(texte.kaputt ?? {}) },
+    abbruch: { ...STANDARD_TEXTE.abbruch, ...(texte.abbruch ?? {}) }
+  };
   const zerfallen = new Set(zustand.zerfallen ?? []);
   const archiv = Boolean(zustand.archiv);
   const difficulty = Number.isFinite(zustand.difficulty) ? zustand.difficulty : null;
+  const seitenArt = zustand.art === "modul" ? "modul" : "anthanen";
   const stuecke = zerlege(rohHtml);
   const gesamt = stuecke.filter(s => s.typ === "luecke").length;
 
@@ -263,17 +267,18 @@ export function baueSicht(rohHtml, leser, texte = {}, zustand = {}) {
       continue;
     }
     if (zerfallen.has(stueck.nr)) {
-      html += span("zerfallen", " ".repeat(laenge(htmlZuText(stueck.inhalt))), "zerfallen");
+      // Failure with Hope made this passage corrupted – lost for everyone, in the carrier's look.
+      html += verloren(htmlZuText(stueck.inhalt), seitenArt, zufall(fnv1a(stueck.roh)));
       continue;
     }
     const kann = kannLesen(stueck, leser, difficulty);
     if (kann) lesbar++;
-    if (stueck.art === "abgerissen" && !kann) {
-      html += verdeckt(stueck, t, archiv);
+    if (stueck.art === "corrupted" && !stueck.inhalt) {
+      html += verdeckt(stueck, t, archiv, seitenArt);
       abgeschnitten = true;
       break;
     }
-    html += kann ? gelesen(stueck, t) : verdeckt(stueck, t, archiv);
+    html += kann ? gelesen(stueck, t) : verdeckt(stueck, t, archiv, seitenArt);
   }
 
   if (abgeschnitten) html = schliesseTags(html);

@@ -6,8 +6,10 @@
   {{/if}}
 
   {{formField systemFields.art value=source.system.art localize=true}}
+  {{#if mitAudio}}
   {{formField systemFields.audio value=source.system.audio}}
   {{formField systemFields.rauschen value=source.system.rauschen}}
+  {{/if}}
   {{formField systemFields.bild value=source.system.bild}}
 
   {{#unless geheimFehlt}}

@@ -87,9 +87,9 @@ test("abgerissen schneidet ab und schließt die Tags", () => {
   assert.ok(html.endsWith("</p>"));
 });
 
-test("abgerissen mit Leser: Clank hört weiter", () => {
+test("corrupted ohne Text: auch Clank liest nicht weiter (0.6.0 – verloren ist verloren)", () => {
   const roh = "<p>Antwort erb{{abgerissen | Clank}}eten.</p><p>Rest</p>";
-  assert.ok(baueSicht(roh, erinys).html.includes("Rest"));
+  assert.ok(!baueSicht(roh, erinys).html.includes("Rest"));
 });
 
 test("geschwärzt, verrauscht, beschädigt verraten den Text nicht", () => {

@@ -9,7 +9,7 @@
  *
  * Leser: `Clank` = Ancestry · `@Erinys` = Charakter · `Success with Hope` = Lesestufe (Phase 2).
  */
-import { ALLE_LUECKEN, LUECKEN_WORT, MIT_ERSATZ, STUFEN, OHNE_TEXT, lueckenWort } from "./konstanten.mjs";
+import { KATEGORIEN, ALTE_WOERTER, MIT_ERSATZ, STUFEN, OHNE_TEXT, lueckenWort } from "./konstanten.mjs";
 
 /**
  * @typedef {{art: "ancestry", name: string} | {art: "charakter", name: string} | {art: "stufe", wert: string}} LeserRegel
@@ -39,14 +39,14 @@ export function falte(s) {
     .trim();
 }
 
-// Beide Schreibweisen: englisch (Standard) und die alten deutschen Wörter.
+// The five categories plus every older word (German, pre-0.6.0 English) that maps onto them.
 const LUECKE_NACH_FALTE = new Map([
-  ...ALLE_LUECKEN.map(l => [falte(l), l]),
-  ...Object.entries(LUECKEN_WORT).map(([intern, wort]) => [falte(wort), intern])
+  ...KATEGORIEN.map(k => [falte(k), k]),
+  ...Object.entries(ALTE_WOERTER).map(([wort, kategorie]) => [falte(wort), kategorie])
 ]);
 const STUFE_NACH_FALTE = new Map(STUFEN.map(s => [falte(s), s]));
 
-/** "Untranslated" oder "Unuebersetzt" → "unübersetzt" (intern); unbekannt → null. */
+/** "Redacted", "geschwärzt" or "static" → "redacted"; unknown → null. */
 export function erkenneLuecke(wort) {
   return LUECKE_NACH_FALTE.get(falte(wort)) ?? null;
 }

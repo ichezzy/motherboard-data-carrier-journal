@@ -14,16 +14,19 @@ const L = key => game.i18n.localize(key);
 /** Übersetzte Beschriftungen für sicht.mjs. */
 export function sichtTexte() {
   return {
-    signalVerloren: L("DATENTRAEGER.Ansicht.SignalVerloren"),
     fuerDichLesbar: L("DATENTRAEGER.Ansicht.FuerDichLesbar"),
+    wiederhergestellt: L("DATENTRAEGER.Ansicht.Wiederhergestellt"),
     lesbar: L("DATENTRAEGER.Ansicht.Lesbar"),
     niemand: L("DATENTRAEGER.Bearbeiten.Niemand"),
     abgerissen: L("DATENTRAEGER.Ansicht.Abgerissen"),
     cordex: L("DATENTRAEGER.Ansicht.Cordex"),
     zerfallenFehlschlag: L("DATENTRAEGER.Entschluesseln.ZerfallenTip"),
+    abbruch: {
+      anthanen: L("DATENTRAEGER.Ansicht.Abbruch.anthanen"),
+      modul: L("DATENTRAEGER.Ansicht.Abbruch.modul")
+    },
     kaputt: {
       anthanen: L("DATENTRAEGER.Entschluesseln.Kaputt.anthanen"),
-      signal: L("DATENTRAEGER.Entschluesseln.Kaputt.signal"),
       modul: L("DATENTRAEGER.Entschluesseln.Kaputt.modul")
     }
   };
@@ -93,24 +96,36 @@ export async function zuruecksetzen(page) {
 /* -------------------------------------------- */
 
 /**
+ * Is this decryption attempt the user's own? Yes if the user made it, or owns the character
+ * it was made for (0.6.0 – also covers results the GM entered by hand and shared accounts).
+ */
+export function istEigenerVersuch(versuch, user) {
+  if (!versuch || !user || user.isGM) return false;
+  if (versuch.userId && versuch.userId === user.id) return true;
+  const actor = versuch.actorId ? game.actors?.get(versuch.actorId) : null;
+  return Boolean(actor?.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER));
+}
+
+/**
  * Die Seite so, wie dieser Benutzer sie sieht – samt Hinweis nach Failure with Hope.
  * @param {JournalEntryPage} page
  * @param {User} user
- * @param {{archiv?: boolean, leser?: object}} [optionen]  leser: fertiger Leser statt aus dem Benutzer
+ * @param {{archiv?: boolean, leser?: object, actorId?: string|null}} [optionen]
+ *        leser: fertiger Leser statt aus dem Benutzer · actorId: Charakter, den der Client vorschlägt
  */
-export async function sichtFuer(page, user, { archiv = false, leser = null } = {}) {
+export async function sichtFuer(page, user, { archiv = false, leser = null, actorId = null } = {}) {
   const daten = await oeffne(page);
-  const l = leser ?? leserFuerUser(user);
+  const l = leser ?? leserFuerUser(user, { actorId });
   const versuch = versuchVon(page);
   const { difficulty } = wurfVon(page);
+  const eigener = istEigenerVersuch(versuch, user);
   if (!l.gm) {
-    const ids = { userId: user?.id ?? null, actorId: user?.character?.id ?? null };
+    const ids = { userId: user?.id ?? null, actorId: null, eigener };
     const gruppe = stufeVon(page);
     l.stufe = wirksameStufe({ gruppe, versuch }, ids);
     l.total = wirksamerTotal({ gruppe: gruppenTotalVon(page) ?? (istErfolg(gruppe) ? difficulty : null), versuch }, ids);
   }
   const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty });
-  const eigener = versuch && user && (versuch.userId === user.id || versuch.actorId === user.character?.id);
   sicht.hinweis = !l.gm && versuch?.stufe === "Failure with Hope" && (versuch.geteilt || eigener) && daten.hinweis
     ? daten.hinweis
     : null;

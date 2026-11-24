@@ -13,9 +13,9 @@ test("„Level n“ und „Aussteller Level n“ sind Leser-Regeln", () => {
 });
 
 test("Markier-Knopf schreibt die Karte", () => {
-  assert.equal(markierungsRahmen({ art: "gesperrt", zugang: { level: 2, aussteller: "CTC" } }).vor, "{{locked | CTC Level 2: ");
-  assert.equal(markierungsRahmen({ art: "gesperrt", dc: 18, zugang: { level: 1, aussteller: "" } }).vor, "{{locked | DC 18, Level 1: ");
-  assert.equal(markierungsRahmen({ art: "gesperrt", zugang: null }).vor, "{{locked: ");
+  assert.equal(markierungsRahmen({ art: "locked", zugang: { level: 2, aussteller: "CTC" } }).vor, "{{locked | CTC Level 2: ");
+  assert.equal(markierungsRahmen({ art: "locked", dc: 18, zugang: { level: 1, aussteller: "" } }).vor, "{{locked | DC 18, Level 1: ");
+  assert.equal(markierungsRahmen({ art: "locked", zugang: null }).vor, "{{locked: ");
 });
 
 test("Karte öffnet ab ihrem Level, Aussteller muss passen", () => {
