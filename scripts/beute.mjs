@@ -116,10 +116,14 @@ export function registriereBeute() {
   Hooks.on("renderItemSheetV2", (app, element) => {
     const uuid = app.document?.getFlag?.(MODUL_ID, "seite");
     if (!uuid || element.querySelector(".dt-beute-lesen")) return;
+    // The button in the Motherboard UI look: the kit's root class on a small wrapper.
+    const leiste = document.createElement("div");
+    leiste.className = "mdcj-ui dt-beute-lesen";
     const knopf = document.createElement("button");
     knopf.type = "button";
-    knopf.className = "dt-beute-lesen";
+    knopf.className = "mb-btn is-small";
     knopf.innerHTML = `<i class="fa-solid fa-compact-disc" inert></i> ${escapeHtml(L("DATENTRAEGER.Beute.Lesen"))}`;
+    leiste.append(knopf);
     knopf.addEventListener("click", async event => {
       event.preventDefault();
       const page = await fromUuid(uuid);
@@ -127,6 +131,6 @@ export function registriereBeute() {
       await seiteOeffnen(page, { name: QUERY.lesenBeute, daten: { uuid } });
     });
     const ziel = element.querySelector(".window-content") ?? element;
-    ziel.prepend(knopf);
+    ziel.prepend(leiste);
   });
 }

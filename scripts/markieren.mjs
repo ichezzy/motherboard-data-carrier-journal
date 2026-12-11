@@ -3,6 +3,7 @@ import {
 } from "./konstanten.mjs";
 import { escapeHtml, markierungsRahmen } from "./syntax.mjs";
 import { spielerCharaktere } from "./leser.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, help, pill, row } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -12,7 +13,7 @@ const FELDER = {
   overwritten: ["ersatz", "dc"],
   redacted: ["dc"],
   locked: ["karte", "dc", "ersatz"],
-  untranslated: ["clank", "charaktere", "stufe"]
+  untranslated: ["leser", "stufe"]
 };
 
 /**
@@ -32,65 +33,41 @@ export async function markierDialog({ seitenArt, auswahl }) {
   const auswahlKurz = auswahl.length > 80 ? `${auswahl.slice(0, 79)}…` : auswahl;
   const feld = (name, html) => `<div class="dt-feld" data-feld="${name}">${html}</div>`;
 
-  const content = `
-    <div class="dt-dialog">
-      ${auswahl ? `<p class="hint">${L("DATENTRAEGER.Markieren.Auswahl")}: “${escapeHtml(auswahlKurz)}”</p>` : ""}
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Markieren.ArtDerLuecke")}</label>
-        <div class="form-fields"><select name="art">${optionen}</select></div>
-      </div>
-      ${KATEGORIEN.map(k => `<p class="hint dt-kategorie-hinweis" data-kategorie="${k}">${L(`DATENTRAEGER.Markieren.Hinweis.${k}`)}</p>`).join("")}
-      ${feld("karte", `
-        <div class="form-group">
-          <label>${L("DATENTRAEGER.Markieren.Karte")}</label>
-          <div class="form-fields">
-            <select name="kartenLevel">
-              <option value="">${L("DATENTRAEGER.Markieren.KarteKeine")}</option>
-              <option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
-            </select>
-          </div>
-        </div>`)}
-      ${feld("dc", `
-        <div class="form-group">
-          <label>${L("DATENTRAEGER.Markieren.DC")}</label>
-          <div class="form-fields"><input type="number" name="dc" min="1" max="40" step="1"></div>
-        </div>`)}
-      ${feld("ersatz", `
-        <div class="form-group">
-          <label>${L("DATENTRAEGER.Markieren.Ersatz")}</label>
-          <div class="form-fields"><input type="text" name="ersatz"></div>
-        </div>`)}
-      ${feld("clank", `
-        <div class="form-group">
-          <label class="checkbox"><input type="checkbox" name="clank" checked> ${L("DATENTRAEGER.Markieren.ClankLiest")}</label>
-        </div>`)}
-      ${feld("charaktere", `
-        <div class="form-group stacked">
-          <label>${L("DATENTRAEGER.Markieren.Charaktere")}</label>
-          <div class="dt-dialog-charaktere">
-            ${charaktere.length
-              ? charaktere.map(a => `<label class="checkbox"><input type="checkbox" name="charaktere" value="${escapeHtml(a.name)}"> ${escapeHtml(a.name)}</label>`).join("")
-              : `<span class="hint">${L("DATENTRAEGER.Markieren.KeineCharaktere")}</span>`}
-          </div>
-        </div>`)}
-      ${feld("stufe", `
-        <div class="form-group">
-          <label>${L("DATENTRAEGER.Markieren.Stufe")}</label>
-          <div class="form-fields">
-            <select name="stufe">
-              <option value="">${L("DATENTRAEGER.Markieren.StufeKeine")}</option>
-              ${STUFEN.slice().reverse().map(s => `<option value="${s}">${s}</option>`).join("")}
-            </select>
-          </div>
-        </div>`)}
-    </div>`;
+  // Clank and the characters who read Cordex: one row of pills.
+  const leser = pill("clank", STANDARD_ANCESTRY, { checked: true })
+    + charaktere.map(a => pill("charaktere", a.name, { value: a.name })).join("");
+
+  const content = dialogBody(`
+      ${auswahl ? `<p class="mb-hint">${L("DATENTRAEGER.Markieren.Auswahl")}: “${escapeHtml(auswahlKurz)}”</p>` : ""}
+      ${row(L("DATENTRAEGER.Markieren.ArtDerLuecke"), `<select name="art">${optionen}</select>`,
+        { hint: L(`DATENTRAEGER.Markieren.Hinweis.${start}`), classes: "mdcj-category" })}
+      ${feld("karte", row(L("DATENTRAEGER.Markieren.Karte"), `
+        <select name="kartenLevel">
+          <option value="">${L("DATENTRAEGER.Markieren.KarteKeine")}</option>
+          <option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
+        </select>`))}
+      ${feld("dc", row(L("DATENTRAEGER.Markieren.DC"), `<input type="number" name="dc" min="1" max="40" step="1">`))}
+      ${feld("ersatz", row(L("DATENTRAEGER.Markieren.Ersatz"), `<input type="text" name="ersatz">`))}
+      ${feld("leser", row(L("DATENTRAEGER.Markieren.Leser"), leser,
+        { hint: charaktere.length ? "" : L("DATENTRAEGER.Markieren.KeineCharaktere"), classes: "stacked", fields: "mb-choice mdcj-pills" }))}
+      ${feld("stufe", row(L("DATENTRAEGER.Markieren.Stufe"), `
+        <select name="stufe">
+          <option value="">${L("DATENTRAEGER.Markieren.StufeKeine")}</option>
+          ${STUFEN.slice().reverse().map(s => `<option value="${s}">${s}</option>`).join("")}
+        </select>`))}`);
 
   // Show only what the chosen category needs; DC and replacement get fitting placeholders.
   const anpassen = element => {
     const kategorie = element.querySelector("select[name='art']")?.value;
     const sichtbar = new Set(FELDER[kategorie] ?? []);
     for (const el of element.querySelectorAll(".dt-feld")) el.hidden = !sichtbar.has(el.dataset.feld);
-    for (const el of element.querySelectorAll(".dt-kategorie-hinweis")) el.hidden = el.dataset.kategorie !== kategorie;
+    // The category's rule sits behind the "?" next to the select.
+    const hilfe = element.querySelector(".mdcj-category .mb-help");
+    if (hilfe && kategorie) {
+      const text = L(`DATENTRAEGER.Markieren.Hinweis.${kategorie}`);
+      hilfe.dataset.tooltip = text;
+      hilfe.setAttribute("aria-label", text);
+    }
     const dc = element.querySelector("input[name='dc']");
     if (dc) dc.placeholder = DC_AUFSCHLAG[kategorie] ? L("DATENTRAEGER.Markieren.DCLeerPlus") : L("DATENTRAEGER.Markieren.DCLeer");
     const ersatz = element.querySelector("input[name='ersatz']");
@@ -100,6 +77,7 @@ export async function markierDialog({ seitenArt, auswahl }) {
   const ergebnis = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Markieren.Titel"), icon: "fa-solid fa-highlighter" },
     position: { width: 460 },
+    classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
     render: (event, dialog) => {
@@ -122,15 +100,15 @@ export async function markierDialog({ seitenArt, auswahl }) {
             ersatz: braucht.has("ersatz") ? f.ersatz.value : "",
             dc: braucht.has("dc") && f.dc.value ? Math.round(Number(f.dc.value)) : null,
             zugang: braucht.has("karte") && f.kartenLevel.value ? { level: Number(f.kartenLevel.value) } : null,
-            ancestries: braucht.has("clank") && f.clank.checked ? [STANDARD_ANCESTRY] : [],
-            charaktere: braucht.has("charaktere")
+            ancestries: braucht.has("leser") && f.clank.checked ? [STANDARD_ANCESTRY] : [],
+            charaktere: braucht.has("leser")
               ? Array.from(button.form.querySelectorAll("input[name='charaktere']:checked"), i => i.value)
               : [],
             stufen: braucht.has("stufe") && f.stufe.value ? [f.stufe.value] : []
           };
         }
       },
-      { action: "abbrechen", label: L("DATENTRAEGER.Markieren.Abbrechen"), icon: "fa-solid fa-xmark" }
+      cancelButton()
     ]
   });
   return ergebnis && typeof ergebnis === "object" ? ergebnis : null;

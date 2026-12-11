@@ -15,6 +15,7 @@ import { escapeHtml } from "./syntax.mjs";
 import { symbolFuer, beuteDaten, freischalten, warneOhneGeheimmodus, seiteOeffnen } from "./beute.mjs";
 import { tileRechteck, tokenRechteck, enthaelt, inReichweite } from "./karte-logik.mjs";
 import { charakterVon } from "./leser.mjs";
+import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -234,7 +235,8 @@ async function beimDoppelklick(punkt) {
   if (gegenstandUuid(tile)) {
     const wahl = await foundry.applications.api.DialogV2.wait({
       window: { title: L("DATENTRAEGER.Karte.GefundenGegenstand"), icon: "fa-solid fa-id-card" },
-      content: `<p><strong>${escapeHtml(tile.name ?? "")}</strong></p>`,
+      classes: DIALOG_CLASSES,
+      content: dialogBody(desc(`<strong>${escapeHtml(tile.name ?? "")}</strong>`)),
       buttons: [{ action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", default: true }],
       rejectClose: false
     });
@@ -247,10 +249,11 @@ async function beimDoppelklick(punkt) {
 
   const wahl = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Karte.Gefunden"), icon: "fa-solid fa-compact-disc" },
-    content: `<p>${escapeHtml(L(`DATENTRAEGER.Beute.Beschreibung.${page.system.art}`))}</p>`,
+    classes: DIALOG_CLASSES,
+    content: dialogBody(desc(escapeHtml(L(`DATENTRAEGER.Beute.Beschreibung.${page.system.art}`)))),
     buttons: [
       { action: "lesen", label: L("DATENTRAEGER.Karte.Lesen"), icon: "fa-solid fa-eye", default: true },
-      { action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand" }
+      { action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", type: "button" }
     ],
     rejectClose: false
   });

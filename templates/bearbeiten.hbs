@@ -1,73 +1,85 @@
-<div class="dt-bearbeiten">
+{{#*inline "help"}}{{#if text}}<span class="mb-help" data-tooltip="{{text}}" aria-label="{{text}}">?</span>{{/if}}{{/inline}}
+{{#*inline "head"}}
+<div class="mb-section-head">
+  <span class="mb-pill">{{title}}</span>
+  {{> help text=help}}
+</div>
+{{/inline}}
+{{!-- A form row with the hint behind "?" instead of under the field. --}}
+{{#*inline "row"}}
+<div class="form-group {{classes}}">
+  <label>{{field.label}} {{> help text=field.hint}}</label>
+  <div class="form-fields">{{formInput field value=value localize=localize}}</div>
+</div>
+{{/inline}}
+{{#*inline "editor"}}
+<div class="mdcj-editor-group">
+  <label class="mb-caps">{{field.label}} {{> help text=field.hint}}</label>
+  <prose-mirror name="{{name}}" value="{{value}}" class="mdcj-editor is-small"></prose-mirror>
+</div>
+{{/inline}}
+<div class="mb-gm-main mdcj-edit">
   {{#if geheimFehlt}}
-  <p class="dt-warnung"><i class="fa-solid fa-key" inert></i> {{geheimFehlt}} {{localize "DATENTRAEGER.Geheim.FehltHinweis"}}</p>
+  <p class="mdcj-warning"><i class="fa-solid fa-key" inert></i> {{geheimFehlt}} {{localize "DATENTRAEGER.Geheim.FehltHinweis"}}</p>
   {{else if geheimAn}}
-  <p class="hint dt-geheim-zeile"><i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.BeimSpeichern"}}</p>
+  <p class="mb-hint mdcj-secret-line"><i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.BeimSpeichern"}}</p>
   {{/if}}
 
-  {{formField systemFields.art value=source.system.art localize=true}}
-  {{#if mitAudio}}
-  {{formField systemFields.audio value=source.system.audio}}
-  {{formField systemFields.rauschen value=source.system.rauschen}}
-  {{/if}}
-  {{formField systemFields.bild value=source.system.bild}}
-
-  {{#unless geheimFehlt}}
-  <div class="form-group stacked dt-text-gruppe">
-    <div class="dt-werkzeug">
-      <label>{{localize "DATENTRAEGER.Daten.FIELDS.text.label"}}</label>
-      <button type="button" data-dt-aktion="markieren">
-        <i class="fa-solid fa-highlighter" inert></i> {{localize "DATENTRAEGER.Markieren.Knopf"}}
-      </button>
-    </div>
-    <prose-mirror name="system.text" value="{{edit.text}}" data-document-uuid="{{document.uuid}}"
-                  class="dt-editor"></prose-mirror>
-    <p class="hint">{{localize "DATENTRAEGER.Bearbeiten.LueckenDieserArt"}}: {{lueckenHilfe}}</p>
-    <p class="hint">{{localize "DATENTRAEGER.Bearbeiten.Syntax"}}</p>
-  </div>
-
-  <section class="dt-markierungen">
-    <h4>{{localize "DATENTRAEGER.Bearbeiten.Markierungen"}}</h4>
-    {{#if markierungen.length}}
-    <ol>
-      {{#each markierungen}}
-      <li class="{{#unless gueltig}}dt-ungueltig{{/unless}}">
-        <span class="dt-m-art" data-art="{{art}}">{{wort}}</span>
-        <span class="dt-m-leser"><i class="fa-solid fa-glasses" inert></i> {{leser}}</span>
-        <span class="dt-m-text">“{{text}}”{{#if ersatz}} → “{{ersatz}}”{{/if}}</span>
-        {{#each warnungen}}
-        <span class="dt-m-warnung"><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</span>
-        {{/each}}
-      </li>
-      {{/each}}
-    </ol>
-    {{else}}
-    <p class="hint">{{localize "DATENTRAEGER.Bearbeiten.KeineMarkierungen"}}</p>
+  <section class="mdcj-edit-section">
+    {{> head title=(localize "DATENTRAEGER.Bearbeiten.Traeger")}}
+    {{> row field=systemFields.art value=source.system.art localize=true}}
+    {{#if mitAudio}}
+    {{> row field=systemFields.audio value=source.system.audio}}
+    {{> row field=systemFields.rauschen value=source.system.rauschen}}
     {{/if}}
-    <p class="hint">{{localize "DATENTRAEGER.Bearbeiten.NachSpeichern"}}</p>
+    {{> row field=systemFields.bild value=source.system.bild}}
   </section>
 
-  <fieldset class="dt-entschluesseln-felder">
-    <legend><i class="fa-solid fa-unlock-keyhole" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Titel"}}</legend>
-    <p class="hint">{{localize "DATENTRAEGER.Entschluesseln.Erklaerung"}}</p>
-    {{formField systemFields.entschluesseln.fields.trait value=source.system.entschluesseln.trait localize=true}}
-    {{formField systemFields.entschluesseln.fields.difficulty value=source.system.entschluesseln.difficulty}}
-    <div class="form-group stacked">
-      <label>{{localize "DATENTRAEGER.Daten.FIELDS.preis.label"}}</label>
-      <prose-mirror name="system.preis" value="{{edit.preis}}" class="dt-editor dt-editor-klein"></prose-mirror>
-      <p class="hint">{{localize "DATENTRAEGER.Daten.FIELDS.preis.hint"}}</p>
+  {{#unless geheimFehlt}}
+  <section class="mdcj-edit-section">
+    {{> head title=systemFields.text.label help=(localize "DATENTRAEGER.Bearbeiten.Syntax")}}
+    <div class="mdcj-tools">
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="markieren">
+        <i class="fa-solid fa-highlighter" inert></i> {{localize "DATENTRAEGER.Markieren.Knopf"}}
+      </button>
+      <span class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.LueckenDieserArt"}}: {{lueckenHilfe}}</span>
     </div>
-    <div class="form-group stacked">
-      <label>{{localize "DATENTRAEGER.Daten.FIELDS.hinweis.label"}}</label>
-      <prose-mirror name="system.hinweis" value="{{edit.hinweis}}" class="dt-editor dt-editor-klein"></prose-mirror>
-      <p class="hint">{{localize "DATENTRAEGER.Daten.FIELDS.hinweis.hint"}}</p>
-    </div>
-  </fieldset>
+    <prose-mirror name="system.text" value="{{edit.text}}" data-document-uuid="{{document.uuid}}"
+                  class="mdcj-editor"></prose-mirror>
 
-  <div class="form-group stacked">
-    <label>{{localize "DATENTRAEGER.Daten.FIELDS.gmNotiz.label"}}</label>
-    <prose-mirror name="system.gmNotiz" value="{{edit.gmNotiz}}" class="dt-editor dt-editor-klein"></prose-mirror>
-    <p class="hint">{{localize "DATENTRAEGER.Daten.FIELDS.gmNotiz.hint"}}</p>
-  </div>
+    <div class="dt-markierungen">
+      <div class="mb-caps">{{localize "DATENTRAEGER.Bearbeiten.Markierungen"}}
+        {{> help text=(localize "DATENTRAEGER.Bearbeiten.NachSpeichern")}}</div>
+      {{#if markierungen.length}}
+      <ol>
+        {{#each markierungen}}
+        <li class="{{#unless gueltig}}dt-ungueltig{{/unless}}">
+          <span class="dt-m-art" data-art="{{art}}">{{wort}}</span>
+          <span class="dt-m-leser"><i class="fa-solid fa-glasses" inert></i> {{leser}}</span>
+          <span class="dt-m-text">“{{text}}”{{#if ersatz}} → “{{ersatz}}”{{/if}}</span>
+          {{#each warnungen}}
+          <span class="dt-m-warnung"><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</span>
+          {{/each}}
+        </li>
+        {{/each}}
+      </ol>
+      {{else}}
+      <p class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.KeineMarkierungen"}}</p>
+      {{/if}}
+    </div>
+  </section>
+
+  <section class="mdcj-edit-section">
+    {{> head title=(localize "DATENTRAEGER.Entschluesseln.Titel") help=(localize "DATENTRAEGER.Entschluesseln.Erklaerung")}}
+    {{> row field=systemFields.entschluesseln.fields.trait value=source.system.entschluesseln.trait localize=true}}
+    {{> row field=systemFields.entschluesseln.fields.difficulty value=source.system.entschluesseln.difficulty}}
+    {{> editor field=systemFields.preis name="system.preis" value=edit.preis}}
+    {{> editor field=systemFields.hinweis name="system.hinweis" value=edit.hinweis}}
+  </section>
+
+  <section class="mdcj-edit-section">
+    {{> head title=systemFields.gmNotiz.label help=systemFields.gmNotiz.hint}}
+    <prose-mirror name="system.gmNotiz" value="{{edit.gmNotiz}}" class="mdcj-editor is-small"></prose-mirror>
+  </section>
   {{/unless}}
 </div>

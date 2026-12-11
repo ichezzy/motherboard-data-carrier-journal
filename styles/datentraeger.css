@@ -14,25 +14,6 @@
   --dt-schritt: 0.3s;
 }
 
-/* ---------- Leiste für den GM ---------- */
-
-.datentraeger-ansicht .dt-gm-leiste {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.6rem;
-  margin-block: 0.25rem 0.5rem;
-  font-size: var(--font-size-13, 13px);
-}
-.datentraeger-ansicht .dt-gm-leiste label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex: 1 1 12rem;
-}
-.datentraeger-ansicht .dt-gm-leiste select { flex: 1; min-width: 9rem; }
-.datentraeger-ansicht .dt-gm-leiste button { flex: 0 0 auto; width: auto; }
-
 /* ---------- Bühne und Schirm (gemeinsam) ---------- */
 
 .datentraeger-ansicht .dt-buehne { position: relative; margin-block: 0.5rem; }
@@ -82,41 +63,6 @@
   margin: 0 auto 0.75rem;
   border: none;
 }
-
-.datentraeger-ansicht .dt-audio {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-.datentraeger-ansicht .dt-audio audio { flex: 1 1 16rem; min-width: 0; }
-.datentraeger-ansicht .dt-audio button { flex: 0 0 auto; width: auto; }
-
-/* Während der GM für alle abspielt: eigener Player gesperrt, Hinweis sichtbar */
-.datentraeger-ansicht .dt-fuer-alle-hinweis { display: none; font-size: var(--font-size-12, 12px); }
-.datentraeger-ansicht .dt-audio.dt-fuer-alle audio { pointer-events: none; opacity: 0.35; filter: grayscale(1); }
-.datentraeger-ansicht .dt-audio.dt-fuer-alle .dt-fuer-alle-hinweis {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--dt-akzent);
-  animation: dt-blinken 2s ease-in-out infinite;
-}
-.datentraeger-ansicht .dt-rausch-regler {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex: 0 1 12rem;
-  font-size: var(--font-size-12, 12px);
-}
-.datentraeger-ansicht .dt-rausch-regler input { flex: 1; min-width: 4rem; }
-
-.datentraeger-ansicht .dt-gm-notiz {
-  margin-top: 0.75rem;
-  border-left: 3px solid #a33;
-  padding: 0.25rem 0.75rem;
-}
-.datentraeger-ansicht .dt-gm-notiz summary { cursor: pointer; }
 
 /* Deko, die nur einzelne Arten zeigen */
 .datentraeger-ansicht .dt-baender,
@@ -512,8 +458,6 @@
   box-shadow: none;
   border-color: rgb(var(--dt-licht) / 0.22);
 }
-.mdcj-holo .datentraeger-ansicht .dt-gm-leiste,
-.mdcj-holo .datentraeger-ansicht .dt-audio { color: rgb(var(--mdcj-licht)); }
 
 @keyframes mdcj-abtasten {
   from { background-position: 0 0, 0 -40%; }
@@ -529,78 +473,10 @@
 body.dt-bewegung-aus .datentraeger-ansicht *,
 body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 
-/* ---------- Bearbeiten ---------- */
-
-.datentraeger .dt-bearbeiten .dt-werkzeug {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.datentraeger .dt-bearbeiten .dt-werkzeug button { flex: 0 0 auto; width: auto; }
-/* Feste Höhen: Der Text scrollt im Editor, das Formular scrollt im Fenster.
-   Breite bleibt bei Foundrys „flex: 0 0 100%“ (form-group.stacked bricht als Zeile um). */
-.datentraeger .dt-bearbeiten prose-mirror.dt-editor { flex: 0 0 100%; height: 380px; }
-.datentraeger .dt-bearbeiten prose-mirror.dt-editor-klein { height: 170px; }
-
-.datentraeger .dt-markierungen h4 { margin: 0.5rem 0 0.25rem; }
-.datentraeger .dt-markierungen ol { margin: 0; padding-left: 1.5rem; }
-.datentraeger .dt-markierungen li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  padding-block: 0.2rem;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-}
-.datentraeger .dt-markierungen .dt-m-art { font-weight: bold; }
-.datentraeger .dt-markierungen .dt-m-text { opacity: 0.8; }
-.datentraeger .dt-markierungen .dt-m-warnung { flex-basis: 100%; color: #c0392b; font-size: 0.9em; }
-.datentraeger .dt-markierungen .dt-ungueltig .dt-m-art { color: #c0392b; }
-
-/* ---------- Dialoge ---------- */
-
-.dt-dialog .dt-dialog-charaktere {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-}
-.dt-dialog fieldset { margin-top: 0.5rem; }
-
-/* ---------- Fenster „Leser“ ---------- */
-
-.datentraeger-leser table { width: 100%; }
-.datentraeger-leser td, .datentraeger-leser th { padding: 0.2rem 0.4rem; text-align: left; }
-.datentraeger-leser .dt-mitte { text-align: center; }
-.datentraeger-leser select { width: auto; }
-.datentraeger-leser .dt-liest { margin-left: 0.35rem; }
-
 /* ==================================================================== */
 /*  Phase 3: Geheimmodus, Entschlüsseln, Funde, Beute                    */
 /* ==================================================================== */
 
-.datentraeger-ansicht .dt-geheim-symbol { flex: 0 0 auto; opacity: 0.8; }
-.datentraeger-ansicht .dt-gm-versuch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: var(--font-size-12, 12px);
-  margin-bottom: 0.4rem;
-}
-.datentraeger-ansicht .dt-gm-versuch button { width: auto; flex: 0 0 auto; }
-
-/* Spieler: Entschlüsseln und Freigeben */
-.datentraeger-ansicht .dt-entschluesseln {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-block: 0.25rem 0.6rem;
-}
-.datentraeger-ansicht .dt-entschluesseln button { width: auto; flex: 0 0 auto; }
-.datentraeger-ansicht .dt-entschluesseln .dt-wurf { opacity: 0.7; font-size: 0.9em; }
-.datentraeger-ansicht .dt-versuch { font-size: var(--font-size-13, 13px); }
-.datentraeger-ansicht .dt-kaputt-text { color: var(--dt-rot); }
 
 /* Hinweis nach Failure with Hope */
 .datentraeger-ansicht .dt-hinweis {
@@ -653,27 +529,12 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
   margin-bottom: 0.5rem;
 }
 
-/* Fenster „Geheimmodus“ */
-.datentraeger-geheim .dt-geheim fieldset { margin-top: 0.5rem; }
-.datentraeger-geheim .dt-geheim button { margin-top: 0.4rem; }
-.datentraeger-geheim .dt-geheim-knoepfe { display: flex; flex-direction: column; gap: 0.4rem; }
-.datentraeger-geheim .dt-geheim-stand { font-weight: 600; }
-.dt-warnung { color: #c0392b; }
-.datentraeger .dt-geheim-zeile { margin-top: 0; }
-.datentraeger .dt-entschluesseln-felder { margin-block: 0.5rem; }
-
-/* Beute-Item: Knopf im Item-Bogen */
-.dt-beute-lesen { width: auto; margin: 0.4rem 0.5rem 0; }
 
 /* ---------- Zugangskarten (0.5.2): Knopf in der Items-Seitenleiste ---------- */
 
 .directory .header-actions:has(.dt-karte-anlegen) { flex-wrap: wrap; }
 .directory .header-actions .dt-karte-anlegen { flex: 0 0 100%; }
 
-/* ---------- 0.6.0: marking dialog shows only the fields of the chosen category ---------- */
-
-.dt-dialog [hidden] { display: none !important; }
-.dt-dialog .dt-kategorie-hinweis { margin: 0 0 0.5rem; }
 
 /* Overwritten passage that a strong roll restored: the readers learn they were fooled. */
 .datentraeger-ansicht .dt-gelesen.dt-wiederhergestellt {
@@ -681,3 +542,238 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
+
+/* ==================================================================== */
+/*  Frame in the Motherboard UI look (0.6.1)                             */
+/*  styles/motherboard-ui.css (the kit, root .mdcj-ui) styles heads,     */
+/*  buttons and GM forms. Below are the Data Carrier's own frame parts – */
+/*  what the kit doesn't have (yet). Nothing here touches the screen     */
+/*  (.dt-buehne): hologram, skins, gaps and Cordex keep their styles.    */
+/* ==================================================================== */
+
+/* ---------- Not in the kit yet: warning box, password field, "?" in a label ---------- */
+
+.mdcj-ui .mdcj-warning {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mb-space-8);
+  margin: 0;
+  padding: var(--mb-space-8) var(--mb-space-12);
+  border: 1px solid var(--mb-danger);
+  border-left-width: 4px;
+  border-radius: var(--mb-radius);
+  background: color-mix(in srgb, var(--mb-danger) 12%, var(--mb-card));
+  color: var(--mb-text);
+  font: 400 13px/1.45 var(--mb-font-body);
+}
+.mdcj-ui .mdcj-warning i { color: var(--mb-danger); }
+.mdcj-ui.mb-gm input[type="password"] {
+  height: var(--mb-field-height);
+  background: var(--mb-card);
+  color: var(--mb-text);
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  font: 400 14px var(--mb-font-body);
+  box-shadow: none;
+}
+.mdcj-ui.mb-gm .form-group > label .mb-help,
+.mdcj-ui .mb-caps .mb-help { margin-left: var(--mb-space-4); vertical-align: 1px; letter-spacing: 0; text-transform: none; }
+.mdcj-ui.mb-gm .mb-gm-main > p { margin: 0; }
+.mdcj-ui .mb-btn.is-ghost.mdcj-danger:hover:not(:disabled) { border-color: var(--mb-danger); }
+.mdcj-ui .mdcj-alert { color: var(--mb-danger); }
+
+/* Not in the kit yet: file picker, range slider, rich text */
+.mdcj-ui.mb-gm file-picker button {
+  flex: none;
+  width: var(--mb-field-height);
+  height: var(--mb-field-height);
+  background: var(--mb-card);
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  color: var(--mb-text-2);
+  box-shadow: none;
+}
+.mdcj-ui.mb-gm file-picker button:hover { border-color: var(--mb-accent); color: var(--mb-white); }
+.mdcj-ui input[type="range"] {
+  accent-color: var(--mb-accent);
+  --range-track-color: var(--mb-card);
+  --range-track-border-color: var(--mb-line-2);
+  --range-thumb-background-color: var(--mb-accent);
+  --range-thumb-border-color: var(--mb-accent);
+}
+.mdcj-ui .mdcj-rich p { margin: 0 0 var(--mb-space-6); }
+.mdcj-ui .mdcj-rich p:last-child { margin-bottom: 0; }
+
+/* ---------- Dialogs: Foundry's form and footer, the kit's main block ---------- */
+
+.application.dialog.mdcj-ui.mb-gm .dialog-form { gap: 0; }
+.application.dialog.mdcj-ui.mb-gm .dialog-content { padding: 0; }
+.mdcj-ui .mdcj-dialog [hidden] { display: none !important; }
+.mdcj-ui .mdcj-dialog .mb-desc { margin: 0; }
+.mdcj-ui .mdcj-dialog .mdcj-lead { font-size: 14px; color: var(--mb-text); }
+.mdcj-ui .mdcj-dialog .mdcj-lead .mb-help { margin-left: var(--mb-space-6); vertical-align: 1px; }
+/* Checkboxes as pills (the kit's mb-choice), left-aligned and wrapping */
+.mdcj-ui .mdcj-pills { flex-wrap: wrap; justify-content: flex-start; }
+
+/* ---------- Edit window (journal page sheet in edit mode) ---------- */
+
+.application.mdcj-ui.mdcj-sheet .window-content { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+/* Foundry's page header (name, heading level, show title): its row layout, the kit's head colours */
+.mdcj-ui.mdcj-sheet .journal-header {
+  flex: none;
+  gap: var(--mb-space-8);
+  margin: 0;
+  padding: var(--mb-space-12) 18px var(--mb-space-10);
+  background: var(--mb-head);
+  border-bottom: var(--mb-head-line) solid var(--mb-accent);
+}
+.mdcj-ui.mdcj-sheet .journal-header input.title {
+  flex: 1 1 100%;
+  height: auto;
+  text-align: left;
+  padding: 2px var(--mb-space-6);
+  border: 1px solid transparent;
+  background: transparent;
+  font: 800 24px/1.1 var(--mb-font-title);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mb-white);
+}
+.mdcj-ui.mdcj-sheet .journal-header input.title:hover { border-color: var(--mb-line-2); }
+.mdcj-ui.mdcj-sheet .journal-header input.title:focus { border-color: var(--mb-accent); background: var(--mb-card); }
+.mdcj-ui.mdcj-sheet .journal-header .page-metadata {
+  align-items: center;
+  gap: var(--mb-space-14);
+  font: 600 12px var(--mb-font-body);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mb-muted);
+}
+.mdcj-ui.mdcj-sheet .journal-header .page-metadata select { height: 28px; font-size: 13px; }
+.mdcj-ui.mdcj-sheet .mdcj-edit { flex: 1; min-height: 0; overflow-y: auto; gap: var(--mb-space-22); }
+.mdcj-ui.mdcj-sheet .form-footer { flex: none; }
+
+.mdcj-ui .mdcj-edit-section { display: flex; flex-direction: column; gap: var(--mb-space-10); margin: 0; }
+.mdcj-ui.mb-gm .mdcj-edit-section > .mb-section-head { margin: 0 0 var(--mb-space-4); }
+.mdcj-ui .mdcj-secret-line i { color: var(--mb-accent); margin-right: var(--mb-space-4); }
+.mdcj-ui .mdcj-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8) var(--mb-space-12); }
+.mdcj-ui .mdcj-editor-group { display: flex; flex-direction: column; gap: var(--mb-space-6); }
+
+/* Text editors: fixed height, the text scrolls inside, the form scrolls in the window */
+.mdcj-ui.mb-gm prose-mirror.mdcj-editor {
+  display: flex;
+  flex-direction: column;
+  height: 380px;
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  background: var(--mb-card);
+  color: var(--mb-text);
+  font: 400 14px/1.5 var(--mb-font-body);
+}
+.mdcj-ui.mb-gm prose-mirror.mdcj-editor.is-small { height: 170px; }
+.mdcj-ui.mb-gm prose-mirror.mdcj-editor:focus-within { border-color: var(--mb-accent); }
+
+/* Markers found in the text (as of the last save) */
+.mdcj-ui .dt-markierungen { display: flex; flex-direction: column; gap: var(--mb-space-6); }
+.mdcj-ui .dt-markierungen ol { margin: 0; padding: 0; list-style: none; }
+.mdcj-ui .dt-markierungen li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mb-space-4) var(--mb-space-12);
+  padding: var(--mb-space-8) var(--mb-space-10);
+  border-bottom: 1px solid var(--mb-line);
+  font: 400 13px/1.4 var(--mb-font-body);
+  color: var(--mb-text-2);
+}
+.mdcj-ui .dt-markierungen .dt-m-art { font: 700 13px var(--mb-font-mono); color: var(--mb-accent-soft); }
+.mdcj-ui .dt-markierungen .dt-m-leser { color: var(--mb-muted); }
+.mdcj-ui .dt-markierungen .dt-m-text { color: var(--mb-text); }
+.mdcj-ui .dt-markierungen .dt-m-warnung { flex-basis: 100%; color: var(--mb-text-2); }
+.mdcj-ui .dt-markierungen .dt-m-warnung i,
+.mdcj-ui .dt-markierungen .dt-ungueltig .dt-m-art { color: var(--mb-danger); }
+
+/* ---------- Secret Mode and Readers windows ---------- */
+
+.mdcj-ui .mdcj-secret .mb-head-side,
+.mdcj-ui .mdcj-readers .mb-head-side { align-items: center; }
+.mdcj-ui .mdcj-secret .mb-gm-main,
+.mdcj-ui .mdcj-readers .mb-gm-main { padding-bottom: 18px; }
+.mdcj-ui .mdcj-secret-buttons { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-secret-buttons .mb-btn { flex: 1 1 auto; }
+
+/* Not in the kit yet: a table */
+.mdcj-ui .mdcj-table { width: 100%; margin: 0; border-collapse: collapse; background: none; border: none; }
+.mdcj-ui .mdcj-table th {
+  padding: var(--mb-space-6) var(--mb-space-10);
+  border-bottom: 1px solid var(--mb-line-2);
+  background: none;
+  text-align: left;
+  font: 600 12px var(--mb-font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mb-muted);
+}
+.mdcj-ui .mdcj-table td {
+  padding: var(--mb-space-10);
+  border-bottom: 1px solid var(--mb-line);
+  font: 400 14px var(--mb-font-body);
+  color: var(--mb-text-2);
+}
+.mdcj-ui .mdcj-table thead,
+.mdcj-ui .mdcj-table tr { background: none; border: none; }
+.mdcj-ui .mdcj-table .is-center { text-align: center; }
+.mdcj-ui .mdcj-table .mdcj-strong { font-weight: 700; color: var(--mb-white); }
+.mdcj-ui .mdcj-table .fa-check { color: var(--mb-accent); }
+.mdcj-ui .mdcj-reads { display: flex; align-items: center; gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-reads select { width: auto; min-width: 7.5rem; }
+.mdcj-ui .mdcj-reads i { color: var(--mb-accent); }
+
+/* ---------- Bars in the view (GM tools, decrypt, audio, GM note) ---------- */
+/* Not in the kit yet: a bar inside a window that isn't ours (the journal). The bar carries
+   the root class itself and brings its own ground, so it reads the same in every journal
+   look – parchment, dark or hologram. */
+
+.mdcj-ui.mdcj-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-8);
+  margin-block: var(--mb-space-6) var(--mb-space-10);
+  padding: var(--mb-space-10) var(--mb-space-12);
+  background: var(--mb-head);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius-lg);
+  color: var(--mb-text);
+  font: 400 13px/1.4 var(--mb-font-body);
+}
+.mdcj-ui .mdcj-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8) var(--mb-space-10); }
+.mdcj-ui .mdcj-bar-field { display: flex; align-items: center; gap: var(--mb-space-8); flex: 1 1 13rem; min-width: 0; margin: 0; }
+.mdcj-ui .mdcj-bar-field .mb-caps { white-space: nowrap; }
+.mdcj-ui .mdcj-bar-field select { flex: 1; min-width: 8rem; width: auto; }
+.mdcj-ui .mdcj-bar-icon { flex: none; color: var(--mb-muted); }
+.mdcj-ui .mdcj-bar-status { justify-content: space-between; padding-top: var(--mb-space-8); border-top: 1px solid var(--mb-line); }
+.mdcj-ui .mdcj-bar-text { color: var(--mb-text-2); }
+.mdcj-ui .mdcj-bar .mb-hint i { margin-right: var(--mb-space-4); }
+
+/* Audio: the browser's player, the noise slider (this client only), GM: play for everyone */
+.mdcj-ui.dt-audio audio { flex: 1 1 16rem; min-width: 0; }
+.mdcj-ui .mdcj-range { display: flex; align-items: center; gap: var(--mb-space-6); flex: 0 1 12rem; margin: 0; color: var(--mb-muted); }
+.mdcj-ui .mdcj-range input { flex: 1; min-width: 4rem; }
+/* While the GM plays for everyone: the own player is locked, the hint shows */
+.datentraeger-ansicht .dt-fuer-alle-hinweis { display: none; }
+.datentraeger-ansicht .dt-audio.dt-fuer-alle audio { pointer-events: none; opacity: 0.35; filter: grayscale(1); }
+.datentraeger-ansicht .dt-audio.dt-fuer-alle .dt-fuer-alle-hinweis {
+  display: block;
+  color: var(--mb-accent-soft);
+  animation: dt-blinken 2s ease-in-out infinite;
+}
+
+/* GM note: folded, never shown to players */
+.mdcj-ui.mdcj-note { gap: 0; }
+.mdcj-ui.mdcj-note summary { cursor: pointer; }
+.mdcj-ui.mdcj-note summary i { margin-right: var(--mb-space-4); }
+.mdcj-ui.mdcj-note[open] summary { margin-bottom: var(--mb-space-8); }
+
+/* Loot item: "Read Data Carrier" at the top of the item sheet */
+.mdcj-ui.dt-beute-lesen { padding: var(--mb-space-8) var(--mb-space-10) 0; }
+

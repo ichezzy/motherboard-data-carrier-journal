@@ -10,7 +10,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export class LeserFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "datentraeger-leser",
-    classes: ["datentraeger-leser"],
+    classes: ["datentraeger-leser", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Leser.Titel", icon: "fa-solid fa-glasses", resizable: true },
     position: { width: 620, height: "auto" }
   };

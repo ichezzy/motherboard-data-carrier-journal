@@ -14,6 +14,7 @@ import { oeffne, istFund } from "./geheim.mjs";
 import { sichtFuer, versuchVon, zustandVon, wurfVon, istEigenerVersuch } from "./seite.mjs";
 import { charakterVon } from "./leser.mjs";
 import { fundeAktualisieren } from "./funde.mjs";
+import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -150,7 +151,8 @@ function meldeGM(page, versuch, folge, daten) {
     const preis = daten.preis?.trim() ? daten.preis : `<p>${L(`DATENTRAEGER.Entschluesseln.Preis.${page.system.art}`)}</p>`;
     foundry.applications.api.DialogV2.prompt({
       window: { title: L("DATENTRAEGER.Entschluesseln.PreisTitel"), icon: "fa-solid fa-skull" },
-      content: `<p><strong>${kopf}</strong></p>${preis}`,
+      classes: DIALOG_CLASSES,
+      content: dialogBody(`${desc(`<strong>${kopf}</strong>`)}<div class="mb-desc mdcj-rich">${preis}</div>`),
       ok: { label: L("DATENTRAEGER.Entschluesseln.Verstanden") },
       rejectClose: false
     });

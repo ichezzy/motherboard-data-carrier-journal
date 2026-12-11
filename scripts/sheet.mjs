@@ -15,6 +15,7 @@ import { oeffne, istVerschluesselt, istFund, geheimmodusAn, schluesselBereit, sp
 import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./entschluesseln.mjs";
 import { beuteAnlegen } from "./beute.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
+import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
 
@@ -76,6 +77,17 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       template: `modules/${MODUL_ID}/templates/ansicht.hbs`
     }
   };
+
+  /**
+   * The edit window is a GM form in the Motherboard UI look. The view stays as it is:
+   * it lives inside the journal window, and its screen has its own in-world styles.
+   * @inheritDoc
+   */
+  _initializeApplicationOptions(options) {
+    options = super._initializeApplicationOptions(options);
+    if (options.mode !== "view") options.classes.push("mdcj-ui", "mb-gm", "mdcj-sheet");
+    return options;
+  }
 
   /** GM: Ansicht als dieser Benutzer (leer = GM sieht alles). */
   #ansichtAls = "";
@@ -357,8 +369,10 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     klick("beute", () => beuteAnlegen(page));
     klick("zuruecksetzen", async () => {
       const ja = await foundry.applications.api.DialogV2.confirm({
-        window: { title: L("DATENTRAEGER.Entschluesseln.ZuruecksetzenTitel") },
-        content: `<p>${L("DATENTRAEGER.Entschluesseln.ZuruecksetzenFrage")}</p>`
+        window: { title: L("DATENTRAEGER.Entschluesseln.ZuruecksetzenTitel"), icon: "fa-solid fa-rotate-left" },
+        classes: DIALOG_CLASSES,
+        content: dialogBody(desc(L("DATENTRAEGER.Entschluesseln.ZuruecksetzenFrage"))),
+        rejectClose: false
       });
       if (ja) zuruecksetzen(page);
     });

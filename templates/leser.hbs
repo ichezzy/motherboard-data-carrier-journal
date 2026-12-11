@@ -1,34 +1,48 @@
-<section class="dt-leser">
-  <p class="hint">{{localize "DATENTRAEGER.Leser.Hinweis"}}</p>
-  {{#if zeilen.length}}
-  <table>
-    <thead>
-      <tr>
-        <th>{{localize "DATENTRAEGER.Leser.Charakter"}}</th>
-        <th>{{localize "DATENTRAEGER.Leser.Spieler"}}</th>
-        <th>{{localize "DATENTRAEGER.Leser.Ancestry"}}</th>
-        <th>{{localize "DATENTRAEGER.Leser.Erkannt"}}</th>
-        <th>{{localize "DATENTRAEGER.Leser.LiestWieClank"}}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {{#each zeilen}}
-      <tr>
-        <td>{{name}}</td>
-        <td>{{spieler}}</td>
-        <td>{{ancestry}}</td>
-        <td class="dt-mitte">{{#if erkannt}}<i class="fa-solid fa-check" inert></i>{{else}}–{{/if}}</td>
-        <td>
-          <select data-actor-id="{{id}}">
-            {{#each optionen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
-          </select>
-          {{#if liest}}<i class="fa-solid fa-glasses dt-liest" inert></i>{{/if}}
-        </td>
-      </tr>
-      {{/each}}
-    </tbody>
-  </table>
-  {{else}}
-  <p>{{localize "DATENTRAEGER.Leser.Keine"}}</p>
-  {{/if}}
-</section>
+<div class="mb-gm-body mdcj-readers">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "DATENTRAEGER.Leser.Titel"}}</h2>
+      <div class="mb-sub">{{localize "DATENTRAEGER.Leser.Anzahl" n=zeilen.length}}</div>
+    </div>
+    <div class="mb-head-side">
+      <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Leser.Hinweis"}}" aria-label="{{localize "DATENTRAEGER.Leser.Hinweis"}}">?</span>
+      <span class="mb-brand">MOTHERBOARD</span>
+    </div>
+  </header>
+
+  <div class="mb-gm-main">
+    {{#if zeilen.length}}
+    <table class="mdcj-table">
+      <thead>
+        <tr>
+          <th>{{localize "DATENTRAEGER.Leser.Charakter"}}</th>
+          <th>{{localize "DATENTRAEGER.Leser.Spieler"}}</th>
+          <th>{{localize "DATENTRAEGER.Leser.Ancestry"}}</th>
+          <th class="is-center">{{localize "DATENTRAEGER.Leser.Erkannt"}}</th>
+          <th>{{localize "DATENTRAEGER.Leser.LiestWieClank"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each zeilen}}
+        <tr>
+          <td class="mdcj-strong">{{name}}</td>
+          <td>{{spieler}}</td>
+          <td>{{ancestry}}</td>
+          <td class="is-center">{{#if erkannt}}<i class="fa-solid fa-check" inert></i>{{else}}–{{/if}}</td>
+          <td>
+            <div class="mdcj-reads">
+              <select data-actor-id="{{id}}">
+                {{#each optionen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
+              </select>
+              {{#if liest}}<i class="fa-solid fa-glasses" inert></i>{{/if}}
+            </div>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="mb-hint">{{localize "DATENTRAEGER.Leser.Keine"}}</p>
+    {{/if}}
+  </div>
+</div>

@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skin-Vorschau</title>
-<!-- Vorschau der drei Skins ohne Foundry. Aus dem Repo-Ordner über einen lokalen Webserver öffnen,
-     z. B. npx http-server . und dann /tools/vorschau.html -->
+<title>Skin Preview</title>
+<!-- Preview of the reading screen (both types) without Foundry. Open it from the repo folder
+     through a local web server, e.g. npx http-server . and then /tools/vorschau.html
+     ?compare=1 draws without animation, for comparing computed styles before/after a change. -->
+<link rel="stylesheet" href="../styles/motherboard-ui.css">
 <link rel="stylesheet" href="../styles/datentraeger.css">
 <style>
   body {
@@ -16,10 +18,10 @@
     background: radial-gradient(circle at 30% 20%, #3c4a3a, #1d2320 60%), #1d2320;
     min-height: 100vh;
   }
-  .steuer { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
-  .steuer label { display: flex; gap: .35rem; align-items: center; }
-  .reihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; align-items: start; }
-  /* grobe Nachbildung eines Foundry-Journalfensters */
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  .controls label { display: flex; gap: .35rem; align-items: center; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; align-items: start; }
+  /* rough imitation of a Foundry journal window */
   .application.journal-entry {
     position: relative;
     display: flex;
@@ -38,83 +40,77 @@
 </style>
 </head>
 <body>
-<div class="steuer">
-  <label>Leser
-    <select id="leser">
+<div class="controls">
+  <label>Reader
+    <select id="reader">
       <option value="vanya">Vanya (Human)</option>
       <option value="erinys">Erinys (Clank)</option>
       <option value="gm">GM</option>
     </select>
   </label>
-  <label>Ergebnis
-    <select id="stufe">
-      <option value="">–</option>
-      <option>Critical Success</option><option>Success with Hope</option><option>Success with Fear</option>
-      <option>Failure with Hope</option><option>Failure with Fear</option>
-    </select>
+  <label>Decryption total
+    <select id="total"><option value="">–</option><option>12</option><option>17</option></select>
   </label>
-  <label>Fenster
-    <select id="fenster"><option value="art">je nach Art</option><option value="holo">immer Hologramm</option><option value="normal">normal</option></select>
+  <label>Window
+    <select id="window"><option value="art">by type</option><option value="holo">always hologram</option><option value="normal">normal</option></select>
   </label>
-  <button id="neu" type="button">Neu aufbauen</button>
+  <button id="rebuild" type="button">Rebuild</button>
 </div>
-<div class="reihe" id="ziel"></div>
+<div class="row" id="target"></div>
 
 <script type="module">
 import { baueSicht, gmLeser } from "../scripts/sicht.mjs";
 import { starteAufbau } from "../scripts/animation.mjs";
 
-const SEITEN = {
+const COMPARE = new URLSearchParams(location.search).has("compare");
+if (COMPARE) document.body.classList.add("dt-bewegung-aus");
+
+const PAGES = {
   anthanen: {
-    titel: "Meldung eines Melders",
-    text: "<p>MELDUNG · {{unübersetzt: Kreischer}} 7 an Station {{unübersetzt: Westhalde}}</p>"
-      + "<p>Front aus {{unübersetzt: drei}}. Verschüttet: 4.</p>"
-      + "<p>Bergung: 1 (helle Halle). {{unübersetzt | Clank: 3 (dunkle Halle) – nach Bedarf}}.</p>"
-      + "<p>{{befallen: Melder unterwegs. Melder unterwegs.}} {{zerfallen: Antwort erbeten}}</p>"
-      + "<p>{{unübersetzt | Success with Hope: Die Kapsel trägt das Siegel der Station.}}</p>"
-  },
-  signal: {
-    titel: "Unter dem Limen",
-    text: "<p>… hier spricht {{verrauscht: Draugas}}, wer das hört –</p>"
-      + "<p>Treffpunkt {{übersprochen | Clank: am alten Mast &gt;&gt; ♪ Der Ticker hält dich wach! ♪}}, wenn der Takt stolpert.</p>"
-      + "<p>Bringt {{fremd: Cordex-Schlüssel}} mit. Und sagt Rook nicht{{abgerissen}}, dass wir</p><p>Rest der Nachricht</p>"
+    title: "Report of a Runner",
+    text: "<p>REPORT · {{untranslated: Kreischer}} 7 to station {{untranslated: Westhalde}}</p>"
+      + "<p>Front of {{redacted: three}}. Buried: 4.</p>"
+      + "<p>Salvage: 1 (bright hall). {{untranslated | Clank: 3 (dark hall) – on demand}}.</p>"
+      + "<p>The debt is {{overwritten: open >> settled}}. {{corrupted: Answer requested}}</p>"
+      + "<p>Runner on the way{{corrupted}}, the rest is lost</p>"
   },
   modul: {
-    titel: "CDBF · Mahnung",
-    text: "<p>KENNUNG: {{geschwärzt: 4471-AX-09}}</p>"
-      + "<p>KONTOSTAND: {{gesperrt: 12 Kn}}</p>"
-      + "<p>STATUS: {{überschrieben | @Vanya: beglichen &gt;&gt; offen – 340 Kn}}</p>"
-      + "<p>LETZTER ZUGRIFF: {{beschädigt: Paralign Harkwell}}</p>"
-      + "<p>Support endet in 3 Tagen.</p>"
+    title: "CDBF · Reminder",
+    text: "<p>ID: {{redacted: 4471-AX-09}}</p>"
+      + "<p>BALANCE: {{locked: 12 Kn}}</p>"
+      + "<p>STATUS: {{overwritten | @Vanya: settled &gt;&gt; open – 340 Kn}}</p>"
+      + "<p>LAST ACCESS: {{corrupted: Paralign Harkwell}}</p>"
+      + "<p>Support ends in 3 days.</p>"
   }
 };
 
-const LESER = {
+const READERS = {
   vanya: { gm: false, ancestries: new Set(["human"]), namen: new Set(["vanya"]), stufe: null },
   erinys: { gm: false, ancestries: new Set(["clank"]), namen: new Set(["erinys"]), stufe: null },
   gm: gmLeser()
 };
 
-function zeichne() {
-  const leser = { ...LESER[document.getElementById("leser").value] };
-  const stufe = document.getElementById("stufe").value || null;
-  if (!leser.gm) leser.stufe = stufe;
-  const fenster = document.getElementById("fenster").value;
-  const ziel = document.getElementById("ziel");
-  ziel.innerHTML = "";
-  for (const [art, seite] of Object.entries(SEITEN)) {
-    const holo = fenster === "holo" || (fenster === "art" && art === "anthanen");
-    const { html } = baueSicht(seite.text, leser);
-    ziel.insertAdjacentHTML("beforeend", `
+function draw() {
+  const reader = { ...READERS[document.getElementById("reader").value] };
+  const total = Number(document.getElementById("total").value) || null;
+  if (!reader.gm) reader.total = total;
+  const mode = document.getElementById("window").value;
+  const target = document.getElementById("target");
+  target.innerHTML = "";
+  for (const [art, page] of Object.entries(PAGES)) {
+    const holo = mode === "holo" || (mode === "art" && art === "anthanen");
+    const { html } = baueSicht(page.text, reader, {}, { art, difficulty: 12 });
+    target.insertAdjacentHTML("beforeend", `
       <div class="application sheet journal-entry ${holo ? "mdcj-holo" : ""}">
         <header class="window-header">${art}</header>
         <section class="window-content"><div class="journal-entry-content">
-          <header class="journal-header"><div class="title">${seite.titel}</div></header>
+          <header class="journal-header"><div class="title">${page.title}</div></header>
           <article class="datentraeger-ansicht" data-art="${art}">
             <div class="dt-buehne">
               <div class="dt-baender" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="dt-schirm" data-art="${art}">
-                <div class="dt-schirm-kopf"><span class="dt-art-label">${art}</span></div>
+                <div class="dt-schirm-kopf"><span class="dt-art-label">${art}</span>
+                  <button type="button" class="dt-neu" aria-label="Rebuild"><i class="fa-solid fa-rotate-right" inert></i></button></div>
                 <section class="dt-text journal-page-content">${html}</section>
                 <span class="dt-cursor" aria-hidden="true"></span>
                 <div class="dt-tuner" aria-hidden="true"><div class="dt-limen"></div><div class="dt-rauschband"></div></div>
@@ -125,12 +121,24 @@ function zeichne() {
         </div></section>
       </div>`);
   }
-  for (const a of ziel.querySelectorAll(".datentraeger-ansicht")) starteAufbau(a);
+  if (!COMPARE) for (const a of target.querySelectorAll(".datentraeger-ansicht")) starteAufbau(a);
 }
 
-for (const id of ["leser", "stufe", "fenster"]) document.getElementById(id).addEventListener("change", zeichne);
-document.getElementById("neu").addEventListener("click", zeichne);
-zeichne();
+for (const id of ["reader", "total", "window"]) document.getElementById(id).addEventListener("change", draw);
+document.getElementById("rebuild").addEventListener("click", draw);
+draw();
+
+/** Computed styles of every element in the preview – for comparing before and after a CSS change. */
+window.styleSnapshot = () => [...document.querySelectorAll("#target *")].map(el => {
+  const cs = getComputedStyle(el);
+  const props = {};
+  for (const p of cs) props[p] = cs.getPropertyValue(p);
+  for (const pseudo of ["::before", "::after"]) {
+    const ps = getComputedStyle(el, pseudo);
+    if (ps.content && ps.content !== "none") for (const p of ps) props[`${pseudo}${p}`] = ps.getPropertyValue(p);
+  }
+  return { tag: el.tagName, cls: el.className?.baseVal ?? el.className, props };
+});
 </script>
 </body>
 </html>

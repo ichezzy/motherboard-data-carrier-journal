@@ -1,3 +1,6 @@
+{{#*inline "reset"}}
+<button type="button" class="mb-btn is-ghost is-small mdcj-danger" data-dt-aktion="zuruecksetzen"><i class="fa-solid fa-rotate-left" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zuruecksetzen"}}</button>
+{{/inline}}
 <article class="datentraeger-ansicht {{#if zerstoert}}dt-zerstoert{{/if}} {{#if fund}}dt-fund{{/if}}" data-art="{{system.art}}">
   {{#if document.title.show}}
   <header class="journal-page-header">
@@ -5,40 +8,46 @@
   </header>
   {{/if}}
 
+  {{!-- GM tools: the frame in the Motherboard UI look (root .mdcj-ui on the bar itself,
+        the journal window around it is Foundry's). The screen below keeps its own styles. --}}
   {{#if istGM}}{{#unless fund}}
-  <div class="dt-gm-leiste">
-    <span class="dt-geheim-symbol" data-tooltip="{{geheimTip}}"><i class="fa-solid {{geheimSymbol}}" inert></i></span>
-    <label class="dt-ansicht-als">
-      <i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Ansicht.Als"}}
-      <select data-dt-ansicht>
-        <option value="">{{localize "DATENTRAEGER.Ansicht.GmAlles"}}</option>
-        {{#each spielerListe}}
-        <option value="{{id}}" {{#if gewaehlt}}selected{{/if}}>{{name}} ({{charakter}})</option>
-        {{/each}}
-      </select>
-    </label>
-    <button type="button" data-dt-aktion="leser"><i class="fa-solid fa-glasses" inert></i> {{localize "DATENTRAEGER.Ansicht.Leser"}}</button>
-    <label class="dt-stufe-wahl">
-      <i class="fa-solid fa-dice" inert></i> {{localize "DATENTRAEGER.Stufe.Label"}}
-      <select data-dt-stufe>
-        {{#each stufen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-    </label>
-    <button type="button" data-dt-aktion="zeigen"><i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Stufe.Zeigen"}}</button>
-    {{#if vonHandMoeglich}}
-    <button type="button" data-dt-aktion="von-hand" data-tooltip="{{localize "DATENTRAEGER.VonHand.Tip"}}"><i class="fa-solid fa-hand" inert></i> {{localize "DATENTRAEGER.VonHand.Knopf"}}</button>
+  <div class="mdcj-ui mb-gm mdcj-bar dt-gm-leiste">
+    <div class="mdcj-bar-row">
+      <span class="mdcj-bar-icon" data-tooltip="{{geheimTip}}" aria-label="{{geheimTip}}"><i class="fa-solid {{geheimSymbol}}" inert></i></span>
+      <label class="mdcj-bar-field">
+        <span class="mb-caps"><i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Ansicht.Als"}}</span>
+        <select data-dt-ansicht>
+          <option value="">{{localize "DATENTRAEGER.Ansicht.GmAlles"}}</option>
+          {{#each spielerListe}}
+          <option value="{{id}}" {{#if gewaehlt}}selected{{/if}}>{{name}} ({{charakter}})</option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="mdcj-bar-field">
+        <span class="mb-caps"><i class="fa-solid fa-dice" inert></i> {{localize "DATENTRAEGER.Stufe.Label"}}</span>
+        <select data-dt-stufe>
+          {{#each stufen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+    </div>
+    <div class="mdcj-bar-row">
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="zeigen"><i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Stufe.Zeigen"}}</button>
+      {{#if vonHandMoeglich}}
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="von-hand" data-tooltip="{{localize "DATENTRAEGER.VonHand.Tip"}}"><i class="fa-solid fa-hand" inert></i> {{localize "DATENTRAEGER.VonHand.Knopf"}}</button>
+      {{/if}}
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="leser"><i class="fa-solid fa-glasses" inert></i> {{localize "DATENTRAEGER.Ansicht.Leser"}}</button>
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="beute" data-tooltip="{{localize "DATENTRAEGER.Beute.Tip"}}"><i class="fa-solid fa-sack" inert></i> {{localize "DATENTRAEGER.Beute.Knopf"}}</button>
+    </div>
+    {{#if versuchText}}
+    <div class="mdcj-bar-row mdcj-bar-status">
+      <span class="mb-hint"><i class="fa-solid fa-unlock-keyhole" inert></i> {{versuchText}}
+        {{#if zerstoert}} · <strong class="mdcj-alert">{{localize "DATENTRAEGER.Entschluesseln.ZerstoertKurz"}}</strong>{{/if}}</span>
+      {{#if zuruecksetzbar}}{{> reset}}{{/if}}
+    </div>
+    {{else if zuruecksetzbar}}
+    <div class="mdcj-bar-row mdcj-bar-status">{{> reset}}</div>
     {{/if}}
-    <button type="button" data-dt-aktion="beute" data-tooltip="{{localize "DATENTRAEGER.Beute.Tip"}}"><i class="fa-solid fa-sack" inert></i> {{localize "DATENTRAEGER.Beute.Knopf"}}</button>
   </div>
-  {{#if versuchText}}
-  <div class="dt-gm-versuch">
-    <i class="fa-solid fa-unlock-keyhole" inert></i> {{versuchText}}
-    {{#if zerstoert}} · <strong>{{localize "DATENTRAEGER.Entschluesseln.ZerstoertKurz"}}</strong>{{/if}}
-  </div>
-  {{/if}}
-  {{#if zuruecksetzbar}}
-  <div class="dt-gm-versuch"><button type="button" data-dt-aktion="zuruecksetzen"><i class="fa-solid fa-rotate-left" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zuruecksetzen"}}</button></div>
-  {{/if}}
   {{/unless}}{{/if}}
 
   <div class="dt-buehne">
@@ -65,42 +74,48 @@
 
   {{#unless istGM}}{{#unless fund}}
   {{#if entschluesselnLeiste}}
-  <div class="dt-entschluesseln">
-    {{#if entschluesselnMoeglich}}
-    <button type="button" data-dt-aktion="entschluesseln">
-      <i class="fa-solid fa-unlock-keyhole" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Knopf"}}
-      <span class="dt-wurf">({{wurf.trait}}, {{localize "DATENTRAEGER.Entschluesseln.Difficulty"}} {{wurf.difficulty}})</span>
-    </button>
-    {{/if}}
-    {{#if versuchText}}<span class="dt-versuch">{{versuchText}}</span>{{/if}}
-    {{#if freigebenMoeglich}}
-    <button type="button" data-dt-aktion="freigeben"><i class="fa-solid fa-share-nodes" inert></i> {{localize "DATENTRAEGER.Entschluesseln.FreigebenKnopf"}}</button>
-    {{/if}}
-    {{#if zerstoert}}<span class="dt-versuch dt-kaputt-text"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zerstoert"}}</span>{{/if}}
+  <div class="mdcj-ui mdcj-bar dt-entschluesseln">
+    <div class="mdcj-bar-row">
+      {{#if entschluesselnMoeglich}}
+      <button type="button" class="mb-btn is-small" data-dt-aktion="entschluesseln">
+        <i class="fa-solid fa-unlock-keyhole" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Knopf"}}
+      </button>
+      <span class="mb-hint">{{wurf.trait}} · {{localize "DATENTRAEGER.Entschluesseln.Difficulty"}} {{wurf.difficulty}}</span>
+      {{/if}}
+      {{#if versuchText}}<span class="mdcj-bar-text">{{versuchText}}</span>{{/if}}
+      {{#if freigebenMoeglich}}
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="freigeben"><i class="fa-solid fa-share-nodes" inert></i> {{localize "DATENTRAEGER.Entschluesseln.FreigebenKnopf"}}</button>
+      {{/if}}
+      {{#if zerstoert}}<span class="mdcj-bar-text mdcj-alert"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zerstoert"}}</span>{{/if}}
+    </div>
   </div>
   {{/if}}
   {{/unless}}{{/unless}}
 
   {{#if audio}}
-  <div class="dt-audio">
-    <audio controls preload="metadata" src="{{audio}}"></audio>
-    <span class="dt-fuer-alle-hinweis"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.LaeuftFuerAlle"}}</span>
-    <label class="dt-rausch-regler" data-tooltip="{{localize "DATENTRAEGER.Daten.FIELDS.rauschen.label"}}">
-      <i class="fa-solid fa-wave-square" inert></i>
-      <input type="range" min="0" max="1" step="0.05" value="{{system.rauschen}}" data-dt-rauschen
-             aria-label="{{localize "DATENTRAEGER.Ansicht.Rauschen"}}">
-    </label>
+  <div class="mdcj-ui mdcj-bar dt-audio">
+    <div class="mdcj-bar-row">
+      <audio controls preload="metadata" src="{{audio}}"></audio>
+      <label class="mdcj-range dt-rausch-regler" data-tooltip="{{localize "DATENTRAEGER.Daten.FIELDS.rauschen.label"}}">
+        <i class="fa-solid fa-wave-square" inert></i>
+        <input type="range" min="0" max="1" step="0.05" value="{{system.rauschen}}" data-dt-rauschen
+               aria-label="{{localize "DATENTRAEGER.Ansicht.Rauschen"}}">
+      </label>
+    </div>
+    <span class="mb-hint dt-fuer-alle-hinweis"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.LaeuftFuerAlle"}}</span>
     {{#if istGM}}
-    <button type="button" data-dt-aktion="fuer-alle"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.FuerAlle"}}</button>
-    <button type="button" data-dt-aktion="stopp-alle"><i class="fa-solid fa-stop" inert></i> {{localize "DATENTRAEGER.Ansicht.StoppAlle"}}</button>
+    <div class="mdcj-bar-row">
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="fuer-alle"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.FuerAlle"}}</button>
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="stopp-alle"><i class="fa-solid fa-stop" inert></i> {{localize "DATENTRAEGER.Ansicht.StoppAlle"}}</button>
+    </div>
     {{/if}}
   </div>
   {{/if}}
 
   {{#if gmNotiz}}
-  <details class="dt-gm-notiz">
-    <summary><i class="fa-solid fa-user-secret" inert></i> {{localize "DATENTRAEGER.Ansicht.GmNotiz"}}</summary>
-    <div class="dt-gm-notiz-text">{{{gmNotiz}}}</div>
+  <details class="mdcj-ui mdcj-bar mdcj-note dt-gm-notiz">
+    <summary class="mb-caps"><i class="fa-solid fa-user-secret" inert></i> {{localize "DATENTRAEGER.Ansicht.GmNotiz"}}</summary>
+    <div class="mb-desc mdcj-rich">{{{gmNotiz}}}</div>
   </details>
   {{/if}}
 </article>

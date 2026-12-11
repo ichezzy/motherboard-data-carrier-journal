@@ -64,7 +64,8 @@
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost."
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost.",
+      "Traeger": "Data Carrier"
     },
     "Stufe": {
       "Label": "Result",
@@ -85,7 +86,6 @@
       "Auswahl": "Selected",
       "ArtDerLuecke": "Category",
       "Ersatz": "Replacement Text",
-      "Charaktere": "Characters",
       "KeineCharaktere": "No characters in this world.",
       "Stufe": "Readable from Result",
       "StufeKeine": "– no read level –",
@@ -100,7 +100,6 @@
       "Karte": "Access Card",
       "KarteKeine": "– none, only by roll –",
       "ErsatzLeer": "nothing – simply left out",
-      "ClankLiest": "Clank can read it",
       "DCLeerPlus": "page Difficulty + 5",
       "Hinweis": {
         "corrupted": "Lost for everyone – it can't be opened. Without selected text, everything after this point is lost.",
@@ -108,7 +107,8 @@
         "redacted": "Visibly hidden: noise on Anthanen Discs, black bars on CTC Modules. Opens with a decryption total of the page Difficulty – or your DC.",
         "locked": "Meant for CTC Modules. Opens with an access card of this level, or by roll (page Difficulty or your DC).",
         "untranslated": "Cordex. Readable for Clank and the characters you tick."
-      }
+      },
+      "Leser": "Readable by"
     },
     "Ansicht": {
       "Als": "View as",
@@ -153,7 +153,8 @@
       "Auto": "Automatic",
       "Ja": "Yes",
       "Nein": "No",
-      "Keine": "No player characters in this world."
+      "Keine": "No player characters in this world.",
+      "Anzahl": "{n} player character(s)"
     },
     "Einstellung": {
       "Bewegung": {
@@ -220,7 +221,7 @@
       "Wiederholung": "Repeat",
       "WortHinweis": "At least 8 characters. Write it down – without the passphrase, encrypted pages can't be opened again. Afterwards all data carriers are encrypted.",
       "EinrichtenKnopf": "Set Up and Encrypt All Pages",
-      "Entsperren": "Enter the passphrase on this device",
+      "Entsperren": "Unlock on This Device",
       "EntsperrenHinweis": "Secret Mode is on, but this browser doesn't know the passphrase yet.",
       "EntsperrenKnopf": "Unlock",
       "OffeneVerschluesseln": "Encrypt Open Pages",
@@ -241,7 +242,9 @@
       "FehltHinweis": "Configure Settings → Motherboard: Data Carrier Journal → Secret Mode. Until then the text stays locked so nothing gets overwritten.",
       "BeimSpeichern": "Secret Mode on: text, cost, hint and GM note are encrypted when you save.",
       "SeiteZu": "Encrypted",
-      "SeiteOffen": "Not encrypted – readable through the developer console"
+      "SeiteOffen": "Not encrypted – readable through the developer console",
+      "An": "On",
+      "Aus": "Off"
     },
     "Anfrage": {
       "KeinGM": "The data carrier is silent – the GM is not online.",

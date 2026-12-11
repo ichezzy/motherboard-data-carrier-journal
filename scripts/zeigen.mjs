@@ -8,6 +8,7 @@ import { stufeAusWurf } from "./wurf.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { stufeVon, setzeStufe } from "./seite.mjs";
 import { fundeAktualisieren } from "./funde.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, pill, row } from "./ui.mjs";
 
 export { stufeVon, setzeStufe };
 
@@ -63,27 +64,19 @@ export async function zeigenDialog(page) {
       + (vorschlag.sicher ? "" : ` ${L("DATENTRAEGER.Stufe.OhneDifficulty")}`)
     : L("DATENTRAEGER.Stufe.KeinWurf");
 
-  const content = `
-    <div class="dt-dialog">
-      <p>${L("DATENTRAEGER.Stufe.ZeigenHinweis")}</p>
-      <p class="hint">${hinweis}</p>
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Stufe.Label")}</label>
-        <div class="form-fields"><select name="stufe">${optionen}</select></div>
-      </div>
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Stufe.Total")}</label>
-        <div class="form-fields"><input type="number" name="total" min="1" max="60" step="1" value="${vorschlag?.total ?? ""}"></div>
-        <p class="hint">${L("DATENTRAEGER.Stufe.TotalHinweis")}</p>
-      </div>
-      <div class="form-group">
-        <label class="checkbox"><input type="checkbox" name="anAlle" checked> ${L("DATENTRAEGER.Stufe.AnAlle")}</label>
-      </div>
-    </div>`;
+  const content = dialogBody(`
+      <p class="mb-hint">${hinweis}</p>
+      ${row(L("DATENTRAEGER.Stufe.Label"), `<select name="stufe">${optionen}</select>`,
+        { hint: L("DATENTRAEGER.Stufe.ZeigenHinweis") })}
+      ${row(L("DATENTRAEGER.Stufe.Total"),
+        `<input type="number" name="total" min="1" max="60" step="1" value="${vorschlag?.total ?? ""}">`,
+        { hint: L("DATENTRAEGER.Stufe.TotalHinweis") })}
+      <div class="form-fields mb-choice mdcj-pills">${pill("anAlle", L("DATENTRAEGER.Stufe.AnAlle"), { checked: true })}</div>`);
 
   const ergebnis = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Stufe.ZeigenTitel"), icon: "fa-solid fa-eye" },
     position: { width: 440 },
+    classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
     buttons: [
@@ -98,7 +91,7 @@ export async function zeigenDialog(page) {
           anAlle: button.form.elements.anAlle.checked
         })
       },
-      { action: "abbrechen", label: L("DATENTRAEGER.Markieren.Abbrechen"), icon: "fa-solid fa-xmark" }
+      cancelButton()
     ]
   });
   if (!ergebnis || typeof ergebnis !== "object") return;

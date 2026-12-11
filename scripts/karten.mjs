@@ -10,6 +10,7 @@ import { MODUL_ID } from "./konstanten.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { lootTyp } from "./beute.mjs";
 import { ordnerId } from "./ordner.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -87,27 +88,17 @@ export async function zugangskarteAnlegen({ level, aussteller = "", name = "" } 
 /** Dialog „Access Card“: Level, Aussteller, Name. */
 export async function kartenDialog() {
   if (!game.user.isGM) return;
-  const content = `
-    <div class="dt-dialog">
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Karten.Level")}</label>
-        <div class="form-fields">
-          <select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}">Level ${l}</option>`).join("")}</select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Karten.Aussteller")}</label>
-        <div class="form-fields"><input type="text" name="aussteller" placeholder="CTC"></div>
-        <p class="hint">${L("DATENTRAEGER.Karten.AusstellerHinweis")}</p>
-      </div>
-      <div class="form-group">
-        <label>${L("DATENTRAEGER.Karten.NameFeld")}</label>
-        <div class="form-fields"><input type="text" name="name" placeholder="${escapeHtml(L("DATENTRAEGER.Karten.NameLeer"))}"></div>
-      </div>
-    </div>`;
+  const content = dialogBody(`
+      ${row(L("DATENTRAEGER.Karten.Level"),
+        `<select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}">Level ${l}</option>`).join("")}</select>`)}
+      ${row(L("DATENTRAEGER.Karten.Aussteller"), `<input type="text" name="aussteller" placeholder="CTC">`,
+        { hint: L("DATENTRAEGER.Karten.AusstellerHinweis") })}
+      ${row(L("DATENTRAEGER.Karten.NameFeld"),
+        `<input type="text" name="name" placeholder="${escapeHtml(L("DATENTRAEGER.Karten.NameLeer"))}">`)}`);
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Karten.Titel"), icon: "fa-solid fa-id-card" },
     position: { width: 420 },
+    classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
     buttons: [
@@ -121,7 +112,7 @@ export async function kartenDialog() {
           return { level: Number(f.level.value), aussteller: f.aussteller.value, name: f.name.value };
         }
       },
-      { action: "abbrechen", label: L("DATENTRAEGER.Markieren.Abbrechen"), icon: "fa-solid fa-xmark" }
+      cancelButton()
     ]
   });
   if (!eingabe || typeof eingabe !== "object") return;

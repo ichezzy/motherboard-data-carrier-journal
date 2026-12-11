@@ -97,7 +97,8 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 
 - **Publish a release:** double-click `Modul veröffentlichen.bat` – runs the tests, checks for uncommitted changes, shows what's new since the last release, asks, then packages the module (`tools/zip.mjs`, no dependencies) and creates a GitHub release with `module.json` and the ZIP. The version comes from `module.json`.
 - **Copy to your own server for testing:** `tools/deploy.ps1` (target in `tools/ziel.txt`, not in git, e.g. `myserver:/path/to/foundry/Data/modules/motherboard-data-carrier-journal`).
-- `tools/vorschau.html` previews the skins without Foundry.
+- `tools/vorschau.html` previews the skins without Foundry; with `?compare=1` it draws without animation, and `styleSnapshot()` in the console lists the computed styles – for checking that a CSS change leaves the reading screen alone.
+- **The look:** windows, dialogs, bars and buttons use the shared *Motherboard UI* kit (root class `.mdcj-ui`, GM windows also `.mb-gm`, phosphor accent). `styles/motherboard-ui.css` is generated – don't edit it; change the kit and run `node tools/kit.mjs <kit bundle.css> <kit tokens.json>`. The module's own frame parts sit at the end of `styles/datentraeger.css`. The in-world reading screen (hologram, skins, gaps, Cordex) has its own styles and doesn't use the kit.
 - Code layout: pure, testable logic in `scripts/syntax.mjs`, `sicht.mjs`, `cordex.mjs`, `wurf.mjs`, `karte-logik.mjs`, `konstanten.mjs`; Foundry glue in the rest (`sheet.mjs` for the page sheet, `anfragen.mjs` for GM queries, `geheim.mjs` + `krypto.mjs` for Secret Mode). Console API: `game.modules.get("motherboard-data-carrier-journal").api`
 
 ## Roadmap
@@ -106,6 +107,7 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 2. ✔ Skins, hologram window, Cordex glyphs, noise bed, read levels from the Duality result
 3. ✔ Secret Mode, decryption roll with consequences, Findings, loot, map, DC per passage, manual results, access cards (0.5.2)
 4. ✔ **0.6.0 – simplification:** two types (*Anthanen Disc* with audio · *CTC Module* without audio; Signal pages become Anthanen Discs), the same five categories for both, overwritten restorable by roll, characters by ownership, whispered manual results
-   **0.6.1:** automatic unlocking when a character receives the item, a player inbox folder, access cards bound to one module
+   **0.6.1:** windows, dialogs and bars in the shared Motherboard UI look (the reading screen stays as it is)
+   **0.6.2:** automatic unlocking when a character receives the item, a player inbox folder, access cards bound to one module
 5. **0.7 – Cordex:** Anthanen Discs always in Cordex; Cordex level 0–3 per character (set by the GM, Clanks start at 1), Translate roll, compendium with the Cordex feature
 6. Later: text from audio (forced alignment), gaps in the audio per listener

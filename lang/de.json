@@ -64,7 +64,8 @@
       "KeineMarkierungen": "Noch keine Markierungen.",
       "NachSpeichern": "Stand nach dem letzten Speichern.",
       "Niemand": "nur GM",
-      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren."
+      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren.",
+      "Traeger": "Datenträger"
     },
     "Stufe": {
       "Label": "Ergebnis",
@@ -85,7 +86,6 @@
       "Auswahl": "Ausgewählt",
       "ArtDerLuecke": "Kategorie",
       "Ersatz": "Ersatztext",
-      "Charaktere": "Charaktere",
       "KeineCharaktere": "Keine Charaktere in dieser Welt.",
       "Stufe": "Lesbar ab Ergebnis",
       "StufeKeine": "– keine Lesestufe –",
@@ -100,7 +100,6 @@
       "Karte": "Zugangskarte",
       "KarteKeine": "– keine, nur per Wurf –",
       "ErsatzLeer": "nichts – einfach ausgelassen",
-      "ClankLiest": "Clank kann es lesen",
       "DCLeerPlus": "Difficulty der Seite + 5",
       "Hinweis": {
         "corrupted": "Für alle verloren – lässt sich nicht öffnen. Ohne markierten Text ist ab dieser Stelle alles verloren.",
@@ -108,7 +107,8 @@
         "redacted": "Sichtbar verborgen: Rauschen auf Anthanen Discs, Balken auf CTC Modules. Öffnet sich mit einem Gesamtwert ab der Difficulty der Seite – oder deinem DC.",
         "locked": "Für CTC Modules gedacht. Öffnet sich mit einer Zugangskarte dieses Levels oder per Wurf (Difficulty der Seite oder dein DC).",
         "untranslated": "Cordex. Lesbar für Clank und die Charaktere, die du ankreuzt."
-      }
+      },
+      "Leser": "Lesbar für"
     },
     "Ansicht": {
       "Als": "Ansicht",
@@ -153,7 +153,8 @@
       "Auto": "Automatisch",
       "Ja": "Ja",
       "Nein": "Nein",
-      "Keine": "Keine Spielercharaktere in dieser Welt."
+      "Keine": "Keine Spielercharaktere in dieser Welt.",
+      "Anzahl": "{n} Spielercharakter(e)"
     },
     "Einstellung": {
       "Bewegung": {
@@ -220,7 +221,7 @@
       "Wiederholung": "Wiederholen",
       "WortHinweis": "Mindestens 8 Zeichen. Schreib es dir auf – ohne Geheimwort lassen sich verschlüsselte Seiten nicht mehr öffnen. Danach werden alle Datenträger verschlüsselt.",
       "EinrichtenKnopf": "Einrichten und alle Seiten verschlüsseln",
-      "Entsperren": "Geheimwort auf diesem Gerät eingeben",
+      "Entsperren": "Auf diesem Gerät entsperren",
       "EntsperrenHinweis": "Der Geheimmodus ist an, aber dieser Browser kennt das Geheimwort noch nicht.",
       "EntsperrenKnopf": "Entsperren",
       "OffeneVerschluesseln": "Offene Seiten verschlüsseln",
@@ -241,7 +242,9 @@
       "FehltHinweis": "Einstellungen → Motherboard: Data Carrier Journal → Geheimmodus. Bis dahin ist der Text gesperrt, damit nichts überschrieben wird.",
       "BeimSpeichern": "Geheimmodus an: Text, Preis, Hinweis und GM-Notiz werden beim Speichern verschlüsselt.",
       "SeiteZu": "Verschlüsselt",
-      "SeiteOffen": "Nicht verschlüsselt – über die Entwicklerkonsole lesbar"
+      "SeiteOffen": "Nicht verschlüsselt – über die Entwicklerkonsole lesbar",
+      "An": "An",
+      "Aus": "Aus"
     },
     "Anfrage": {
       "KeinGM": "Der Datenträger schweigt – der GM ist nicht online.",

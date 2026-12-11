@@ -3,6 +3,7 @@ import { kryptoVerfuegbar } from "./krypto.mjs";
 import {
   geheimmodusAn, schluesselBereit, geheimStand, einrichten, entsperren, offeneVerschluesseln, ausschalten, vergessen
 } from "./geheim.mjs";
+import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -11,7 +12,7 @@ const L = key => game.i18n.localize(key);
 export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "datentraeger-geheim",
-    classes: ["datentraeger-geheim"],
+    classes: ["datentraeger-geheim", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Geheim.Name", icon: "fa-solid fa-key", resizable: true },
     position: { width: 520, height: "auto" }
   };
@@ -59,8 +60,10 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     aktion("vergessen", () => vergessen());
     aktion("ausschalten", async () => {
       const ja = await DialogV2.confirm({
-        window: { title: L("DATENTRAEGER.Geheim.AusschaltenTitel") },
-        content: `<p>${L("DATENTRAEGER.Geheim.AusschaltenFrage")}</p>`
+        window: { title: L("DATENTRAEGER.Geheim.AusschaltenTitel"), icon: "fa-solid fa-lock-open" },
+        classes: DIALOG_CLASSES,
+        content: dialogBody(desc(L("DATENTRAEGER.Geheim.AusschaltenFrage"))),
+        rejectClose: false
       });
       if (ja) await ausschalten();
     });
