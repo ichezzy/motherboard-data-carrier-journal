@@ -154,19 +154,11 @@ function farbeVon(s) {
 /**
  * The steps in reading order. Every text node becomes <span class="dt-t"> with the typed part
  * (<span class="dt-g">) and the rest (<span class="dt-rest">, hidden but in place – the screen
- * doesn't change size while typing).
+ * doesn't change size while typing). The paint comes later (leseFarben).
  */
 function tippSchritte(text) {
-  // Read all styles first, before the text is taken apart.
-  const stile = new Map();
-  for (const el of text.querySelectorAll("*")) {
-    if (el.closest("svg") || stile.has(el)) continue;
-    const s = getComputedStyle(el);
-    stile.set(el, { farbe: farbeVon(s), inline: s.display === "inline" });
-  }
-
   const schritte = [];
-  const besuche = (knoten, maler) => {
+  const besuche = (knoten, eltern) => {
     for (const k of Array.from(knoten.childNodes)) {
       if (k.nodeType === Node.TEXT_NODE) {
         if (!k.nodeValue.trim()) continue;
@@ -180,26 +172,42 @@ function tippSchritte(text) {
         rest.textContent = k.nodeValue;
         huelle.append(getippt, rest);
         k.replaceWith(huelle);
-        schritte.push({ art: "text", huelle, getippt, rest, zeichen, kosten: zeichen.length, maler });
+        schritte.push({ art: "text", huelle, getippt, rest, zeichen, kosten: zeichen.length, eltern });
       } else if (k.nodeType === Node.ELEMENT_NODE) {
         const ganz = ganzKosten(k);
         if (ganz !== null) {
-          schritte.push({ art: "ganz", el: k, kosten: ganz, maler, inline: false });
+          schritte.push({ art: "ganz", el: k, kosten: ganz, eltern, inline: false });
           continue;
         }
-        const stil = stile.get(k) ?? { farbe: null, inline: false };
         const schritt = {
           art: "element", el: k, kosten: BLOCK.has(k.tagName.toUpperCase()) ? TIPPEN.zeile : 0,
-          maler, farbe: stil.farbe, inline: stil.inline, blatt: !k.textContent.trim(), bemalt: []
+          eltern, farbe: null, inline: false, blatt: !k.textContent.trim(), bemalt: []
         };
         schritte.push(schritt);
-        besuche(k, stil.farbe ? schritt : maler);
+        besuche(k, schritt);
         schritt.ende = schritte.length;   // the steps up to here are inside it
       }
     }
   };
   besuche(text, null);
   return schritte;
+}
+
+/**
+ * Read the paint of every element and who paints which step (the nearest painted element around it).
+ * Only once the text is in the document: Foundry renders a page before it puts it into the window,
+ * and until then every computed style is empty – the bars would appear whole.
+ */
+function leseFarben(schritte) {
+  for (const s of schritte) {
+    if (s.art === "element") {
+      const stil = getComputedStyle(s.el);
+      s.farbe = farbeVon(stil);
+      s.inline = stil.display === "inline";
+    }
+    const e = s.eltern;
+    s.maler = e ? (e.farbe ? e : e.maler) : null;   // parents come before their children
+  }
 }
 
 /** Type the text of a CTC Module: a block cursor writes it, in uneven bursts like data coming in. */
@@ -220,6 +228,7 @@ function tippen(ansicht, text) {
   let beginn = null;
   let letzte = null;
   let frame = 0;
+  let warten = 0;       // frames spent waiting for the page to reach the window
   const offen = [];     // painted elements being typed, innermost last
 
   /** Give a typed part the paint of the element it is in (until that element shows itself). */
@@ -274,12 +283,19 @@ function tippen(ansicht, text) {
   };
 
   const takt = zeit => {
-    // Re-rendered or closed: the new text was never touched – only the class must go if the frame stayed.
     if (!ansicht.isConnected || !text.isConnected) {
+      // Not in the window yet (Foundry renders the page first): wait for it, but not forever.
+      if (beginn === null && !ansicht.isConnected && ansicht.contains(text)) {
+        if (warten++ >= 120) return aufraeumen();   // never got there: put the text back
+        frame = requestAnimationFrame(takt);
+        return;
+      }
+      // Re-rendered or closed: the new text was never touched – only the class must go if the frame stayed.
       laeufe.delete(ansicht);
       ansicht.classList.remove("dt-tippt");
       return;
     }
+    if (beginn === null) leseFarben(schritte);
     beginn ??= zeit;
     if ((zeit - beginn) / 1000 > TIPPEN.start) {
       // Data comes in bursts: the speed changes every 80–240 ms, on average it stays the same.
