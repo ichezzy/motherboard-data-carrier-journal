@@ -1,7 +1,7 @@
 import { MODUL_ID, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
 import { luecken, htmlZuText, falte } from "./syntax.mjs";
 import { beschreibeLeser } from "./sicht.mjs";
-import { spielerCharaktere, erkannteAncestries, meinCharakter } from "./leser.mjs";
+import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } from "./leser.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
 import { markiereAuswahl } from "./markieren.mjs";
 import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } from "./audio.mjs";
@@ -14,6 +14,7 @@ import { GEHEIME_FELDER } from "./datenmodell.mjs";
 import { oeffne, istVerschluesselt, istFund, geheimmodusAn, schluesselBereit, speicherWerte } from "./geheim.mjs";
 import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./entschluesseln.mjs";
 import { beuteAnlegen } from "./beute.mjs";
+import { kartenDialog } from "./karten.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
 import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
@@ -184,7 +185,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       .map(u => ({
         id: u.id,
         name: u.name,
-        charakter: u.character?.name ?? L("DATENTRAEGER.Ansicht.KeinCharakter"),
+        charakter: charakterVon(u)?.name ?? L("DATENTRAEGER.Ansicht.KeinCharakter"),
         gewaehlt: u.id === this.#ansichtAls
       }));
     context.stufen = stufenOptionen(stufe);
@@ -198,6 +199,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
         + (versuch.geteilt ? ` · ${L("DATENTRAEGER.Entschluesseln.Geteilt")}` : "");
     }
     context.vonHandMoeglich = !versuch && !zustand.zerstoert;
+    context.kartenMoeglich = page.system.art === "modul"; // locked passages exist only on CTC Modules
     if (sicht?.gesamt) {
       context.lesestand = `${alsUser ? F("DATENTRAEGER.Ansicht.SoSiehtEs", { name: alsUser.name }) + " · " : ""}`
         + `${sicht.lesbar}/${sicht.gesamt} ${L("DATENTRAEGER.Ansicht.Lesbar")}`;
@@ -367,6 +369,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     klick("entschluesseln", () => entschluesseln(page));
     klick("freigeben", () => freigeben(page));
     klick("beute", () => beuteAnlegen(page));
+    klick("karte", () => kartenDialog(page));
     klick("zuruecksetzen", async () => {
       const ja = await foundry.applications.api.DialogV2.confirm({
         window: { title: L("DATENTRAEGER.Entschluesseln.ZuruecksetzenTitel"), icon: "fa-solid fa-rotate-left" },

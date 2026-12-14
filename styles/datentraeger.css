@@ -530,11 +530,6 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 }
 
 
-/* ---------- Zugangskarten (0.5.2): Knopf in der Items-Seitenleiste ---------- */
-
-.directory .header-actions:has(.dt-karte-anlegen) { flex-wrap: wrap; }
-.directory .header-actions .dt-karte-anlegen { flex: 0 0 100%; }
-
 
 /* Overwritten passage that a strong roll restored: the readers learn they were fooled. */
 .datentraeger-ansicht .dt-gelesen.dt-wiederhergestellt {

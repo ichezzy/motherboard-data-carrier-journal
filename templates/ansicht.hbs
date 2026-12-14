@@ -37,6 +37,9 @@
       {{/if}}
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="leser"><i class="fa-solid fa-glasses" inert></i> {{localize "DATENTRAEGER.Ansicht.Leser"}}</button>
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="beute" data-tooltip="{{localize "DATENTRAEGER.Beute.Tip"}}"><i class="fa-solid fa-sack" inert></i> {{localize "DATENTRAEGER.Beute.Knopf"}}</button>
+      {{#if kartenMoeglich}}
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="karte" data-tooltip="{{localize "DATENTRAEGER.Karten.Tip"}}"><i class="fa-solid fa-id-card" inert></i> {{localize "DATENTRAEGER.Karten.Knopf"}}</button>
+      {{/if}}
     </div>
     {{#if versuchText}}
     <div class="mdcj-bar-row mdcj-bar-status">

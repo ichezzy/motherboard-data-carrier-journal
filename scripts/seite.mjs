@@ -4,7 +4,7 @@
  * und bei Spielern für offene Seiten (ohne Geheimmodus).
  */
 import { MODUL_ID, STUFEN, STANDARD_TRAIT } from "./konstanten.mjs";
-import { baueSicht } from "./sicht.mjs";
+import { baueSicht, mitKartenFuer } from "./sicht.mjs";
 import { wirksameStufe, wirksamerTotal, istErfolg } from "./wurf.mjs";
 import { leserFuerUser } from "./leser.mjs";
 import { oeffne } from "./geheim.mjs";
@@ -115,7 +115,8 @@ export function istEigenerVersuch(versuch, user) {
  */
 export async function sichtFuer(page, user, { archiv = false, leser = null, actorId = null } = {}) {
   const daten = await oeffne(page);
-  const l = leser ?? leserFuerUser(user, { actorId });
+  // Access cards are bound to the data carrier they were made for (0.6.2).
+  const l = mitKartenFuer(leser ?? leserFuerUser(user, { actorId }), page.uuid);
   const versuch = versuchVon(page);
   const { difficulty } = wurfVon(page);
   const eigener = istEigenerVersuch(versuch, user);

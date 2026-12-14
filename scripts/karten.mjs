@@ -1,15 +1,19 @@
 /**
- * Zugangskarten (Schritt 2, 0.5.2): Level 1–3, optional mit Aussteller (z. B. CTC).
- * Wer eine Karte im Inventar trägt, liest Stellen mit „Level n“ bzw. „CTC Level n“ sofort.
+ * Access cards (0.5.2, bound to one data carrier since 0.6.2): Level 1–3.
+ * A card opens locked passages marked "Level n" on the one CTC Module it was made for,
+ * up to its level – a Level 2 card opens Level 1 and 2, not Level 3. Elsewhere it opens nothing.
+ * The GM creates it with the "Access Card" button in that module's GM bar.
  *
- * Fälschungsschutz: Jede Karte hat eine Kennung; Level und Aussteller stehen in einer
+ * Fälschungsschutz: Jede Karte hat eine Kennung; Level und Seite stehen in einer
  * Welt-Einstellung, die nur der GM schreiben kann. Eine selbst gebaute Karte eines Spielers
- * (gleiches Flag, ausgedachte Kennung) zählt nicht.
+ * (gleiches Flag, ausgedachte Kennung) zählt nicht. Cards from 0.5.2 have no data carrier
+ * and open nothing.
  */
-import { MODUL_ID } from "./konstanten.mjs";
-import { escapeHtml } from "./syntax.mjs";
+import { MODUL_ID, SEITEN_TYP } from "./konstanten.mjs";
+import { escapeHtml, hoechstesLevel } from "./syntax.mjs";
 import { lootTyp } from "./beute.mjs";
 import { ordnerId } from "./ordner.mjs";
+import { oeffne } from "./geheim.mjs";
 import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -23,27 +27,9 @@ export function kartenSymbol(level) {
 
 export function registriereKarten() {
   game.settings.register(MODUL_ID, "zugangskarten", { scope: "world", config: false, type: Object, default: {} });
-
-  // Knopf „Access Card“ oben in der Items-Seitenleiste (nur GM).
-  Hooks.on("renderItemDirectory", (app, element) => {
-    if (!game.user.isGM) return;
-    const html = element instanceof HTMLElement ? element : element?.[0];
-    const leiste = html?.querySelector(".header-actions");
-    if (!leiste || leiste.querySelector(".dt-karte-anlegen")) return;
-    const knopf = document.createElement("button");
-    knopf.type = "button";
-    knopf.className = "dt-karte-anlegen";
-    knopf.dataset.tooltip = L("DATENTRAEGER.Karten.Tip");
-    knopf.innerHTML = `<i class="fa-solid fa-id-card" inert></i> <span>${escapeHtml(L("DATENTRAEGER.Karten.Knopf"))}</span>`;
-    knopf.addEventListener("click", event => {
-      event.preventDefault();
-      kartenDialog();
-    });
-    leiste.append(knopf);
-  });
 }
 
-/** Alle ausgestellten Karten: { kennung: { level, aussteller } } */
+/** Alle ausgestellten Karten: { kennung: { level, seite } } */
 function register() {
   return game.settings.get(MODUL_ID, "zugangskarten") ?? {};
 }
@@ -51,56 +37,70 @@ function register() {
 /**
  * Gültige Zugangskarten im Inventar eines Charakters. Es zählt, was der GM beim Ausstellen
  * eingetragen hat – nicht, was im Item steht.
- * @returns {{level: number, aussteller: string|null}[]}
+ * @returns {{level: number, seite: string}[]}  seite = UUID of the data carrier page the card opens
  */
 export function zugangskartenVon(actor) {
   const alle = register();
   const karten = [];
   for (const item of actor?.items ?? []) {
     const eintrag = alle[item.getFlag?.(MODUL_ID, "zugang")?.karte];
-    if (eintrag && KARTEN_LEVEL.includes(eintrag.level)) karten.push({ level: eintrag.level, aussteller: eintrag.aussteller ?? null });
+    if (eintrag?.seite && KARTEN_LEVEL.includes(eintrag.level)) karten.push({ level: eintrag.level, seite: eintrag.seite });
   }
   return karten;
 }
 
 /** Karte ausstellen (nur GM): Eintrag im Register, Loot-Item im eingestellten Ordner. */
-export async function zugangskarteAnlegen({ level, aussteller = "", name = "" } = {}) {
-  if (!game.user.isGM || !KARTEN_LEVEL.includes(level)) return null;
-  const von = String(aussteller ?? "").trim() || null;
+export async function zugangskarteAnlegen(page, { level, name = "" } = {}) {
+  if (!game.user.isGM || page?.type !== SEITEN_TYP || !KARTEN_LEVEL.includes(level)) return null;
   const karte = foundry.utils.randomID();
-  await game.settings.set(MODUL_ID, "zugangskarten", { ...foundry.utils.deepClone(register()), [karte]: { level, aussteller: von } });
+  await game.settings.set(MODUL_ID, "zugangskarten", {
+    ...foundry.utils.deepClone(register()),
+    [karte]: { level, seite: page.uuid }
+  });
 
-  const titel = String(name ?? "").trim()
-    || F(von ? "DATENTRAEGER.Karten.NameMit" : "DATENTRAEGER.Karten.Name", { level, aussteller: von });
-  const text = F(von ? "DATENTRAEGER.Karten.BeschreibungMit" : "DATENTRAEGER.Karten.Beschreibung", { level, aussteller: von });
+  const titel = String(name ?? "").trim() || F("DATENTRAEGER.Karten.Name", { level, seite: page.name });
+  const text = F("DATENTRAEGER.Karten.Beschreibung", { level, seite: page.name });
   const item = await CONFIG.Item.documentClass.create({
     name: titel,
     type: lootTyp(),
     img: kartenSymbol(level),
     folder: ordnerId("Item"),
     system: { description: `<p>${escapeHtml(text)}</p>` },
-    flags: { [MODUL_ID]: { zugang: { karte, level, aussteller: von } } }
+    flags: { [MODUL_ID]: { zugang: { karte, level, seite: page.uuid } } }
   });
   item?.sheet?.render({ force: true });
   return item;
 }
 
-/** Dialog „Access Card“: Level, Aussteller, Name. */
-export async function kartenDialog() {
-  if (!game.user.isGM) return;
+/** Dialog „Access Card“ for one data carrier: level (the page's highest preselected) and name. */
+export async function kartenDialog(page) {
+  if (!game.user.isGM || page?.type !== SEITEN_TYP) return;
+  let vorschlag = 1;
+  try {
+    vorschlag = hoechstesLevel((await oeffne(page)).text) || 1;
+  } catch { /* Secret Mode without the key: no suggestion, Level 1 */ }
+  const standardName = level => F("DATENTRAEGER.Karten.Name", { level, seite: page.name });
+
   const content = dialogBody(`
       ${row(L("DATENTRAEGER.Karten.Level"),
-        `<select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}">Level ${l}</option>`).join("")}</select>`)}
-      ${row(L("DATENTRAEGER.Karten.Aussteller"), `<input type="text" name="aussteller" placeholder="CTC">`,
-        { hint: L("DATENTRAEGER.Karten.AusstellerHinweis") })}
+        `<select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}"${l === vorschlag ? " selected" : ""}>Level ${l}</option>`).join("")}</select>`,
+        { hint: L("DATENTRAEGER.Karten.LevelHinweis") })}
       ${row(L("DATENTRAEGER.Karten.NameFeld"),
-        `<input type="text" name="name" placeholder="${escapeHtml(L("DATENTRAEGER.Karten.NameLeer"))}">`)}`);
+        `<input type="text" name="name" placeholder="${escapeHtml(standardName(vorschlag))}">`,
+        { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") })}`);
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Karten.Titel"), icon: "fa-solid fa-id-card" },
-    position: { width: 420 },
+    position: { width: 460 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
+    render: (event, dialog) => {
+      // The placeholder follows the chosen level.
+      const f = dialog.element.querySelector("form")?.elements;
+      f?.level?.addEventListener("change", () => {
+        f.name.placeholder = standardName(Number(f.level.value));
+      });
+    },
     buttons: [
       {
         action: "ok",
@@ -109,12 +109,12 @@ export async function kartenDialog() {
         default: true,
         callback: (event, button) => {
           const f = button.form.elements;
-          return { level: Number(f.level.value), aussteller: f.aussteller.value, name: f.name.value };
+          return { level: Number(f.level.value), name: f.name.value };
         }
       },
       cancelButton()
     ]
   });
   if (!eingabe || typeof eingabe !== "object") return;
-  return zugangskarteAnlegen(eingabe);
+  return zugangskarteAnlegen(page, eingabe);
 }

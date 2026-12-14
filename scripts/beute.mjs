@@ -5,6 +5,10 @@
  * Freischalten (0.5.2): Niemand bekommt das ganze Journal. Wer einen Datenträger einsteckt oder
  * liest, bekommt genau diese Seite (Observer) und das Journal nur „Limited“ – andere Seiten im
  * selben Journal bleiben zu. Der Browser des GM prüft vorher, ob der Spieler ihn wirklich hat.
+ *
+ * Automatic unlocking (0.6.2): as soon as a character carries the item – dragged onto the sheet,
+ * picked up on the map, traded, however – its players can read the page. The first unlock moves
+ * the journal into the player journal folder (setting), so it shows up where players look.
  */
 import { MODUL_ID, SEITEN_TYP, QUERY } from "./konstanten.mjs";
 import { geheimmodusAn, istFund } from "./geheim.mjs";
@@ -48,25 +52,86 @@ export function warneOhneGeheimmodus() {
   if (!geheimmodusAn()) ui.notifications.warn("DATENTRAEGER.Beute.OhneGeheimmodus", { localize: true });
 }
 
+/** Unlocks run one after another, so two triggers for the same item can't race each other. */
+let reihe = Promise.resolve();
+
 /**
  * Einem Spieler genau diese Seite freischalten (nur GM): Seite „Observer“, Journal mindestens „Limited“.
+ * The first unlock also moves the journal into the player journal folder, if one is set.
  * @returns {Promise<boolean>}  true, wenn sich etwas geändert hat
  */
-export async function freischalten(page, user) {
+export function freischalten(page, user) {
+  const lauf = reihe.then(() => freischaltenJetzt(page, user));
+  reihe = lauf.catch(() => {});
+  return lauf;
+}
+
+async function freischaltenJetzt(page, user) {
   if (!game.user.isGM || !page || !user || user.isGM) return false;
   const { LIMITED, OBSERVER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
   const journal = page.parent;
-  let neu = false;
-  if (journal.getUserLevel(user) < LIMITED) {
-    await journal.update({ [`ownership.${user.id}`]: LIMITED });
-    neu = true;
+  const journalDaten = {};
+  if (journal.getUserLevel(user) < LIMITED) journalDaten[`ownership.${user.id}`] = LIMITED;
+  const seiteNeu = page.getUserLevel(user) < OBSERVER;
+  if (!seiteNeu && foundry.utils.isEmpty(journalDaten)) return false;
+
+  // Inbox: only once per journal, so the GM can move it somewhere else afterwards.
+  const inbox = ordnerId("JournalEntry");
+  if (inbox && !journal.getFlag(MODUL_ID, "inbox")) {
+    if (journal.folder?.id !== inbox) journalDaten.folder = inbox;
+    journalDaten[`flags.${MODUL_ID}.inbox`] = true;
   }
-  if (page.getUserLevel(user) < OBSERVER) {
-    await page.update({ [`ownership.${user.id}`]: OBSERVER });
-    neu = true;
+
+  if (!foundry.utils.isEmpty(journalDaten)) await journal.update(journalDaten);
+  if (seiteNeu) await page.update({ [`ownership.${user.id}`]: OBSERVER });
+  ui.notifications.info(F("DATENTRAEGER.Freischalten.Gm", { name: user.name, seite: page.name }));
+  return true;
+}
+
+/** Players (not GMs) who own this actor. */
+function spielerVon(actor) {
+  const besitzer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+  return game.users.filter(u => !u.isGM && actor.testUserPermission(u, besitzer));
+}
+
+/** The data carrier page an item points to – or null if it is gone or no data carrier. */
+async function seiteVonItem(item) {
+  const uuid = item?.getFlag?.(MODUL_ID, "seite");
+  if (!uuid) return null;
+  const page = await fromUuid(uuid).catch(() => null);
+  return page?.documentName === "JournalEntryPage" && page.type === SEITEN_TYP && !istFund(page) ? page : null;
+}
+
+/**
+ * Unlock every data carrier this actor carries for all its players (0.6.2).
+ * Only the active GM does this, so two GMs online don't do it twice.
+ * @param {Actor} actor
+ * @param {Iterable<Item>} [items]  just these items (default: the whole inventory)
+ */
+export async function freischaltenFuerActor(actor, items = actor?.items) {
+  if (!actor || !game.users.activeGM?.isSelf) return;
+  const spieler = spielerVon(actor);
+  if (!spieler.length) return;
+  for (const item of items ?? []) {
+    const page = await seiteVonItem(item);
+    if (!page) continue;
+    for (const user of spieler) await freischalten(page, user);
   }
-  if (neu) ui.notifications.info(F("DATENTRAEGER.Freischalten.Gm", { name: user.name, seite: page.name }));
-  return neu;
+}
+
+/** Hooks for automatic unlocking. Items received while no GM was online get unlocked at the GM's next login. */
+function registriereAutomatik() {
+  const fehler = err => console.error(`${MODUL_ID} | Automatic unlock failed`, err);
+  Hooks.on("createItem", item => {
+    if (item.parent?.documentName === "Actor") freischaltenFuerActor(item.parent, [item]).catch(fehler);
+  });
+  Hooks.on("updateActor", (actor, changes) => {
+    if ("ownership" in changes) freischaltenFuerActor(actor).catch(fehler);
+  });
+  Hooks.once("ready", async () => {
+    if (!game.users.activeGM?.isSelf) return;
+    for (const actor of game.actors) await freischaltenFuerActor(actor).catch(fehler);
+  });
 }
 
 /**
@@ -113,6 +178,7 @@ export async function beuteAnlegen(page) {
 /** Knopf „Read Data Carrier“ in Item-Bögen, deren Item auf eine Seite zeigt. */
 export function registriereBeute() {
   CONFIG.queries[QUERY.lesenBeute] = beantworteLesenBeute;
+  registriereAutomatik();
   Hooks.on("renderItemSheetV2", (app, element) => {
     const uuid = app.document?.getFlag?.(MODUL_ID, "seite");
     if (!uuid || element.querySelector(".dt-beute-lesen")) return;

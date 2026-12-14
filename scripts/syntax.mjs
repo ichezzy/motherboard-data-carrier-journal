@@ -124,9 +124,10 @@ export function leseLeser(text) {
       if (t.startsWith("@")) return { art: "charakter", name: t.slice(1).trim() };
       const dc = /^dc\s*(\d{1,2})$/i.exec(t);
       if (dc) return { art: "dc", wert: Number(dc[1]) };
-      // Zugangskarte: „Level 2“ (jede Karte ab Level 2) oder „CTC Level 2“ (nur Karten dieses Ausstellers)
+      // Access card: "Level 2" = a card of this data carrier with level 2 or more (0.6.2).
+      // An issuer in front ("CTC Level 2", up to 0.6.1) is still understood and ignored.
       const karte = /^(?:(.+?)\s+)?level\s*([1-3])$/i.exec(t);
-      if (karte) return { art: "zugang", level: Number(karte[2]), aussteller: karte[1]?.trim() || null };
+      if (karte) return { art: "zugang", level: Number(karte[2]) };
       const stufe = STUFE_NACH_FALTE.get(falte(t));
       if (stufe) return { art: "stufe", wert: stufe };
       return { art: "ancestry", name: t };
@@ -200,14 +201,18 @@ export function luecken(html) {
   return zerlege(html).filter(s => s.typ === "luecke");
 }
 
+/** The highest access card level a passage in this text asks for – 0 if none does (0.6.2). */
+export function hoechstesLevel(html) {
+  return Math.max(0, ...luecken(html ?? "").flatMap(l => l.leser.filter(r => r.art === "zugang").map(r => r.level)));
+}
+
 /**
  * Text, der vor und hinter die Auswahl kommt (für den Markier-Knopf).
  * @param {{art: string, ancestries?: string[], charaktere?: string[], stufen?: string[], ersatz?: string}} daten
  * @returns {{vor: string, nach: string, ohneText: string}}
  */
 export function markierungsRahmen({ art, ancestries = [], charaktere = [], stufen = [], ersatz = "", dc = null, zugang = null }) {
-  const aussteller = zugang?.aussteller?.trim();
-  const karte = [1, 2, 3].includes(zugang?.level) ? [`${aussteller ? `${aussteller} ` : ""}Level ${zugang.level}`] : [];
+  const karte = [1, 2, 3].includes(zugang?.level) ? [`Level ${zugang.level}`] : [];
   const leser = [
     ...(Number.isInteger(dc) && dc > 0 ? [`DC ${dc}`] : []),
     ...karte,

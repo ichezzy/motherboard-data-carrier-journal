@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** 0.6.0 simplified the gap system: two carrier types, the same five gap categories for both. Next: automatic unlocking and access cards bound to one module (0.6.1), then Cordex levels (0.7). See *Roadmap*.
+> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. Next: Cordex levels (0.7). See *Roadmap*.
 
 ## Installation
 
@@ -42,7 +42,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 ```
 
 - `{{ category | readers : text >> replacement }}` – only category and text are required; `{{corrupted}}` needs no text.
-- **Readers** (one rule is enough): `Clank` = ancestry · `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+.
+- **Readers** (one rule is enough): `Clank` = ancestry · `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+ made for this data carrier.
 - `>> replacement` for overwritten and locked (default *Version 3.0 required*).
 - Older words still work and map onto the five categories: decayed, cutoff, infested → corrupted · static → redacted · crosstalk → overwritten · foreign → untranslated, plus the German words. Case doesn't matter. A marker stays inside one paragraph. Foundry syntax (`[[/r …]]`, `@UUID[…]{…}`) may appear inside.
 
@@ -74,9 +74,10 @@ Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** wit
 - **Findings journal:** gets one page per data carrier with what the whole group has seen (after *Show…* or *Share with Everyone*). It is found by its ID – move or rename it freely.
 - **Loot:** creates a loot item pointing to the page (icon by type). The item sheet gets **Read Data Carrier**.
 - **On the map:** drag a data carrier page or its loot item onto a scene → a tile, hidden at first (right-click → eye reveals it). Players double-click it within *Very Close* range and can **Read** or **Pick Up**; the GM's client checks token, range and visibility.
-- **Unlocking:** whoever picks up or reads a data carrier gets exactly that page (*Observer*, journal *Limited*) – other pages in the same journal stay closed.
-- **Access cards:** **Access Card** button at the top of the Items sidebar (GM): level 1–3, optional issuer. Cards are registered in a GM-only setting, so self-made cards don't count.
-- **Settings:** folders for created items and journals, size on the map.
+- **Unlocking:** as soon as a character carries the loot item – dragged onto the sheet, picked up on the map, traded – every player who owns that character gets exactly that page (*Observer*, journal *Limited*); other pages in the same journal stay closed. Reading a data carrier on the map unlocks it for that player only. Items received while no GM was online are unlocked at the GM's next login.
+- **Player journal folder:** the first unlock moves the journal into this folder (setting), once – move it anywhere afterwards. The Findings journal is created there too. Tip: one data carrier per journal.
+- **Access cards:** the **Access Card** button in a CTC Module's GM bar creates a card for exactly that module, level 1–3 (the page's highest locked level is preselected). A Level 2 card opens `Level 1` and `Level 2` passages of that module, nowhere else. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
+- **Settings:** folder for created items, player journal folder, size on the map.
 
 ## Secrecy – honestly
 
@@ -108,6 +109,6 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 3. ✔ Secret Mode, decryption roll with consequences, Findings, loot, map, DC per passage, manual results, access cards (0.5.2)
 4. ✔ **0.6.0 – simplification:** two types (*Anthanen Disc* with audio · *CTC Module* without audio; Signal pages become Anthanen Discs), the same five categories for both, overwritten restorable by roll, characters by ownership, whispered manual results
    **0.6.1:** windows, dialogs and bars in the shared Motherboard UI look (the reading screen stays as it is)
-   **0.6.2:** automatic unlocking when a character receives the item, a player inbox folder, access cards bound to one module
+   **0.6.2:** automatic unlocking when a character receives the item, a player journal folder, access cards bound to one module
 5. **0.7 – Cordex:** Anthanen Discs always in Cordex; Cordex level 0–3 per character (set by the GM, Clanks start at 1), Translate roll, compendium with the Cordex feature
 6. Later: text from audio (forced alignment), gaps in the audio per listener

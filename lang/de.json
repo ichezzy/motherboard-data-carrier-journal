@@ -191,8 +191,8 @@
           "Hint": "Loot-Items vom Knopf „Loot“ und neue Zugangskarten landen hier."
         },
         "JournalEntry": {
-          "Name": "Ordner für erstellte Journale",
-          "Hint": "Das Journal „Findings“ landet hier, wenn das Modul es anlegt. Verschieben kannst du es danach trotzdem."
+          "Name": "Ordner für Spieler-Journale",
+          "Hint": "Können Spieler einen Datenträger zum ersten Mal lesen, zieht sein Journal hierher. Auch das Journal „Findings“ entsteht hier. Danach darfst du sie verschieben. Tipp: ein Datenträger pro Journal."
         }
       }
     },
@@ -361,17 +361,14 @@
     },
     "Karten": {
       "Knopf": "Zugangskarte",
-      "Tip": "Eine Zugangskarte (Level 1–3) anlegen, die gesperrte Stellen ohne Wurf öffnet",
+      "Tip": "Eine Zugangskarte für dieses Modul anlegen. Sie öffnet gesperrte Stellen bis zu ihrem Level ohne Wurf.",
       "Titel": "Zugangskarte anlegen",
       "Level": "Level",
-      "Aussteller": "Aussteller",
-      "AusstellerHinweis": "Optional, z. B. CTC. Eine Karte mit Aussteller öffnet „CTC Level 2“ und einfaches „Level 2“; eine ohne nur einfaches „Level n“.",
+      "LevelHinweis": "Vorgewählt ist das höchste Level, das eine gesperrte Stelle auf dieser Seite verlangt.",
       "NameFeld": "Name",
-      "NameLeer": "leer = Access Card – Level n",
-      "Name": "Access Card – Level {level}",
-      "NameMit": "{aussteller} Access Card – Level {level}",
-      "Beschreibung": "Eine Zugangskarte, Level {level}.",
-      "BeschreibungMit": "Eine Zugangskarte von {aussteller}, Level {level}.",
+      "NameHinweis": "Leer lassen für den angezeigten Namen.",
+      "Name": "{seite} – Access Card Level {level}",
+      "Beschreibung": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“.",
       "Ok": "Anlegen"
     }
   }

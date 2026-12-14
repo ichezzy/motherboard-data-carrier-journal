@@ -14,8 +14,14 @@ import { dcVon } from "./wurf.mjs";
  * @property {Set<string>} namen          Gefaltete Charakternamen (voll und Vorname)
  * @property {string|null} stufe          Gezeigtes Duality-Ergebnis (Phase 2)
  * @property {number|null} [total]        Gesamtwert des Entschlüsseln-Wurfs, der für ihn gilt (0.5.0)
- * @property {{level: number, aussteller: string|null}[]} [zugang]  Zugangskarten im Inventar (0.5.2)
+ * @property {{level: number, seite: string}[]} [zugang]  Access cards of this data carrier in the inventory (0.6.2)
  */
+
+/** The reader with only the access cards made for this page (cards are bound since 0.6.2). */
+export function mitKartenFuer(leser, seiteUuid) {
+  if (!leser.zugang) return leser;
+  return { ...leser, zugang: leser.zugang.filter(k => k.seite === seiteUuid) };
+}
 
 /** Ein Leser ohne Charakter: liest keine Lücke. */
 export function niemand() {
@@ -40,8 +46,7 @@ export function kannLesen(luecke, leser, difficulty = null) {
       case "ancestry": return leser.ancestries.has(falte(regel.name));
       case "charakter": return leser.namen.has(falte(regel.name));
       case "stufe": return Boolean(leser.stufe) && STUFEN.indexOf(leser.stufe) >= STUFEN.indexOf(regel.wert);
-      case "zugang": return (leser.zugang ?? []).some(k => k.level >= regel.level
-        && (!regel.aussteller || falte(k.aussteller ?? "") === falte(regel.aussteller)));
+      case "zugang": return (leser.zugang ?? []).some(k => k.level >= regel.level);
       default: return false;
     }
   });
@@ -52,7 +57,7 @@ export function beschreibeRegel(regel) {
   if (regel.art === "charakter") return `@${regel.name}`;
   if (regel.art === "stufe") return regel.wert;
   if (regel.art === "dc") return `DC ${regel.wert}`;
-  if (regel.art === "zugang") return `${regel.aussteller ? `${regel.aussteller} ` : ""}Level ${regel.level}`;
+  if (regel.art === "zugang") return `Level ${regel.level}`;
   return regel.name;
 }
 
