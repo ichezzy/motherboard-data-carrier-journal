@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character, 0.7.1 lets CTC Modules type their text. Next: a compendium with the Cordex feature (0.7.2). See *Roadmap*.
+> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character, 0.7.1 lets CTC Modules type their text, 0.7.2 puts the Cordex level on the character sheet as a feature. See *Roadmap*.
 
 ## Installation
 
@@ -65,6 +65,7 @@ Anthanen Discs are written in Cordex, the language of the Anthanen.
 - **Harder passages:** `{{untranslated | Cordex 2: …}}`. Without a level a passage sits one above the disc's base level.
 - **Reading:** own level ≥ the text's level → readable. Exactly one level below → only by **Translate**, if the total reaches the DC (page Difficulty + 5, or the passage's own `DC n`). Further below, or Cordex 0 → glyphs only.
 - **Translate** is the roll on Anthanen Discs (CTC Modules keep **Decrypt**): only characters with Cordex 1 or higher, once per disc, same consequences. Shared with everyone, the whole group reads what the translator read.
+- **On the character sheet:** every character with Cordex 1–3 has the passive feature *Cordex (Level n)* under Features (Sleek sheet: *Extra*), from the compendium **Motherboard: Cordex** (pack folder *Motherboard*). The module keeps it in line: a new level swaps it, level 0 removes it, a deleted one comes back. Only the active GM's client writes it.
 
 ## Decrypting
 
@@ -106,11 +107,12 @@ node --test                        # parser, view, Cordex, rolls, map geometry, 
 node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 ```
 
-- **Publish a release:** double-click `Modul veröffentlichen.bat` – runs the tests, checks for uncommitted changes, shows what's new since the last release, asks, then packages the module (`tools/zip.mjs`, no dependencies) and creates a GitHub release with `module.json` and the ZIP. The version comes from `module.json`.
-- **Copy to your own server for testing:** `tools/deploy.ps1` (target in `tools/ziel.txt`, not in git, e.g. `myserver:/path/to/foundry/Data/modules/motherboard-data-carrier-journal`).
+- **Compendium:** `npm install` once, then `node tools/build-packs.mjs` builds `packs/cordex` from `scripts/cordex-feature.mjs` with the official Foundry CLI. `packs/` is not in git; deploy and publish build it themselves.
+- **Publish a release:** double-click `Modul veröffentlichen.bat` – runs the tests, checks for uncommitted changes, shows what's new since the last release, asks, then builds the compendium, packages the module (`tools/zip.mjs`) and creates a GitHub release with `module.json` and the ZIP. The version comes from `module.json`.
+- **Copy to your own server for testing:** `tools/deploy.ps1` (target in `tools/ziel.txt`, not in git, e.g. `myserver:/path/to/foundry/Data/modules/motherboard-data-carrier-journal`). While a world runs it leaves the compendium on the server alone (Foundry keeps it open; replacing it would break it) – to update it, *Return to Setup* and run it again.
 - `tools/vorschau.html` previews the skins without Foundry; with `?compare=1` it draws without animation, and `styleSnapshot()` in the console lists the computed styles – for checking that a CSS change leaves the reading screen alone.
 - **The look:** windows, dialogs, bars and buttons use the shared *Motherboard UI* kit (root class `.mdcj-ui`, GM windows also `.mb-gm`, phosphor accent). `styles/motherboard-ui.css` is generated – don't edit it; change the kit and run `node tools/kit.mjs <kit bundle.css> <kit tokens.json>`. The module's own frame parts sit at the end of `styles/datentraeger.css`. The in-world reading screen (hologram, skins, gaps, Cordex) has its own styles and doesn't use the kit.
-- Code layout: pure, testable logic in `scripts/syntax.mjs`, `sicht.mjs`, `cordex.mjs`, `wurf.mjs`, `karte-logik.mjs`, `konstanten.mjs`; Foundry glue in the rest (`sheet.mjs` for the page sheet, `anfragen.mjs` for GM queries, `geheim.mjs` + `krypto.mjs` for Secret Mode). Console API: `game.modules.get("motherboard-data-carrier-journal").api`
+- Code layout: pure, testable logic in `scripts/syntax.mjs`, `sicht.mjs`, `cordex.mjs`, `cordex-feature.mjs`, `wurf.mjs`, `karte-logik.mjs`, `konstanten.mjs`; Foundry glue in the rest (`sheet.mjs` for the page sheet, `anfragen.mjs` for GM queries, `geheim.mjs` + `krypto.mjs` for Secret Mode). Console API: `game.modules.get("motherboard-data-carrier-journal").api`
 
 ## Roadmap
 
@@ -120,7 +122,7 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 4. ✔ **0.6.0 – simplification:** two types (*Anthanen Disc* with audio · *CTC Module* without audio; Signal pages become Anthanen Discs), the same five categories for both, overwritten restorable by roll, characters by ownership, whispered manual results
    **0.6.1:** windows, dialogs and bars in the shared Motherboard UI look (the reading screen stays as it is)
    **0.6.2:** automatic unlocking when a character receives the item, a player journal folder, access cards bound to one module
-5. **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
+5. ✔ **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
    ✔ **0.7.1:** CTC Modules type their text character by character
-   **0.7.2:** compendium with the Cordex feature, shown on the character
+   ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
 6. Later: text from audio (forced alignment), gaps in the audio per listener

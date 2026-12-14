@@ -19,6 +19,7 @@ import * as leser from "./leser.mjs";
 import { cordexText, cordexHtml } from "./cordex.mjs";
 import { zieheAlteDatenUm } from "./umzug.mjs";
 import { registriereCordex, cordexUmzug, cordexVon, setzeCordex } from "./leser.mjs";
+import { registriereCordexFeature, cordexFeaturesAbgleichen } from "./cordex-charakter.mjs";
 
 Hooks.once("init", () => {
   CONFIG.JournalEntryPage.dataModels[SEITEN_TYP] = DatentraegerDaten;
@@ -40,13 +41,14 @@ Hooks.once("init", () => {
   registriereKarte();
   registriereKarten();
   registriereCordex();
+  registriereCordexFeature();
 
   // Für Makros und zum Nachsehen in der Konsole: game.modules.get("motherboard-data-carrier-journal").api
   game.modules.get(MODUL_ID).api = {
     syntax, sicht, leser, cordexText, cordexHtml,
     oeffneLeserFenster, fuerAlleAbspielen, fuerAlleStoppen, letzterDualityWurf, zeigenDialog,
     geheimStand, fundeAktualisieren, beuteAnlegen, traegerHinlegen, gegenstandHinlegen,
-    zugangskarteAnlegen, kartenDialog, cordexVon, setzeCordex
+    zugangskarteAnlegen, kartenDialog, cordexVon, setzeCordex, cordexFeaturesAbgleichen
   };
 });
 
@@ -57,8 +59,10 @@ Hooks.once("ready", async () => {
     await ladeSchluessel();
     ansichtenNeuZeichnen();
   }
-  // Old pages and checkmarks first, then the checkmark "reads like Clank" becomes a Cordex level (0.7.0).
-  zieheAlteDatenUm().then(cordexUmzug).catch(err => console.error(`${MODUL_ID} | Migration failed`, err));
+  // Old pages and checkmarks first, then the checkmark "reads like Clank" becomes a Cordex level (0.7.0),
+  // then every character gets the feature of its level (0.7.2).
+  zieheAlteDatenUm().then(cordexUmzug).catch(err => console.error(`${MODUL_ID} | Migration failed`, err))
+    .then(cordexFeaturesAbgleichen);
 });
 
 // A Cordex level changed (0.7.0): every open data carrier and the Readers window show it at once.
