@@ -6,5 +6,8 @@
   "scripts": {
     "test": "node --test",
     "publish": "node tools/publish.mjs"
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "3.0.5"
   }
 }

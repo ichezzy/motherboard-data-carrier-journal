@@ -1,6 +1,6 @@
 /**
  * Publishes the current version to GitHub (started from "Modul veröffentlichen.bat"):
- * tests → clean working tree? → summary → ask → module.json download URL → package (dist/) →
+ * tests → clean working tree? → summary → ask → module.json download URL → compendiums → package (dist/) →
  * push → GitHub release with module.json + ZIP. Foundry then finds the update by itself.
  *
  * The version comes from module.json – raise it before publishing. Console text stays German
@@ -12,10 +12,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createZip } from "./zip.mjs";
+import { buildPacks } from "./build-packs.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = "ichezzy/motherboard-data-carrier-journal";
-const MODULE_PARTS = ["module.json", "scripts", "templates", "styles", "lang", "assets"];
+const MODULE_PARTS = ["module.json", "scripts", "templates", "styles", "lang", "assets", "packs"];
 const DIST = path.join(ROOT, "dist");
 
 function run(prog, args, { quiet = true } = {}) {
@@ -110,7 +111,9 @@ async function main() {
     run("git", ["commit", "-q", "-m", `Release ${version}: set download URL`]);
   }
 
-  // Package: module.json at the archive root, as Foundry expects.
+  // Package: module.json at the archive root, as Foundry expects. The compendiums are built fresh
+  // (packs/ is not in git).
+  await buildPacks();
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
   const files = [];
