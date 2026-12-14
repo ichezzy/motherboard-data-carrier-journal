@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character. Next: a compendium with the Cordex feature (0.7.1). See *Roadmap*.
+> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character, 0.7.1 lets CTC Modules type their text. Next: a compendium with the Cordex feature (0.7.2). See *Roadmap*.
 
 ## Installation
 
@@ -26,7 +26,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a toolbar: *View as* a player, *Readers*, *Result* and **Show…** (pick the roll result, suggested from the last Duality roll in chat), **Enter Result…**, **Loot**.
 
-**Look:** Each type has its own animated skin; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
+**Look:** Each type has its own animated skin – a CTC Module types its text character by character, in bursts like incoming data; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
 
 **Audio (Anthanen Discs):** Everyone can play it in the window, with a quiet noise bed underneath. The GM can *Play for Everyone*.
 
@@ -121,5 +121,6 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
    **0.6.1:** windows, dialogs and bars in the shared Motherboard UI look (the reading screen stays as it is)
    **0.6.2:** automatic unlocking when a character receives the item, a player journal folder, access cards bound to one module
 5. **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
-   **0.7.1:** compendium with the Cordex feature, shown on the character
+   ✔ **0.7.1:** CTC Modules type their text character by character
+   **0.7.2:** compendium with the Cordex feature, shown on the character
 6. Later: text from audio (forced alignment), gaps in the audio per listener

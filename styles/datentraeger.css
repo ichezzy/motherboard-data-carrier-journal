@@ -356,10 +356,24 @@
   animation-delay: calc(0.3s + var(--dt-w, 0) * var(--dt-wschritt, 0.06s));
 }
 
-/* Modul: Zeile für Zeile, wie ein langsamer Leser */
-.dt-animiert[data-art="modul"] .dt-text > * {
-  animation: dt-zeile-an 0.01s steps(1, end) both;
-  animation-delay: calc(0.4s + var(--dt-i, 0) * var(--dt-schritt));
+/* Modul (0.7.1): typed character by character (animation.mjs). Untyped text stays hidden but keeps
+   its place, so the screen doesn't change size; the block cursor runs along with the text. */
+.dt-tippt[data-art="modul"] .dt-text * { visibility: hidden; }
+.dt-tippt[data-art="modul"] .dt-text .dt-da,
+.dt-tippt[data-art="modul"] .dt-text .dt-da-ganz,
+.dt-tippt[data-art="modul"] .dt-text .dt-da-ganz *,
+.dt-tippt[data-art="modul"] .dt-text .dt-tipp-cursor { visibility: visible; }
+.dt-tippt[data-art="modul"] .dt-cursor { visibility: hidden; }
+.datentraeger-ansicht .dt-tipp-cursor { position: relative; }
+.datentraeger-ansicht .dt-tipp-cursor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0.6em;
+  background: var(--dt-phosphor, currentColor);
+  box-shadow: 0 0 4px rgb(255 170 60 / 0.6);
 }
 
 @keyframes dt-band {
@@ -382,10 +396,6 @@
   from { opacity: 0; filter: blur(4px); transform: translateY(1.1em); color: #7d878d; }
   60% { opacity: 0.8; }
   to { opacity: 1; filter: none; transform: none; }
-}
-@keyframes dt-zeile-an {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 @keyframes dt-takt {
   0%, 100% { box-shadow: 0 0 4px rgb(120 255 200 / 0.35); opacity: 0.6; }
