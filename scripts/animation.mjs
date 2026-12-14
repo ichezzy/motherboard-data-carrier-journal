@@ -14,7 +14,6 @@ export const TIPPEN = {
   start: 0.4,       // seconds of blinking cursor before the first character
   zeile: 3,         // a new paragraph, list item or line break
   bild: 8,          // picture, video, frame
-  kasten: 6,        // the box of a locked passage
   zeichen: 3        // a Cordex glyph or another small inline graphic
 };
 
@@ -118,47 +117,88 @@ const BLOCK = new Set(["P", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "TR", "PRE
 const BILD = new Set(["IMG", "VIDEO", "IFRAME", "CANVAS", "AUDIO", "OBJECT", "EMBED"]);
 const GANZ = new Set([...BILD, "SVG", "HR", "INPUT", "SELECT", "TEXTAREA", "BUTTON"]);
 const IM_TEXT = new Set(["IMG", "SVG"]);   // after these the cursor can stand without starting a new line
+const KEINE_FARBE = /^(transparent|rgba\(0, 0, 0, 0\))$/;
 
 /** Appears whole when the typing gets there? Then how long that takes, otherwise null. */
 function ganzKosten(el) {
-  if (el.classList?.contains("dt-gesperrt")) return TIPPEN.kasten;
   const tag = el.tagName.toUpperCase();
   if (!GANZ.has(tag)) return null;
   return BILD.has(tag) ? TIPPEN.bild : TIPPEN.zeichen;
 }
 
 /**
- * The steps in reading order. Every text node goes into a <span class="dt-t">: the typed part shows,
- * the rest keeps its place (hidden, not removed – the screen doesn't change size while typing).
+ * The paint of an inline element: redacted bars, the locked box, the GM's highlights, links.
+ * It has to grow with the typing, so the element itself stays hidden until it is typed through
+ * and its typed parts carry the paint meanwhile – only what doesn't change the layout.
+ */
+function farbeVon(s) {
+  if (s.display !== "inline") return null;
+  const linie = seite => s[`border${seite}Style`] !== "none" && parseFloat(s[`border${seite}Width`]) > 0;
+  const flaeche = s.backgroundImage !== "none" || !KEINE_FARBE.test(s.backgroundColor);
+  const rand = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0;
+  if (!flaeche && !rand && s.boxShadow === "none" && !["Top", "Right", "Bottom", "Left"].some(linie)) return null;
+  const strich = seite => (linie(seite) ? `${s[`border${seite}Width`]} ${s[`border${seite}Style`]} ${s[`border${seite}Color`]}` : "");
+  const css = paare => paare.filter(([, wert]) => wert).map(([name, wert]) => `${name}: ${wert}`).join("; ");
+  // As CSS text for setAttribute: Chrome leaves style="" behind after el.style.x = … and removeAttribute.
+  return {
+    flaeche: css([
+      ["background-color", s.backgroundColor], ["background-image", s.backgroundImage], ["border-radius", s.borderRadius],
+      ["outline", rand ? `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}` : ""], ["outline-offset", rand ? s.outlineOffset : ""],
+      ["box-shadow", s.boxShadow]
+    ]),
+    // top and bottom borders don't move anything on inline boxes, left and right ones would
+    linien: css([["border-top", strich("Top")], ["border-bottom", strich("Bottom")]])
+  };
+}
+
+/**
+ * The steps in reading order. Every text node becomes <span class="dt-t"> with the typed part
+ * (<span class="dt-g">) and the rest (<span class="dt-rest">, hidden but in place – the screen
+ * doesn't change size while typing).
  */
 function tippSchritte(text) {
+  // Read all styles first, before the text is taken apart.
+  const stile = new Map();
+  for (const el of text.querySelectorAll("*")) {
+    if (el.closest("svg") || stile.has(el)) continue;
+    const s = getComputedStyle(el);
+    stile.set(el, { farbe: farbeVon(s), inline: s.display === "inline" });
+  }
+
   const schritte = [];
-  const besuche = knoten => {
+  const besuche = (knoten, maler) => {
     for (const k of Array.from(knoten.childNodes)) {
       if (k.nodeType === Node.TEXT_NODE) {
         if (!k.nodeValue.trim()) continue;
         const zeichen = Array.from(k.nodeValue);
         const huelle = document.createElement("span");
         huelle.className = "dt-t";
-        const getippt = document.createTextNode("");
+        const getippt = document.createElement("span");
+        getippt.className = "dt-g dt-da";
         const rest = document.createElement("span");
         rest.className = "dt-rest";
         rest.textContent = k.nodeValue;
         huelle.append(getippt, rest);
         k.replaceWith(huelle);
-        schritte.push({ art: "text", huelle, getippt, rest, zeichen, kosten: zeichen.length });
+        schritte.push({ art: "text", huelle, getippt, rest, zeichen, kosten: zeichen.length, maler });
       } else if (k.nodeType === Node.ELEMENT_NODE) {
         const ganz = ganzKosten(k);
         if (ganz !== null) {
-          schritte.push({ art: "ganz", el: k, kosten: ganz });
+          schritte.push({ art: "ganz", el: k, kosten: ganz, maler, inline: false });
           continue;
         }
-        schritte.push({ art: "element", el: k, kosten: BLOCK.has(k.tagName.toUpperCase()) ? TIPPEN.zeile : 0 });
-        besuche(k);
+        const stil = stile.get(k) ?? { farbe: null, inline: false };
+        const schritt = {
+          art: "element", el: k, kosten: BLOCK.has(k.tagName.toUpperCase()) ? TIPPEN.zeile : 0,
+          maler, farbe: stil.farbe, inline: stil.inline, blatt: !k.textContent.trim(), bemalt: []
+        };
+        schritte.push(schritt);
+        besuche(k, stil.farbe ? schritt : maler);
+        schritt.ende = schritte.length;   // the steps up to here are inside it
       }
     }
   };
-  besuche(text);
+  besuche(text, null);
   return schritte;
 }
 
@@ -180,18 +220,40 @@ function tippen(ansicht, text) {
   let beginn = null;
   let letzte = null;
   let frame = 0;
+  const offen = [];     // painted elements being typed, innermost last
+
+  /** Give a typed part the paint of the element it is in (until that element shows itself). */
+  const male = (s, ziel, inline) => {
+    const m = s.maler;
+    if (!m || s.gemalt) return;
+    s.gemalt = true;
+    const alt = ziel.getAttribute("style");
+    m.bemalt.push([ziel, alt]);
+    ziel.setAttribute("style", [alt, m.farbe.flaeche, inline ? m.farbe.linien : ""].filter(Boolean).join("; "));
+  };
+  const entmale = m => {
+    for (const [ziel, alt] of m.bemalt) {
+      if (!alt) ziel.removeAttribute("style");
+      else ziel.setAttribute("style", alt);
+    }
+    m.bemalt.length = 0;
+  };
 
   const zeige = s => {
     if (s.art === "text") {
-      s.getippt.nodeValue = s.zeichen.join("");
+      s.getippt.textContent = s.zeichen.join("");
       s.rest.remove();
-      s.huelle.classList.add("dt-da");
+      male(s, s.getippt, true);
       s.huelle.append(cursor);
     } else if (s.art === "ganz") {
       s.el.classList.add("dt-da-ganz");
-      if (IM_TEXT.has(s.el.tagName.toUpperCase()) || s.el.classList.contains("dt-gesperrt")) s.el.after(cursor);
+      male(s, s.el, false);
+      if (IM_TEXT.has(s.el.tagName.toUpperCase())) s.el.after(cursor);
+    } else if (s.farbe) {
+      offen.push(s);   // shows itself once typed through
     } else {
       s.el.classList.add("dt-da");
+      if (s.blatt) male(s, s.el, s.inline);   // e.g. the lock icon in the locked box
     }
   };
 
@@ -200,6 +262,7 @@ function tippen(ansicht, text) {
     laeufe.delete(ansicht);
     cursor.remove();
     for (const s of schritte) {
+      if (s.bemalt) entmale(s);
       if (s.art === "text") s.huelle.replaceWith(document.createTextNode(s.zeichen.join("")));
       else {
         s.el.classList.remove("dt-da", "dt-da-ganz");
@@ -229,13 +292,19 @@ function tippen(ansicht, text) {
         zeige(schritte[i]);
         verbraucht += schritte[i].kosten;
         i++;
+        // A painted element typed through: now it shows itself, its parts give the paint back.
+        while (offen.length && offen.at(-1).ende <= i) {
+          const m = offen.pop();
+          m.el.classList.add("dt-da");
+          entmale(m);
+        }
       }
       const jetzt = schritte[i];
       const n = Math.floor(fortschritt - verbraucht);
       if (jetzt?.art === "text" && n > 0) {
-        jetzt.huelle.classList.add("dt-da");
-        jetzt.getippt.nodeValue = jetzt.zeichen.slice(0, n).join("");
+        jetzt.getippt.textContent = jetzt.zeichen.slice(0, n).join("");
         jetzt.rest.textContent = jetzt.zeichen.slice(n).join("");
+        male(jetzt, jetzt.getippt, true);
         jetzt.huelle.insertBefore(cursor, jetzt.rest);
       }
       if (i >= schritte.length) return aufraeumen();
