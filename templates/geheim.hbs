@@ -19,7 +19,7 @@
 
   <div class="mb-gm-main standard-form">
     {{#unless krypto}}
-    <p class="mdcj-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Geheim.KeinKrypto"}}</p>
+    <p class="mb-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Geheim.KeinKrypto"}}</p>
     {{else}}
 
     {{#unless an}}
@@ -59,7 +59,7 @@
       {{/if}}
       <button type="button" class="mb-btn is-ghost" data-dt-aktion="vergessen">
         <i class="fa-solid fa-eraser" inert></i> {{localize "DATENTRAEGER.Geheim.Vergessen"}}</button>
-      <button type="button" class="mb-btn is-ghost mdcj-danger" data-dt-aktion="ausschalten">
+      <button type="button" class="mb-btn is-ghost is-danger" data-dt-aktion="ausschalten">
         <i class="fa-solid fa-lock-open" inert></i> {{localize "DATENTRAEGER.Geheim.Ausschalten"}}</button>
     </div>
     {{/unless}}

@@ -54,7 +54,7 @@ export async function markierDialog({ seitenArt, auswahl, grund = CORDEX_GRUND }
       ${feld("dc", row(L("DATENTRAEGER.Markieren.DC"), `<input type="number" name="dc" min="1" max="40" step="1">`))}
       ${feld("ersatz", row(L("DATENTRAEGER.Markieren.Ersatz"), `<input type="text" name="ersatz">`))}
       ${feld("leser", row(L("DATENTRAEGER.Markieren.Leser"), leser,
-        { hint: charaktere.length ? "" : L("DATENTRAEGER.Markieren.KeineCharaktere"), classes: "stacked", fields: "mb-choice mdcj-pills" }))}
+        { hint: charaktere.length ? "" : L("DATENTRAEGER.Markieren.KeineCharaktere"), classes: "stacked", fields: "mb-choice" }))}
       ${feld("stufe", row(L("DATENTRAEGER.Markieren.Stufe"), `
         <select name="stufe">
           <option value="">${L("DATENTRAEGER.Markieren.StufeKeine")}</option>

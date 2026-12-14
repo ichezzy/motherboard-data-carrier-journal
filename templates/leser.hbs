@@ -12,7 +12,7 @@
 
   <div class="mb-gm-main">
     {{#if zeilen.length}}
-    <table class="mdcj-table">
+    <table class="mb-table">
       <thead>
         <tr>
           <th>{{localize "DATENTRAEGER.Leser.Charakter"}}</th>
@@ -25,7 +25,7 @@
       <tbody>
         {{#each zeilen}}
         <tr>
-          <td class="mdcj-strong">{{name}}</td>
+          <td><strong>{{name}}</strong></td>
           <td>{{spieler}}</td>
           <td>{{ancestry}}</td>
           <td class="is-center">{{#if erkannt}}<i class="fa-solid fa-check" inert></i>{{else}}–{{/if}}</td>

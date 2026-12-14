@@ -71,7 +71,7 @@ export async function zeigenDialog(page) {
       ${row(L("DATENTRAEGER.Stufe.Total"),
         `<input type="number" name="total" min="1" max="60" step="1" value="${vorschlag?.total ?? ""}">`,
         { hint: L("DATENTRAEGER.Stufe.TotalHinweis") })}
-      <div class="form-fields mb-choice mdcj-pills">${pill("anAlle", L("DATENTRAEGER.Stufe.AnAlle"), { checked: true })}</div>`);
+      <div class="form-fields mb-choice">${pill("anAlle", L("DATENTRAEGER.Stufe.AnAlle"), { checked: true })}</div>`);
 
   const ergebnis = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Stufe.ZeigenTitel"), icon: "fa-solid fa-eye" },

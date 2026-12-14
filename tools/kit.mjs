@@ -23,12 +23,15 @@ const ROOT_CLASS = ".mdcj-ui";
 /**
  * The Data Carrier's accent is phosphor. Phosphor reads as text on every dark ground
  * (7.8:1 on mb-card), so it is also the "soft" accent. White on phosphor is only 1.8:1,
- * so filled buttons need a dark phosphor – the kit has none yet. Until it has
- * "mb-phosphor-dark", this one (same hue, white on it 5.2:1) stands in; run this
- * script again once the kit has it and the kit's value is used.
+ * so filled buttons use the dark phosphor (white on it 5.2:1), and on the full phosphor
+ * (hover) the text is dark: mb-accent-ink points at mb-bg.
  */
-const ACCENT = { "mb-accent": "mb-phosphor", "mb-accent-dark": "mb-phosphor-dark", "mb-accent-soft": "mb-phosphor" };
-const STAND_INS = { "mb-phosphor-dark": "#337A4E" };
+const ACCENT = {
+  "mb-accent": "mb-phosphor", "mb-accent-dark": "mb-phosphor-dark", "mb-accent-soft": "mb-phosphor",
+  "mb-accent-ink": "mb-bg"
+};
+/** Tokens the kit doesn't have yet, with the Data Carrier's stand-in values (none at the moment). */
+const STAND_INS = {};
 
 /** No web fonts in Foundry: Barlow when another module loads it, else Montserrat (Daggerheart ships it).
  *  Carolingian UI draws every h1–h3 in its own title font on top of this. */

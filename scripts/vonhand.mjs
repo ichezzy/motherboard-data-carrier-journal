@@ -46,7 +46,7 @@ export async function vonHandDialog(page) {
           <option value="fear">${L("DATENTRAEGER.VonHand.MitFear")}</option>
           <option value="kritisch">${L("DATENTRAEGER.VonHand.Kritisch")}</option>
         </select>`, { hint: L("DATENTRAEGER.VonHand.AusgangHinweis") })}
-      <div class="form-fields mb-choice mdcj-pills">${pill("geteilt", L("DATENTRAEGER.VonHand.Teilen"))}</div>`);
+      <div class="form-fields mb-choice">${pill("geteilt", L("DATENTRAEGER.VonHand.Teilen"))}</div>`);
 
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.VonHand.Titel"), icon: "fa-solid fa-hand" },

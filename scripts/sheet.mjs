@@ -89,7 +89,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
    */
   _initializeApplicationOptions(options) {
     options = super._initializeApplicationOptions(options);
-    if (options.mode !== "view") options.classes.push("mdcj-ui", "mb-gm", "mdcj-sheet");
+    if (options.mode !== "view") options.classes.push("mdcj-ui", "mb-gm", "mb-page-sheet");
     return options;
   }
 

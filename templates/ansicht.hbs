@@ -1,5 +1,5 @@
 {{#*inline "reset"}}
-<button type="button" class="mb-btn is-ghost is-small mdcj-danger" data-dt-aktion="zuruecksetzen"><i class="fa-solid fa-rotate-left" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zuruecksetzen"}}</button>
+<button type="button" class="mb-btn is-ghost is-small is-danger" data-dt-aktion="zuruecksetzen"><i class="fa-solid fa-rotate-left" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zuruecksetzen"}}</button>
 {{/inline}}
 <article class="datentraeger-ansicht {{#if zerstoert}}dt-zerstoert{{/if}} {{#if fund}}dt-fund{{/if}}" data-art="{{system.art}}">
   {{#if document.title.show}}
@@ -11,10 +11,10 @@
   {{!-- GM tools: the frame in the Motherboard UI look (root .mdcj-ui on the bar itself,
         the journal window around it is Foundry's). The screen below keeps its own styles. --}}
   {{#if istGM}}{{#unless fund}}
-  <div class="mdcj-ui mb-gm mdcj-bar dt-gm-leiste">
-    <div class="mdcj-bar-row">
-      <span class="mdcj-bar-icon" data-tooltip="{{geheimTip}}" aria-label="{{geheimTip}}"><i class="fa-solid {{geheimSymbol}}" inert></i></span>
-      <label class="mdcj-bar-field">
+  <div class="mdcj-ui mb-gm mb-panel dt-gm-leiste">
+    <div class="mb-panel-row">
+      <span class="mdcj-panel-icon" data-tooltip="{{geheimTip}}" aria-label="{{geheimTip}}"><i class="fa-solid {{geheimSymbol}}" inert></i></span>
+      <label class="mdcj-panel-field">
         <span class="mb-caps"><i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Ansicht.Als"}}</span>
         <select data-dt-ansicht>
           <option value="">{{localize "DATENTRAEGER.Ansicht.GmAlles"}}</option>
@@ -23,14 +23,14 @@
           {{/each}}
         </select>
       </label>
-      <label class="mdcj-bar-field">
+      <label class="mdcj-panel-field">
         <span class="mb-caps"><i class="fa-solid fa-dice" inert></i> {{localize "DATENTRAEGER.Stufe.Label"}}</span>
         <select data-dt-stufe>
           {{#each stufen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
         </select>
       </label>
     </div>
-    <div class="mdcj-bar-row">
+    <div class="mb-panel-row">
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="zeigen"><i class="fa-solid fa-eye" inert></i> {{localize "DATENTRAEGER.Stufe.Zeigen"}}</button>
       {{#if vonHandMoeglich}}
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="von-hand" data-tooltip="{{localize "DATENTRAEGER.VonHand.Tip"}}"><i class="fa-solid fa-hand" inert></i> {{localize "DATENTRAEGER.VonHand.Knopf"}}</button>
@@ -42,13 +42,13 @@
       {{/if}}
     </div>
     {{#if versuchText}}
-    <div class="mdcj-bar-row mdcj-bar-status">
+    <div class="mb-panel-row is-status">
       <span class="mb-hint"><i class="fa-solid fa-unlock-keyhole" inert></i> {{versuchText}}
         {{#if zerstoert}} · <strong class="mdcj-alert">{{localize "DATENTRAEGER.Entschluesseln.ZerstoertKurz"}}</strong>{{/if}}</span>
       {{#if zuruecksetzbar}}{{> reset}}{{/if}}
     </div>
     {{else if zuruecksetzbar}}
-    <div class="mdcj-bar-row mdcj-bar-status">{{> reset}}</div>
+    <div class="mb-panel-row is-status">{{> reset}}</div>
     {{/if}}
   </div>
   {{/unless}}{{/if}}
@@ -77,8 +77,8 @@
 
   {{#unless istGM}}{{#unless fund}}
   {{#if entschluesselnLeiste}}
-  <div class="mdcj-ui mdcj-bar dt-entschluesseln">
-    <div class="mdcj-bar-row">
+  <div class="mdcj-ui mb-panel dt-entschluesseln">
+    <div class="mb-panel-row">
       {{#if entschluesselnMoeglich}}
       <button type="button" class="mb-btn is-small" data-dt-aktion="entschluesseln">
         <i class="fa-solid {{wurfIcon}}" inert></i> {{wurfKnopf}}
@@ -87,19 +87,19 @@
       {{else if nurCordex}}
       <span class="mb-hint"><i class="fa-solid fa-language" inert></i> {{localize "DATENTRAEGER.Uebersetzen.NurCordex"}}</span>
       {{/if}}
-      {{#if versuchText}}<span class="mdcj-bar-text">{{versuchText}}</span>{{/if}}
+      {{#if versuchText}}<span class="mdcj-panel-text">{{versuchText}}</span>{{/if}}
       {{#if freigebenMoeglich}}
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="freigeben"><i class="fa-solid fa-share-nodes" inert></i> {{localize "DATENTRAEGER.Entschluesseln.FreigebenKnopf"}}</button>
       {{/if}}
-      {{#if zerstoert}}<span class="mdcj-bar-text mdcj-alert"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zerstoert"}}</span>{{/if}}
+      {{#if zerstoert}}<span class="mdcj-panel-text mdcj-alert"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Zerstoert"}}</span>{{/if}}
     </div>
   </div>
   {{/if}}
   {{/unless}}{{/unless}}
 
   {{#if audio}}
-  <div class="mdcj-ui mdcj-bar dt-audio">
-    <div class="mdcj-bar-row">
+  <div class="mdcj-ui mb-panel dt-audio">
+    <div class="mb-panel-row">
       <audio controls preload="metadata" src="{{audio}}"></audio>
       <label class="mdcj-range dt-rausch-regler" data-tooltip="{{localize "DATENTRAEGER.Daten.FIELDS.rauschen.label"}}">
         <i class="fa-solid fa-wave-square" inert></i>
@@ -109,7 +109,7 @@
     </div>
     <span class="mb-hint dt-fuer-alle-hinweis"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.LaeuftFuerAlle"}}</span>
     {{#if istGM}}
-    <div class="mdcj-bar-row">
+    <div class="mb-panel-row">
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="fuer-alle"><i class="fa-solid fa-tower-broadcast" inert></i> {{localize "DATENTRAEGER.Ansicht.FuerAlle"}}</button>
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="stopp-alle"><i class="fa-solid fa-stop" inert></i> {{localize "DATENTRAEGER.Ansicht.StoppAlle"}}</button>
     </div>
@@ -118,7 +118,7 @@
   {{/if}}
 
   {{#if gmNotiz}}
-  <details class="mdcj-ui mdcj-bar mdcj-note dt-gm-notiz">
+  <details class="mdcj-ui mb-panel mdcj-note dt-gm-notiz">
     <summary class="mb-caps"><i class="fa-solid fa-user-secret" inert></i> {{localize "DATENTRAEGER.Ansicht.GmNotiz"}}</summary>
     <div class="mb-desc mdcj-rich">{{{gmNotiz}}}</div>
   </details>
