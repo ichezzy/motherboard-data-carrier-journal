@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. Next: Cordex levels (0.7). See *Roadmap*.
+> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character. Next: a compendium with the Cordex feature (0.7.1). See *Roadmap*.
 
 ## Installation
 
@@ -20,9 +20,9 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 ## Using it
 
-**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, can carry audio) or **CTC Module** (corporate, no audio) – then write the text and set image, audio and noise bed. Pages of the old type *Signal* load as Anthanen Discs.
+**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, written in Cordex, can carry audio) or **CTC Module** (corporate, no audio) – then write the text and set image, audio and noise bed. An Anthanen Disc also gets a **Cordex Level** (1–3, default 1). Pages of the old type *Signal* load as Anthanen Discs.
 
-**Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, readers). The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
+**Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, Cordex level, readers). The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a toolbar: *View as* a player, *Readers*, *Result* and **Show…** (pick the roll result, suggested from the last Duality roll in chat), **Enter Result…**, **Loot**.
 
@@ -33,7 +33,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 ## Marker syntax
 
 ```
-{{untranslated | Clank, @Erinys: Salvage on demand.}}
+{{untranslated | Cordex 2: Salvage on demand.}}
 {{redacted | DC 18: Name of the client}}
 {{overwritten: The debt is open >> The debt is settled}}
 {{locked | Level 2: Balance 12 Kn >> Version 3.0 required}}
@@ -42,7 +42,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 ```
 
 - `{{ category | readers : text >> replacement }}` – only category and text are required; `{{corrupted}}` needs no text.
-- **Readers** (one rule is enough): `Clank` = ancestry · `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+ made for this data carrier.
+- **Readers** (one rule is enough): `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+ made for this data carrier · `Cordex 2` = the Cordex level of an untranslated passage · any other word = ancestry (e.g. `Clank`; on untranslated passages `Clank` counts as `Cordex 1`).
 - `>> replacement` for overwritten and locked (default *Version 3.0 required*).
 - Older words still work and map onto the five categories: decayed, cutoff, infested → corrupted · static → redacted · crosstalk → overwritten · foreign → untranslated, plus the German words. Case doesn't matter. A marker stays inside one paragraph. Foundry syntax (`[[/r …]]`, `@UUID[…]{…}`) may appear inside.
 
@@ -52,13 +52,23 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 | overwritten | the replacement (or nothing) – nobody notices | same | decryption total ≥ page Difficulty + 5 (or own DC); then marked as *restored* |
 | redacted | noise ░▒▓ | black bars | decryption total ≥ page Difficulty (or own DC) |
 | locked | the message box | same | access card of the level, or by roll (page Difficulty or own DC) – meant for CTC Modules |
-| untranslated | Cordex glyphs | same | Clank and the readers you set – meant for Anthanen Discs |
+| untranslated | Cordex glyphs | same | Cordex level of the passage (default: one above the disc's), or by Translate from one level below – meant for Anthanen Discs |
 
 **Cordex glyphs:** an own script built from parts (40 glyphs), drawn as SVG with a circuit trace under each word. A whole word becomes 2–5 glyphs, so it can't be decoded letter by letter.
 
+## Cordex
+
+Anthanen Discs are written in Cordex, the language of the Anthanen.
+
+- **Level per character (0–3):** set only by the GM in the **Readers** window (*Configure Settings* or the GM bar). *Automatic*: Clanks read Cordex 1, everyone else 0. The levels live in a world setting players can't change. Old *reads like Clank* checkmarks were taken over once (yes → 1, no → 0).
+- **Base level per disc (1–3):** the level needed for the disc's unmarked text. Below it, the whole disc is Cordex glyphs – including passages a roll would otherwise open.
+- **Harder passages:** `{{untranslated | Cordex 2: …}}`. Without a level a passage sits one above the disc's base level.
+- **Reading:** own level ≥ the text's level → readable. Exactly one level below → only by **Translate**, if the total reaches the DC (page Difficulty + 5, or the passage's own `DC n`). Further below, or Cordex 0 → glyphs only.
+- **Translate** is the roll on Anthanen Discs (CTC Modules keep **Decrypt**): only characters with Cordex 1 or higher, once per disc, same consequences. Shared with everyone, the whole group reads what the translator read.
+
 ## Decrypting
 
-Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** with their character – the assigned one, or else a character they own (the selected token's, if several) → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; **Share with Everyone** shares it. The roll total is compared against every passage's DC.
+Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** (on Anthanen Discs: **Translate**, see *Cordex*) with their character – the assigned one, or else a character they own (the selected token's, if several) → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; **Share with Everyone** shares it. The roll total is compared against every passage's DC.
 
 | Result | Consequence for the data carrier |
 |---|---|
@@ -77,7 +87,7 @@ Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** wit
 - **Unlocking:** as soon as a character carries the loot item – dragged onto the sheet, picked up on the map, traded – every player who owns that character gets exactly that page (*Observer*, journal *Limited*); other pages in the same journal stay closed. Reading a data carrier on the map unlocks it for that player only. Items received while no GM was online are unlocked at the GM's next login.
 - **Player journal folder:** the first unlock moves the journal into this folder (setting), once – move it anywhere afterwards. The Findings journal is created there too. Tip: one data carrier per journal.
 - **Access cards:** the **Access Card** button in a CTC Module's GM bar creates a card for exactly that module, level 1–3 (the page's highest locked level is preselected). A Level 2 card opens `Level 1` and `Level 2` passages of that module, nowhere else. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
-- **Settings:** folder for created items, player journal folder, size on the map.
+- **Settings:** folder for created items, player journal folder, size on the map, Readers (Cordex levels).
 
 ## Secrecy – honestly
 
@@ -110,5 +120,6 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 4. ✔ **0.6.0 – simplification:** two types (*Anthanen Disc* with audio · *CTC Module* without audio; Signal pages become Anthanen Discs), the same five categories for both, overwritten restorable by roll, characters by ownership, whispered manual results
    **0.6.1:** windows, dialogs and bars in the shared Motherboard UI look (the reading screen stays as it is)
    **0.6.2:** automatic unlocking when a character receives the item, a player journal folder, access cards bound to one module
-5. **0.7 – Cordex:** Anthanen Discs always in Cordex; Cordex level 0–3 per character (set by the GM, Clanks start at 1), Translate roll, compendium with the Cordex feature
+5. **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
+   **0.7.1:** compendium with the Cordex feature, shown on the character
 6. Later: text from audio (forced alignment), gaps in the audio per listener

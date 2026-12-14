@@ -81,9 +81,11 @@
     <div class="mdcj-bar-row">
       {{#if entschluesselnMoeglich}}
       <button type="button" class="mb-btn is-small" data-dt-aktion="entschluesseln">
-        <i class="fa-solid fa-unlock-keyhole" inert></i> {{localize "DATENTRAEGER.Entschluesseln.Knopf"}}
+        <i class="fa-solid {{wurfIcon}}" inert></i> {{wurfKnopf}}
       </button>
       <span class="mb-hint">{{wurf.trait}} · {{localize "DATENTRAEGER.Entschluesseln.Difficulty"}} {{wurf.difficulty}}</span>
+      {{else if nurCordex}}
+      <span class="mb-hint"><i class="fa-solid fa-language" inert></i> {{localize "DATENTRAEGER.Uebersetzen.NurCordex"}}</span>
       {{/if}}
       {{#if versuchText}}<span class="mdcj-bar-text">{{versuchText}}</span>{{/if}}
       {{#if freigebenMoeglich}}

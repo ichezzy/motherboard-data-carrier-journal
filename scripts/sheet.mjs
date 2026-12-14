@@ -1,12 +1,15 @@
 import { MODUL_ID, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
 import { luecken, htmlZuText, falte } from "./syntax.mjs";
-import { beschreibeLeser } from "./sicht.mjs";
+import { beschreibeLeser, grundstufe } from "./sicht.mjs";
 import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } from "./leser.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
 import { markiereAuswahl } from "./markieren.mjs";
 import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } from "./audio.mjs";
 import { stufenOptionen, zeigenDialog } from "./zeigen.mjs";
-import { stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch } from "./seite.mjs";
+import {
+  stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
+  grundstufeVon, istUebersetzen, wurfKey
+} from "./seite.mjs";
 import { starteAufbau } from "./animation.mjs";
 import { starteRauschen, setzeRauschStaerke, stoppeRauschen } from "./rauschen.mjs";
 import { fnv1a, cordexAufloesen } from "./cordex.mjs";
@@ -154,20 +157,25 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     const { trait, difficulty } = wurfVon(page);
     context.zerstoert = zustand.zerstoert;
     context.wurf = { trait: L(`DATENTRAEGER.Trait.${trait}`), difficulty };
+    // Anthanen Discs: Translate (0.7.0), CTC Modules: Decrypt.
+    context.wurfKnopf = L(wurfKey(page, "Knopf"));
+    context.wurfIcon = istUebersetzen(page) ? "fa-language" : "fa-unlock-keyhole";
 
     if (!istGM) {
       const eigener = istEigenerVersuch(versuch, game.user);
-      context.entschluesselnMoeglich = !entschluesselnSperre(page);
+      const sperre = entschluesselnSperre(page);
+      context.entschluesselnMoeglich = !sperre;
+      context.nurCordex = sperre === "keinCordex";
       context.freigebenMoeglich = eigener && !versuch.geteilt && !zustand.zerstoert;
       if (versuch) {
         context.versuchText = eigener
-          ? F("DATENTRAEGER.Entschluesseln.StatusEigen", { stufe: versuch.stufe, total: versuch.total })
+          ? F(wurfKey(page, "StatusEigen"), { stufe: versuch.stufe, total: versuch.total })
           : versuch.geteilt
-            ? F("DATENTRAEGER.Entschluesseln.StatusGeteilt", { name: versuch.actorName, stufe: versuch.stufe, total: versuch.total })
-            : F("DATENTRAEGER.Entschluesseln.StatusFremd", { name: versuch.actorName });
+            ? F(wurfKey(page, "StatusGeteilt"), { name: versuch.actorName, stufe: versuch.stufe, total: versuch.total })
+            : F(wurfKey(page, "StatusFremd"), { name: versuch.actorName });
       }
       context.entschluesselnLeiste = Boolean(
-        context.entschluesselnMoeglich || context.freigebenMoeglich || context.versuchText || context.zerstoert
+        context.entschluesselnMoeglich || context.nurCordex || context.freigebenMoeglich || context.versuchText || context.zerstoert
       );
       return;
     }
@@ -193,7 +201,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.geheimTip = L(istVerschluesselt(page) ? "DATENTRAEGER.Geheim.SeiteZu" : "DATENTRAEGER.Geheim.SeiteOffen");
     context.zuruecksetzbar = Boolean(versuch || zustand.zerstoert || zustand.zerfallen.length || stufe);
     if (versuch) {
-      context.versuchText = F("DATENTRAEGER.Entschluesseln.StatusGM", {
+      context.versuchText = F(wurfKey(page, "StatusGM"), {
         name: versuch.actorName, stufe: versuch.stufe, total: versuch.total, difficulty: versuch.difficulty
       }) + (versuch.vonHand ? ` · ${L("DATENTRAEGER.VonHand.Marke")}` : "")
         + (versuch.geteilt ? ` · ${L("DATENTRAEGER.Entschluesseln.Geteilt")}` : "");
@@ -220,8 +228,11 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.edit = daten;
     context.geheimAn = geheimmodusAn();
     context.lueckenHilfe = (KATEGORIEN_JE_ART[system.art] ?? []).map(lueckenWort).join(" · ");
+    context.wurfTitel = L(wurfKey(page, "Titel"));
+    context.wurfErklaerung = L(wurfKey(page, "Erklaerung"));
 
     const { difficulty } = wurfVon(page);
+    const grund = grundstufeVon(page) || grundstufe(null);
     const charaktere = spielerCharaktere();
     const namen = new Set(charaktere.flatMap(a => {
       const f = falte(a.name);
@@ -234,7 +245,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       art: l.art ?? l.artRoh,
       wort: l.art ? lueckenWort(l.art) : l.artRoh,
       gueltig: l.gueltig,
-      leser: OHNE_LESER.has(l.art) ? "–" : (beschreibeLeser(l, difficulty).join(", ") || L("DATENTRAEGER.Bearbeiten.Niemand")),
+      leser: OHNE_LESER.has(l.art) ? "–" : (beschreibeLeser(l, difficulty, grund).join(", ") || L("DATENTRAEGER.Bearbeiten.Niemand")),
       text: kurz(htmlZuText(l.inhalt)),
       ersatz: l.ersatz ? kurz(htmlZuText(l.ersatz)) : null,
       warnungen: this._pruefe(l, system.art, namen, ancestries)
@@ -254,6 +265,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     for (const regel of l.leser) {
       if (regel.art === "charakter" && !namen.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannterCharakter", { name: regel.name }));
       if (regel.art === "ancestry" && !ancestries.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannteAncestry", { name: regel.name }));
+      if (regel.art === "cordex" && l.art !== "untranslated") w.push(F("DATENTRAEGER.Warnung.CordexNurUntranslated", { level: regel.level }));
     }
     return w;
   }
@@ -342,7 +354,8 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
         return;
       }
       const art = this.element.querySelector("[name='system.art']")?.value || this.document.system.art;
-      markiereAuswahl(this.#editorView, art);
+      const grund = grundstufe(Number(this.element.querySelector("[name='system.cordex']")?.value) || this.document.system.cordex);
+      markiereAuswahl(this.#editorView, art, grund);
     });
   }
 

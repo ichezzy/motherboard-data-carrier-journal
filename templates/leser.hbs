@@ -19,7 +19,7 @@
           <th>{{localize "DATENTRAEGER.Leser.Spieler"}}</th>
           <th>{{localize "DATENTRAEGER.Leser.Ancestry"}}</th>
           <th class="is-center">{{localize "DATENTRAEGER.Leser.Erkannt"}}</th>
-          <th>{{localize "DATENTRAEGER.Leser.LiestWieClank"}}</th>
+          <th>{{localize "DATENTRAEGER.Leser.Cordex"}}</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +34,7 @@
               <select data-actor-id="{{id}}">
                 {{#each optionen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
               </select>
-              {{#if liest}}<i class="fa-solid fa-glasses" inert></i>{{/if}}
+              {{#if cordex}}<i class="fa-solid fa-glasses" inert></i>{{/if}}
             </div>
           </td>
         </tr>

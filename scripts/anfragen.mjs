@@ -11,8 +11,8 @@ import { MODUL_ID, SEITEN_TYP, QUERY, WURF_GUELTIG_MS } from "./konstanten.mjs";
 import { luecken } from "./syntax.mjs";
 import { stufeAusWurf, zerfallStelle } from "./wurf.mjs";
 import { oeffne, istFund } from "./geheim.mjs";
-import { sichtFuer, versuchVon, zustandVon, wurfVon, istEigenerVersuch } from "./seite.mjs";
-import { charakterVon } from "./leser.mjs";
+import { sichtFuer, versuchVon, zustandVon, wurfVon, istEigenerVersuch, istUebersetzen, wurfKey } from "./seite.mjs";
+import { charakterVon, cordexVon } from "./leser.mjs";
 import { fundeAktualisieren } from "./funde.mjs";
 import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
@@ -76,7 +76,7 @@ function pruefeWurf(messageId, user) {
 async function beantworteEntschluesseln({ uuid, messageId, actorId = null }, { user }) {
   nurGM();
   const page = await seiteAus(uuid);
-  if (versuchVon(page)) throw new Error(L("DATENTRAEGER.Entschluesseln.SchonVersucht"));
+  if (versuchVon(page)) throw new Error(L(wurfKey(page, "SchonVersucht")));
   const zustand = zustandVon(page);
   if (zustand.zerstoert) throw new Error(L("DATENTRAEGER.Entschluesseln.Zerstoert"));
   const actor = charakterVon(user, { bevorzugt: actorId });
@@ -97,9 +97,11 @@ async function beantworteEntschluesseln({ uuid, messageId, actorId = null }, { u
  */
 export async function versuchEintragen(page, { userId, actor, total, kritisch, hope, messageId = null, vonHand = false, geteilt = false }) {
   nurGM();
-  if (versuchVon(page)) throw new Error(L("DATENTRAEGER.Entschluesseln.SchonVersucht"));
+  if (versuchVon(page)) throw new Error(L(wurfKey(page, "SchonVersucht")));
   const zustand = zustandVon(page);
   if (zustand.zerstoert) throw new Error(L("DATENTRAEGER.Entschluesseln.Zerstoert"));
+  // Translate (0.7.0): only characters who read Cordex – checked here for rolls and results entered by hand.
+  if (istUebersetzen(page) && cordexVon(actor) < 1) throw new Error(F("DATENTRAEGER.Uebersetzen.KeinCordexGM", { name: actor.name }));
   const { difficulty } = wurfVon(page);
   const erfolg = Boolean(kritisch) || total >= difficulty;
   const { stufe } = stufeAusWurf({ kritisch: Boolean(kritisch), erfolg, hope: Boolean(hope) });
@@ -146,7 +148,7 @@ async function beantworteFreigeben({ uuid }, { user }) {
 
 /** Nur auf dem Schirm des GM: was passiert ist und – bei Success with Fear – der Preis. */
 function meldeGM(page, versuch, folge, daten) {
-  const kopf = F("DATENTRAEGER.Entschluesseln.GmMeldung", { name: versuch.actorName, seite: page.name, stufe: versuch.stufe, total: versuch.total, difficulty: versuch.difficulty });
+  const kopf = F(wurfKey(page, "GmMeldung"), { name: versuch.actorName, seite: page.name, stufe: versuch.stufe, total: versuch.total, difficulty: versuch.difficulty });
   if (folge === "preis") {
     const preis = daten.preis?.trim() ? daten.preis : `<p>${L(`DATENTRAEGER.Entschluesseln.Preis.${page.system.art}`)}</p>`;
     foundry.applications.api.DialogV2.prompt({

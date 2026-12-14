@@ -3,9 +3,9 @@
  * Gesamtwert und Hope/Fear ein – das Modul behandelt es wie einen Entschlüsseln-Wurf in Foundry,
  * mit denselben Folgen (zerstört, Zerfall, Preis) und demselben „Für alle freigeben“.
  */
-import { spielerCharaktere } from "./leser.mjs";
+import { spielerCharaktere, cordexVon } from "./leser.mjs";
 import { versuchEintragen } from "./anfragen.mjs";
-import { versuchVon, zustandVon, wurfVon } from "./seite.mjs";
+import { versuchVon, zustandVon, wurfVon, istUebersetzen } from "./seite.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { DIALOG_CLASSES, cancelButton, dialogBody, help, pill, row } from "./ui.mjs";
 
@@ -21,13 +21,18 @@ export async function vonHandDialog(page) {
   if (!game.user.isGM) return;
   if (versuchVon(page)) return ui.notifications.warn("DATENTRAEGER.VonHand.SchonVersucht", { localize: true });
   if (zustandVon(page).zerstoert) return ui.notifications.warn("DATENTRAEGER.Entschluesseln.Zerstoert", { localize: true });
-  const charaktere = spielerCharaktere();
-  if (!charaktere.length) return ui.notifications.warn("DATENTRAEGER.Markieren.KeineCharaktere", { localize: true });
+  // Translate (0.7.0): only characters who read Cordex.
+  const uebersetzen = istUebersetzen(page);
+  const charaktere = spielerCharaktere().filter(a => !uebersetzen || cordexVon(a) >= 1);
+  if (!charaktere.length) {
+    return ui.notifications.warn(uebersetzen ? "DATENTRAEGER.Uebersetzen.KeinUebersetzer" : "DATENTRAEGER.Markieren.KeineCharaktere", { localize: true });
+  }
 
   const { trait, difficulty } = wurfVon(page);
   const optionen = charaktere.map(a => {
     const spieler = spielerVon(a);
-    return `<option value="${a.id}">${escapeHtml(a.name)}${spieler ? ` (${escapeHtml(spieler.name)})` : ""}</option>`;
+    const cordex = uebersetzen ? ` · Cordex ${cordexVon(a)}` : "";
+    return `<option value="${a.id}">${escapeHtml(a.name)}${spieler ? ` (${escapeHtml(spieler.name)})` : ""}${cordex}</option>`;
   }).join("");
 
   const content = dialogBody(`

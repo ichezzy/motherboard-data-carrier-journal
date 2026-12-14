@@ -3,12 +3,13 @@
  *
  * Eine Seite pro Datenträger, angelegt oder aktualisiert, wenn der GM eine Seite allen zeigt
  * oder ein Spieler sein Entschlüsseln für alle freigibt. Gespeichert wird die gemeinsame Sicht
- * der Gruppe – was nur Clank lesen kann, steht dort nicht (Erinys kann es erzählen).
+ * der Gruppe – was nur Cordex-Leser lesen, steht dort nicht (Erinys kann es erzählen),
+ * außer der Übersetzer hat sein Ergebnis freigegeben (0.7.0).
  * Cordex steht als Platzhalter darin, nie das Wort dahinter; diese Seiten sind nicht verschlüsselt.
  */
 import { MODUL_ID, SEITEN_TYP } from "./konstanten.mjs";
 import { niemand } from "./sicht.mjs";
-import { sichtFuer, versuchVon } from "./seite.mjs";
+import { sichtFuer, versuchVon, istUebersetzen } from "./seite.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { ordnerId } from "./ordner.mjs";
 
@@ -44,7 +45,7 @@ export async function fundeAktualisieren(page) {
     let html = sicht.html;
     if (sicht.hinweis) html += `<aside class="dt-hinweis">${sicht.hinweis}</aside>`;
     const quelle = versuch?.geteilt
-      ? `<p class="dt-fund-quelle">${escapeHtml(game.i18n.format("DATENTRAEGER.Funde.Entschluesselt", { name: versuch.actorName, stufe: versuch.stufe }))}</p>`
+      ? `<p class="dt-fund-quelle">${escapeHtml(game.i18n.format(istUebersetzen(page) ? "DATENTRAEGER.Funde.Uebersetzt" : "DATENTRAEGER.Funde.Entschluesselt", { name: versuch.actorName, stufe: versuch.stufe }))}</p>`
       : "";
 
     const journal = await fundeJournal();

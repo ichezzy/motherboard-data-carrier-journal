@@ -7,12 +7,14 @@
  *   {{Art | Leser: Text >> Ersatz}}
  *   {{abgerissen}}  {{abgerissen | Leser}}
  *
- * Leser: `Clank` = Ancestry · `@Erinys` = Charakter · `Success with Hope` = Lesestufe (Phase 2).
+ * Leser: `Clank` = Ancestry · `@Erinys` = Charakter · `Success with Hope` = Lesestufe (Phase 2)
+ *        · `DC 18` · `Level 2` = access card (0.6.2) · `Cordex 2` = Cordex level (0.7.0).
  */
 import { KATEGORIEN, ALTE_WOERTER, MIT_ERSATZ, STUFEN, OHNE_TEXT, lueckenWort } from "./konstanten.mjs";
 
 /**
- * @typedef {{art: "ancestry", name: string} | {art: "charakter", name: string} | {art: "stufe", wert: string}} LeserRegel
+ * @typedef {{art: "ancestry", name: string} | {art: "charakter", name: string} | {art: "stufe", wert: string}
+ *   | {art: "dc", wert: number} | {art: "zugang", level: number} | {art: "cordex", level: number}} LeserRegel
  *
  * @typedef {object} Luecke
  * @property {"luecke"} typ
@@ -126,13 +128,16 @@ export function leseLeser(text) {
       if (dc) return { art: "dc", wert: Number(dc[1]) };
       // Access card: "Level 2" = a card of this data carrier with level 2 or more (0.6.2).
       // An issuer in front ("CTC Level 2", up to 0.6.1) is still understood and ignored.
+      // Cordex level of an untranslated passage (0.7.0) – checked before "Level n".
+      const cordex = /^cordex\s*([1-3])$/i.exec(t);
+      if (cordex) return { art: "cordex", level: Number(cordex[1]) };
       const karte = /^(?:(.+?)\s+)?level\s*([1-3])$/i.exec(t);
       if (karte) return { art: "zugang", level: Number(karte[2]) };
       const stufe = STUFE_NACH_FALTE.get(falte(t));
       if (stufe) return { art: "stufe", wert: stufe };
       return { art: "ancestry", name: t };
     })
-    .filter(r => r.art === "stufe" || r.art === "dc" || r.art === "zugang" || r.name);
+    .filter(r => r.art === "stufe" || r.art === "dc" || r.art === "zugang" || r.art === "cordex" || r.name);
 }
 
 /** Inneres einer Markierung (zwischen `{{` und `}}`) lesen. */
@@ -208,12 +213,14 @@ export function hoechstesLevel(html) {
 
 /**
  * Text, der vor und hinter die Auswahl kommt (für den Markier-Knopf).
- * @param {{art: string, ancestries?: string[], charaktere?: string[], stufen?: string[], ersatz?: string}} daten
+ * @param {{art: string, ancestries?: string[], charaktere?: string[], stufen?: string[], ersatz?: string,
+ *          dc?: number|null, zugang?: {level: number}|null, cordex?: number|null}} daten
  * @returns {{vor: string, nach: string, ohneText: string}}
  */
-export function markierungsRahmen({ art, ancestries = [], charaktere = [], stufen = [], ersatz = "", dc = null, zugang = null }) {
+export function markierungsRahmen({ art, ancestries = [], charaktere = [], stufen = [], ersatz = "", dc = null, zugang = null, cordex = null }) {
   const karte = [1, 2, 3].includes(zugang?.level) ? [`Level ${zugang.level}`] : [];
   const leser = [
+    ...([1, 2, 3].includes(cordex) ? [`Cordex ${cordex}`] : []),
     ...(Number.isInteger(dc) && dc > 0 ? [`DC ${dc}`] : []),
     ...karte,
     ...ancestries.map(a => a.trim()).filter(Boolean),

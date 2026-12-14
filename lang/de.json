@@ -55,6 +55,10 @@
         "rauschen": {
           "label": "Rauschteppich",
           "hint": "Leises Rauschen unter dem Audio. 0 = aus. Jeder Spieler kann es in der Ansicht für sich leiser oder lauter stellen."
+        },
+        "cordex": {
+          "label": "Cordex-Level",
+          "hint": "Level, das man zum Lesen dieser Disc braucht. Eine Stufe darunter kann per Wurf übersetzen, alle anderen sehen nur Cordex. Schwerere Stellen markierst du als untranslated mit höherem Level."
         }
       }
     },
@@ -64,7 +68,7 @@
       "KeineMarkierungen": "Noch keine Markierungen.",
       "NachSpeichern": "Stand nach dem letzten Speichern.",
       "Niemand": "nur GM",
-      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren.",
+      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren.",
       "Traeger": "Datenträger"
     },
     "Stufe": {
@@ -106,9 +110,10 @@
         "overwritten": "Spieler sehen den Ersatz (oder nichts) und merken es nicht. Ein Entschlüsseln mit Difficulty der Seite + 5 – oder deinem DC – stellt das Original wieder her.",
         "redacted": "Sichtbar verborgen: Rauschen auf Anthanen Discs, Balken auf CTC Modules. Öffnet sich mit einem Gesamtwert ab der Difficulty der Seite – oder deinem DC.",
         "locked": "Für CTC Modules gedacht. Öffnet sich mit einer Zugangskarte dieses Levels oder per Wurf (Difficulty der Seite oder dein DC).",
-        "untranslated": "Cordex. Lesbar für Clank und die Charaktere, die du ankreuzt."
+        "untranslated": "Cordex über der Grundstufe der Disc. Lesbar ab diesem Cordex-Level; eine Stufe darunter kann per Wurf übersetzen (Difficulty der Seite + 5 – oder dein DC)."
       },
-      "Leser": "Lesbar für"
+      "Leser": "Lesbar für",
+      "Cordex": "Cordex-Level"
     },
     "Ansicht": {
       "Als": "Ansicht",
@@ -140,19 +145,19 @@
       "UnbekannteAncestry": "Kein Charakter mit der Ancestry „{name}“ gefunden.",
       "ZerfallenOhneLeser": "„corrupted“ ist für alle verloren – die Leser werden ignoriert.",
       "LeerText": "Kein Text markiert.",
-      "FalscheArt": "„{kategorie}“ ist für die Art {art} gedacht."
+      "FalscheArt": "„{kategorie}“ ist für die Art {art} gedacht.",
+      "CordexNurUntranslated": "„Cordex {level}“ wirkt nur bei untranslated."
     },
     "Leser": {
       "Titel": "Leser",
-      "Hinweis": "Wer liest wie Clank? Das Modul erkennt es an der Ancestry. Mit „Ja“ oder „Nein“ legst du es von Hand fest.",
+      "Hinweis": "Cordex-Level je Charakter, 0–3. Automatisch: Clanks lesen Cordex 1, alle anderen 0. Ändern kannst nur du.",
       "Charakter": "Charakter",
       "Spieler": "Spieler",
       "Ancestry": "Ancestry",
-      "Erkannt": "Erkannt",
-      "LiestWieClank": "Liest wie Clank",
-      "Auto": "Automatisch",
-      "Ja": "Ja",
-      "Nein": "Nein",
+      "Erkannt": "Clank",
+      "Cordex": "Cordex",
+      "Auto": "Automatisch ({n})",
+      "Keiner": "0 – keins",
       "Keine": "Keine Spielercharaktere in dieser Welt.",
       "Anzahl": "{n} Spielercharakter(e)"
     },
@@ -174,7 +179,7 @@
       "Leser": {
         "Name": "Leser",
         "Label": "Leser verwalten",
-        "Hint": "Welche Charaktere wie Clank lesen."
+        "Hint": "Welche Charaktere Cordex lesen, und wie gut."
       },
       "KartenGroesse": {
         "Name": "Größe auf der Karte",
@@ -305,7 +310,8 @@
       "Name": "Funde",
       "Kurz": "Fund",
       "Entschluesselt": "Entschlüsselt von {name}: {stufe}",
-      "Fehler": "Das Journal „Funde“ konnte nicht aktualisiert werden (Details in der Konsole)."
+      "Fehler": "Das Journal „Funde“ konnte nicht aktualisiert werden (Details in der Konsole).",
+      "Uebersetzt": "Übersetzt von {name}: {stufe}"
     },
     "Beute": {
       "Knopf": "Beute",
@@ -370,6 +376,26 @@
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“.",
       "Ok": "Anlegen"
+    },
+    "Uebersetzen": {
+      "Titel": "Übersetzen",
+      "Erklaerung": "Nur Charaktere, die Cordex lesen, können übersetzen, einmal pro Disc. Ihr eigenes Level lesen sie direkt; Text eine Stufe darüber geht auf, wenn der Gesamtwert seinen DC erreicht (Difficulty der Seite + 5 oder der eigene der Stelle). Erst sieht nur der Übersetzer das Ergebnis – er entscheidet, ob er es für alle freigibt.",
+      "Knopf": "Übersetzen",
+      "WurfTitel": "Übersetzen: {name}",
+      "KeinCordex": "Dein Charakter liest kein Cordex.",
+      "NurCordex": "Nur Charaktere, die Cordex lesen, können übersetzen.",
+      "KeinCordexGM": "{name} liest kein Cordex – übersetzen können nur Charaktere mit Cordex 1 oder höher.",
+      "KeinUebersetzer": "Kein Spielercharakter liest Cordex. Setz ein Level im Fenster Leser.",
+      "SchonVersucht": "Diese Disc wurde schon übersetzt.",
+      "StatusEigen": "Du hast übersetzt: {stufe} ({total})",
+      "StatusGeteilt": "{name} hat übersetzt und freigegeben: {stufe} ({total})",
+      "StatusFremd": "{name} hat übersetzt – noch nicht freigegeben.",
+      "StatusGM": "{name} hat übersetzt: {stufe} ({total} gegen {difficulty})",
+      "GmMeldung": "{name} hat „{seite}“ übersetzt: {stufe} ({total} gegen {difficulty}).",
+      "Ergebnis": {
+        "lesbar": "Übersetzt: {stufe}.",
+        "preis": "Übersetzt: {stufe}. Der Zugriff ist nicht unbemerkt geblieben."
+      }
     }
   }
 }

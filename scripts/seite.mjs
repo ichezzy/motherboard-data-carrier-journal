@@ -4,9 +4,9 @@
  * und bei Spielern für offene Seiten (ohne Geheimmodus).
  */
 import { MODUL_ID, STUFEN, STANDARD_TRAIT } from "./konstanten.mjs";
-import { baueSicht, mitKartenFuer } from "./sicht.mjs";
+import { baueSicht, mitKartenFuer, grundstufe } from "./sicht.mjs";
 import { wirksameStufe, wirksamerTotal, istErfolg } from "./wurf.mjs";
-import { leserFuerUser } from "./leser.mjs";
+import { leserFuerUser, cordexVon } from "./leser.mjs";
 import { oeffne } from "./geheim.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -75,6 +75,25 @@ export function zustandVon(page) {
   };
 }
 
+/** Anthanen Discs are always Cordex (0.7.0): their base level 1–3. CTC Modules: 0 (none). */
+export function grundstufeVon(page) {
+  return page?.system?.art === "anthanen" ? grundstufe(page.system.cordex) : 0;
+}
+
+/** On Anthanen Discs the roll is Translate (0.7.0), on CTC Modules Decrypt. */
+export function istUebersetzen(page) {
+  return page?.system?.art === "anthanen";
+}
+
+/**
+ * Language key for the roll: the Translate wording on Anthanen Discs where one exists,
+ * otherwise the Decrypt wording.
+ */
+export function wurfKey(page, key) {
+  const uebersetzen = `DATENTRAEGER.Uebersetzen.${key}`;
+  return istUebersetzen(page) && game.i18n.has(uebersetzen) ? uebersetzen : `DATENTRAEGER.Entschluesseln.${key}`;
+}
+
 /** Trait und Difficulty fürs Entschlüsseln. */
 export function wurfVon(page) {
   const e = page?.system?.entschluesseln ?? {};
@@ -120,13 +139,18 @@ export async function sichtFuer(page, user, { archiv = false, leser = null, acto
   const versuch = versuchVon(page);
   const { difficulty } = wurfVon(page);
   const eigener = istEigenerVersuch(versuch, user);
+  const grund = grundstufeVon(page);
   if (!l.gm) {
     const ids = { userId: user?.id ?? null, actorId: null, eigener };
     const gruppe = stufeVon(page);
     l.stufe = wirksameStufe({ gruppe, versuch }, ids);
     l.total = wirksamerTotal({ gruppe: gruppenTotalVon(page) ?? (istErfolg(gruppe) ? difficulty : null), versuch }, ids);
+    // Translate (0.7.0): the attempt that counts for this reader, with the translator's current level.
+    l.uebersetzung = grund && versuch && (versuch.geteilt || eigener) && Number.isFinite(versuch.total)
+      ? { cordex: cordexVon(game.actors?.get(versuch.actorId) ?? null), total: versuch.total }
+      : null;
   }
-  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty });
+  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty, grundstufe: grund });
   sicht.hinweis = !l.gm && versuch?.stufe === "Failure with Hope" && (versuch.geteilt || eigener) && daten.hinweis
     ? daten.hinweis
     : null;

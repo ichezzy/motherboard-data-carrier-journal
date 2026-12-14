@@ -55,6 +55,10 @@
         "rauschen": {
           "label": "Noise Bed",
           "hint": "Quiet noise under the audio. 0 = off. Each player can turn it up or down for themselves in the view."
+        },
+        "cordex": {
+          "label": "Cordex Level",
+          "hint": "Level needed to read this disc. One level below can translate it by roll, everyone else sees only Cordex. Mark harder passages as untranslated with a higher level."
         }
       }
     },
@@ -64,7 +68,7 @@
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Clank, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost.",
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost.",
       "Traeger": "Data Carrier"
     },
     "Stufe": {
@@ -106,9 +110,10 @@
         "overwritten": "Players see the replacement (or nothing) and don't notice. A decryption total of page Difficulty + 5 – or your DC – restores the original.",
         "redacted": "Visibly hidden: noise on Anthanen Discs, black bars on CTC Modules. Opens with a decryption total of the page Difficulty – or your DC.",
         "locked": "Meant for CTC Modules. Opens with an access card of this level, or by roll (page Difficulty or your DC).",
-        "untranslated": "Cordex. Readable for Clank and the characters you tick."
+        "untranslated": "Cordex above the disc's base level. Readable from this Cordex level; one level below can translate it by roll (page Difficulty + 5 – or your DC)."
       },
-      "Leser": "Readable by"
+      "Leser": "Readable by",
+      "Cordex": "Cordex Level"
     },
     "Ansicht": {
       "Als": "View as",
@@ -140,19 +145,19 @@
       "UnbekannteAncestry": "No character with the ancestry “{name}” found.",
       "ZerfallenOhneLeser": "“corrupted” is lost for everyone – the readers are ignored.",
       "LeerText": "No text marked.",
-      "FalscheArt": "“{kategorie}” is meant for the type {art}."
+      "FalscheArt": "“{kategorie}” is meant for the type {art}.",
+      "CordexNurUntranslated": "“Cordex {level}” only works on untranslated passages."
     },
     "Leser": {
       "Titel": "Readers",
-      "Hinweis": "Who reads like Clank? The module detects it from the ancestry. “Yes” or “No” sets it by hand.",
+      "Hinweis": "Cordex level per character, 0–3. Automatic: Clanks read Cordex 1, everyone else 0. Only you can change it.",
       "Charakter": "Character",
       "Spieler": "Player",
       "Ancestry": "Ancestry",
-      "Erkannt": "Detected",
-      "LiestWieClank": "Reads like Clank",
-      "Auto": "Automatic",
-      "Ja": "Yes",
-      "Nein": "No",
+      "Erkannt": "Clank",
+      "Cordex": "Cordex",
+      "Auto": "Automatic ({n})",
+      "Keiner": "0 – none",
       "Keine": "No player characters in this world.",
       "Anzahl": "{n} player character(s)"
     },
@@ -174,7 +179,7 @@
       "Leser": {
         "Name": "Readers",
         "Label": "Manage Readers",
-        "Hint": "Which characters read like Clank."
+        "Hint": "Which characters read Cordex, and how well."
       },
       "KartenGroesse": {
         "Name": "Size on the Map",
@@ -305,7 +310,8 @@
       "Name": "Findings",
       "Kurz": "Finding",
       "Entschluesselt": "Decrypted by {name}: {stufe}",
-      "Fehler": "The “Findings” journal couldn't be updated (details in the console)."
+      "Fehler": "The “Findings” journal couldn't be updated (details in the console).",
+      "Uebersetzt": "Translated by {name}: {stufe}"
     },
     "Beute": {
       "Knopf": "Loot",
@@ -370,6 +376,26 @@
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Opens locked passages up to Level {level} on the data carrier “{seite}”.",
       "Ok": "Create"
+    },
+    "Uebersetzen": {
+      "Titel": "Translate",
+      "Erklaerung": "Only characters who read Cordex can translate, once per disc. They read their own level directly; text one level above opens if the total reaches its DC (page Difficulty + 5, or the passage's own). At first only they see the result – they decide whether to share it with everyone.",
+      "Knopf": "Translate",
+      "WurfTitel": "Translate: {name}",
+      "KeinCordex": "Your character doesn't read Cordex.",
+      "NurCordex": "Only characters who read Cordex can translate.",
+      "KeinCordexGM": "{name} doesn't read Cordex – only characters with Cordex 1 or higher can translate.",
+      "KeinUebersetzer": "No player character reads Cordex. Set a level in the Readers window.",
+      "SchonVersucht": "This disc has already been translated.",
+      "StatusEigen": "You translated it: {stufe} ({total})",
+      "StatusGeteilt": "{name} translated and shared it: {stufe} ({total})",
+      "StatusFremd": "{name} translated it – not shared yet.",
+      "StatusGM": "{name} translated it: {stufe} ({total} vs. {difficulty})",
+      "GmMeldung": "{name} translated “{seite}”: {stufe} ({total} vs. {difficulty}).",
+      "Ergebnis": {
+        "lesbar": "Translated: {stufe}.",
+        "preis": "Translated: {stufe}. The access did not go unnoticed."
+      }
     }
   }
 }

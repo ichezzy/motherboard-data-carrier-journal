@@ -1,13 +1,15 @@
 /**
  * Wer liest was – die Brücke zwischen Foundry (User, Actor, Items) und sicht.mjs.
  *
- * Clank-Regel, robust in drei Stufen (eine reicht):
+ * Clank detection (either is enough):
  *   1. Name der Ancestry enthält „Clank“ – auch bei Mixed Ancestry („Clank/Elf“)
  *   2. Die Ancestry stammt vom SRD-Clank im Kompendium (hält auch nach Umbenennen)
- *   3. Häkchen am Actor (Flag „clank“: auto · ja · nein), gesetzt im Fenster „Leser“
- * Es zählt nur der zugewiesene Charakter eines Spielers.
+ *
+ * Cordex level (0.7.0): 0–3 per character, set only by the GM in the Readers window and kept in a
+ * world setting players can't change. Without a level of its own: Clanks 1, everyone else 0.
+ * The old checkmark "reads like Clank" (actor flag) is taken over once (ja → 1, nein → 0).
  */
-import { MODUL_ID, CLANK_UUID, STANDARD_ANCESTRY } from "./konstanten.mjs";
+import { MODUL_ID, CLANK_UUID, STANDARD_ANCESTRY, CORDEX_LEVEL } from "./konstanten.mjs";
 import { falte } from "./syntax.mjs";
 import { niemand, gmLeser } from "./sicht.mjs";
 import { zugangskartenVon } from "./karten.mjs";
@@ -30,19 +32,65 @@ export function erkannteAncestries(actor) {
   return set;
 }
 
-/** Das Häkchen am Actor: "auto" · "ja" · "nein". */
-export function clankSchalter(actor) {
-  const wert = actor?.getFlag?.(MODUL_ID, "clank");
-  return ["ja", "nein"].includes(wert) ? wert : "auto";
+/** Alle Ancestries, mit denen dieser Charakter liest (für Ancestry-Regeln wie `Clank`). */
+export function ancestriesVon(actor) {
+  return erkannteAncestries(actor);
 }
 
-/** Alle Ancestries, mit denen dieser Charakter liest – inklusive Häkchen. */
-export function ancestriesVon(actor) {
-  const set = erkannteAncestries(actor);
-  const schalter = clankSchalter(actor);
-  if (schalter === "ja") set.add(CLANK);
-  else if (schalter === "nein") set.delete(CLANK);
-  return set;
+/* -------------------------------------------- */
+/*  Cordex level (0.7.0)                        */
+/* -------------------------------------------- */
+
+export function registriereCordex() {
+  // { [actorId]: 0–3 } – only levels the GM set; missing = automatic.
+  game.settings.register(MODUL_ID, "cordex", {
+    scope: "world", config: false, type: Object, default: {},
+    onChange: () => Hooks.callAll(`${MODUL_ID}.cordex`)
+  });
+  game.settings.register(MODUL_ID, "cordexUmzug", { scope: "world", config: false, type: Boolean, default: false });
+}
+
+/** The level the GM set for this character, or null (automatic). */
+export function cordexFest(actor) {
+  const wert = actor ? game.settings.get(MODUL_ID, "cordex")?.[actor.id] : undefined;
+  return CORDEX_LEVEL.includes(wert) ? wert : null;
+}
+
+/** Automatic level: Clanks 1, everyone else 0. */
+export function cordexAuto(actor) {
+  return erkannteAncestries(actor).has(CLANK) ? 1 : 0;
+}
+
+/** The character's Cordex level 0–3. */
+export function cordexVon(actor) {
+  if (!actor) return 0;
+  return cordexFest(actor) ?? cordexAuto(actor);
+}
+
+/** Set a level (GM only) – anything but 0–3 means automatic again. */
+export async function setzeCordex(actor, wert) {
+  if (!game.user.isGM || !actor) return;
+  const alle = { ...(game.settings.get(MODUL_ID, "cordex") ?? {}) };
+  if (CORDEX_LEVEL.includes(wert)) alle[actor.id] = wert;
+  else delete alle[actor.id];
+  await game.settings.set(MODUL_ID, "cordex", alle);
+}
+
+/** Once per world: the old checkmark "reads like Clank" becomes a level (ja → 1, nein → 0). */
+export async function cordexUmzug() {
+  if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
+  if (game.settings.get(MODUL_ID, "cordexUmzug")) return;
+  const alle = { ...(game.settings.get(MODUL_ID, "cordex") ?? {}) };
+  let geaendert = false;
+  for (const actor of game.actors) {
+    const flag = actor.getFlag(MODUL_ID, "clank");
+    if ((flag === "ja" || flag === "nein") && !(actor.id in alle)) {
+      alle[actor.id] = flag === "ja" ? 1 : 0;
+      geaendert = true;
+    }
+  }
+  if (geaendert) await game.settings.set(MODUL_ID, "cordex", alle);
+  await game.settings.set(MODUL_ID, "cordexUmzug", true);
 }
 
 /** Leser für einen Charakter. `@Erinys` passt auf „Erinys“ und auf „Erinys Vael“. */
@@ -55,7 +103,9 @@ export function leserFuerActor(actor) {
     namen: new Set([voll, voll.split(" ")[0]]),
     stufe: null,
     total: null,
-    zugang: zugangskartenVon(actor)
+    zugang: zugangskartenVon(actor),
+    cordex: cordexVon(actor),
+    uebersetzung: null
   };
 }
 

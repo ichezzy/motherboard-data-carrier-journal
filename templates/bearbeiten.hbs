@@ -29,6 +29,7 @@
     {{> head title=(localize "DATENTRAEGER.Bearbeiten.Traeger")}}
     {{> row field=systemFields.art value=source.system.art localize=true}}
     {{#if mitAudio}}
+    {{> row field=systemFields.cordex value=source.system.cordex}}
     {{> row field=systemFields.audio value=source.system.audio}}
     {{> row field=systemFields.rauschen value=source.system.rauschen}}
     {{/if}}
@@ -70,7 +71,7 @@
   </section>
 
   <section class="mdcj-edit-section">
-    {{> head title=(localize "DATENTRAEGER.Entschluesseln.Titel") help=(localize "DATENTRAEGER.Entschluesseln.Erklaerung")}}
+    {{> head title=wurfTitel help=wurfErklaerung}}
     {{> row field=systemFields.entschluesseln.fields.trait value=source.system.entschluesseln.trait localize=true}}
     {{> row field=systemFields.entschluesseln.fields.difficulty value=source.system.entschluesseln.difficulty}}
     {{> editor field=systemFields.preis name="system.preis" value=edit.preis}}

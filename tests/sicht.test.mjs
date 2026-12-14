@@ -4,10 +4,12 @@ import { baueSicht, kannLesen, niemand, gmLeser, schliesseTags } from "../script
 import { luecken } from "../scripts/syntax.mjs";
 import { cordexHtml } from "../scripts/cordex.mjs";
 
-const erinys = { gm: false, ancestries: new Set(["clank"]), namen: new Set(["erinys"]), stufe: null };
+// Erinys is a Clank: Cordex level 1 by default (0.7.0).
+const erinys = { gm: false, ancestries: new Set(["clank"]), namen: new Set(["erinys"]), stufe: null, cordex: 1 };
 const vanya = { gm: false, ancestries: new Set(["human"]), namen: new Set(["vanya"]), stufe: null };
 
-// Abnahme Phase 1: drei Stellen unübersetzt, eine davon für Clank lesbar.
+// Abnahme Phase 1: drei Stellen unübersetzt, eine davon für Clank lesbar
+// (since 0.7.0: the Clank rule means Cordex 1, the others sit one level above the base level).
 const ABNAHME = "<p>{{unübersetzt: Front aus drei}}. Verschüttet: 4.</p>"
   + "<p>{{unübersetzt | Clank: Bergung nach Bedarf}}.</p>"
   + "<p>Melder {{unübersetzt: unterwegs}}.</p>";

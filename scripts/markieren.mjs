@@ -1,5 +1,5 @@
 import {
-  KATEGORIEN, KATEGORIEN_JE_ART, MIT_ERSATZ, OHNE_TEXT, DC_AUFSCHLAG, STANDARD_ANCESTRY, STANDARD_ERSATZ, STUFEN
+  KATEGORIEN, KATEGORIEN_JE_ART, MIT_ERSATZ, OHNE_TEXT, DC_AUFSCHLAG, STANDARD_ERSATZ, STUFEN, CORDEX_GRUND
 } from "./konstanten.mjs";
 import { escapeHtml, markierungsRahmen } from "./syntax.mjs";
 import { spielerCharaktere } from "./leser.mjs";
@@ -13,15 +13,16 @@ const FELDER = {
   overwritten: ["ersatz", "dc"],
   redacted: ["dc"],
   locked: ["karte", "dc", "ersatz"],
-  untranslated: ["leser", "stufe"]
+  untranslated: ["cordex", "dc", "leser", "stufe"]
 };
 
 /**
  * Marking dialog (0.6.0): pick the category; the dialog shows only the fields it needs.
- * @param {{seitenArt: string, auswahl: string}} optionen
+ * untranslated (0.7.0): a Cordex level, preset one above the disc's base level.
+ * @param {{seitenArt: string, auswahl: string, grund?: number}} optionen
  * @returns {Promise<object|null>}  data for markierungsRahmen()
  */
-export async function markierDialog({ seitenArt, auswahl }) {
+export async function markierDialog({ seitenArt, auswahl, grund = CORDEX_GRUND }) {
   // The type's own categories first, the others in a group below (they work everywhere).
   const typisch = KATEGORIEN_JE_ART[seitenArt] ?? KATEGORIEN;
   const andere = KATEGORIEN.filter(k => !typisch.includes(k));
@@ -33,9 +34,9 @@ export async function markierDialog({ seitenArt, auswahl }) {
   const auswahlKurz = auswahl.length > 80 ? `${auswahl.slice(0, 79)}…` : auswahl;
   const feld = (name, html) => `<div class="dt-feld" data-feld="${name}">${html}</div>`;
 
-  // Clank and the characters who read Cordex: one row of pills.
-  const leser = pill("clank", STANDARD_ANCESTRY, { checked: true })
-    + charaktere.map(a => pill("charaktere", a.name, { value: a.name })).join("");
+  // Characters who may read the passage anyway, whatever their Cordex level.
+  const leser = charaktere.map(a => pill("charaktere", a.name, { value: a.name })).join("");
+  const cordexVorschlag = Math.min(3, grund + 1);
 
   const content = dialogBody(`
       ${auswahl ? `<p class="mb-hint">${L("DATENTRAEGER.Markieren.Auswahl")}: “${escapeHtml(auswahlKurz)}”</p>` : ""}
@@ -45,6 +46,10 @@ export async function markierDialog({ seitenArt, auswahl }) {
         <select name="kartenLevel">
           <option value="">${L("DATENTRAEGER.Markieren.KarteKeine")}</option>
           <option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
+        </select>`))}
+      ${feld("cordex", row(L("DATENTRAEGER.Markieren.Cordex"), `
+        <select name="cordexLevel">
+          ${[1, 2, 3].map(n => `<option value="${n}" ${n === cordexVorschlag ? "selected" : ""}>Cordex ${n}</option>`).join("")}
         </select>`))}
       ${feld("dc", row(L("DATENTRAEGER.Markieren.DC"), `<input type="number" name="dc" min="1" max="40" step="1">`))}
       ${feld("ersatz", row(L("DATENTRAEGER.Markieren.Ersatz"), `<input type="text" name="ersatz">`))}
@@ -100,7 +105,7 @@ export async function markierDialog({ seitenArt, auswahl }) {
             ersatz: braucht.has("ersatz") ? f.ersatz.value : "",
             dc: braucht.has("dc") && f.dc.value ? Math.round(Number(f.dc.value)) : null,
             zugang: braucht.has("karte") && f.kartenLevel.value ? { level: Number(f.kartenLevel.value) } : null,
-            ancestries: braucht.has("leser") && f.clank.checked ? [STANDARD_ANCESTRY] : [],
+            cordex: braucht.has("cordex") ? Number(f.cordexLevel.value) : null,
             charaktere: braucht.has("leser")
               ? Array.from(button.form.querySelectorAll("input[name='charaktere']:checked"), i => i.value)
               : [],
@@ -119,12 +124,13 @@ export async function markierDialog({ seitenArt, auswahl }) {
  * Schreibt nur Text – die Markierung bleibt im Rohtext lesbar.
  * @param {import("prosemirror-view").EditorView} view
  * @param {string} seitenArt
+ * @param {number} [grund]  Cordex base level of the disc (0.7.0)
  */
-export async function markiereAuswahl(view, seitenArt) {
+export async function markiereAuswahl(view, seitenArt, grund = CORDEX_GRUND) {
   if (!pruefeAuswahl(view.state.selection)) return;
   const { from, to } = view.state.selection;
   const auswahl = view.state.doc.textBetween(from, to, " ");
-  const daten = await markierDialog({ seitenArt, auswahl });
+  const daten = await markierDialog({ seitenArt, auswahl, grund });
   if (!daten || view.isDestroyed) return;
 
   // Während der Dialog offen war, kann sich die Auswahl geändert haben – den aktuellen Stand nehmen.

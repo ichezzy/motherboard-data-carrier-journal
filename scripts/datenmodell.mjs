@@ -1,4 +1,4 @@
-import { ARTEN, TRAITS, STANDARD_DIFFICULTY } from "./konstanten.mjs";
+import { ARTEN, TRAITS, STANDARD_DIFFICULTY, CORDEX_GRUND } from "./konstanten.mjs";
 
 const { HTMLField, StringField, FilePathField, NumberField, SchemaField } = foundry.data.fields;
 
@@ -25,6 +25,11 @@ export class DatentraegerDaten extends foundry.abstract.TypeDataModel {
         blank: false,
         initial: "anthanen",
         choices: Object.fromEntries(ARTEN.map(a => [a, `DATENTRAEGER.Art.${a}`]))
+      }),
+      // Anthanen Discs (0.7.0): Cordex level needed for the unmarked text. CTC Modules ignore it.
+      cordex: new NumberField({
+        required: true, nullable: false, integer: true, min: 1, max: 3, initial: CORDEX_GRUND,
+        choices: { 1: "Cordex 1", 2: "Cordex 2", 3: "Cordex 3" }
       }),
       // Rohtext mit Markierungen {{…}}. Wird vom Server gesäubert (htmlFields in module.json).
       // Im Geheimmodus leer – der Inhalt steht dann verschlüsselt in `geheim`.

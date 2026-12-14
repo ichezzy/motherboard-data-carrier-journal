@@ -26,7 +26,7 @@ export const ARTEN = ["anthanen", "modul"];
  *  overwritten  – silently replaced; a strong roll restores the original
  *  redacted     – visibly blacked out (noise on Anthanen discs); opens by roll
  *  locked       – CTC Modules: opens with an access card or by roll
- *  untranslated – Anthanen Discs: Cordex
+ *  untranslated – Anthanen Discs: Cordex above the disc's base level (0.7.0)
  */
 export const KATEGORIEN = ["corrupted", "overwritten", "redacted", "locked", "untranslated"];
 
@@ -60,8 +60,18 @@ export const MIT_ERSATZ = new Set(["overwritten", "locked"]);
 /**
  * Categories a decryption roll opens without a rule of their own:
  * default DC = page Difficulty + this surcharge. A passage's own `DC n` always wins.
+ * untranslated: only a Translate roll one Cordex level below opens it (0.7.0).
  */
-export const DC_AUFSCHLAG = { redacted: 0, locked: 0, overwritten: 5 };
+export const DC_AUFSCHLAG = { redacted: 0, locked: 0, overwritten: 5, untranslated: 5 };
+
+/**
+ * Cordex (0.7.0): every character has a level 0–3 (set by the GM, Clanks 1 by default),
+ * every Anthanen Disc a base level 1–3 for its unmarked text. Reading: own level ≥ level of the
+ * text; one level below only by a Translate roll (DC = Difficulty + CORDEX_AUFSCHLAG); else glyphs.
+ */
+export const CORDEX_LEVEL = [0, 1, 2, 3];
+export const CORDEX_GRUND = 1;
+export const CORDEX_AUFSCHLAG = DC_AUFSCHLAG.untranslated;
 
 /** Categories that are lost for everyone – reader rules are ignored. */
 export const OHNE_LESER = new Set(["corrupted"]);

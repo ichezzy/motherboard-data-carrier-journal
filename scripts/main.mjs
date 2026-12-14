@@ -18,6 +18,7 @@ import * as sicht from "./sicht.mjs";
 import * as leser from "./leser.mjs";
 import { cordexText, cordexHtml } from "./cordex.mjs";
 import { zieheAlteDatenUm } from "./umzug.mjs";
+import { registriereCordex, cordexUmzug, cordexVon, setzeCordex } from "./leser.mjs";
 
 Hooks.once("init", () => {
   CONFIG.JournalEntryPage.dataModels[SEITEN_TYP] = DatentraegerDaten;
@@ -38,13 +39,14 @@ Hooks.once("init", () => {
   registriereBeute();
   registriereKarte();
   registriereKarten();
+  registriereCordex();
 
   // Für Makros und zum Nachsehen in der Konsole: game.modules.get("motherboard-data-carrier-journal").api
   game.modules.get(MODUL_ID).api = {
     syntax, sicht, leser, cordexText, cordexHtml,
     oeffneLeserFenster, fuerAlleAbspielen, fuerAlleStoppen, letzterDualityWurf, zeigenDialog,
     geheimStand, fundeAktualisieren, beuteAnlegen, traegerHinlegen, gegenstandHinlegen,
-    zugangskarteAnlegen, kartenDialog
+    zugangskarteAnlegen, kartenDialog, cordexVon, setzeCordex
   };
 });
 
@@ -55,7 +57,14 @@ Hooks.once("ready", async () => {
     await ladeSchluessel();
     ansichtenNeuZeichnen();
   }
-  zieheAlteDatenUm();
+  // Old pages and checkmarks first, then the checkmark "reads like Clank" becomes a Cordex level (0.7.0).
+  zieheAlteDatenUm().then(cordexUmzug).catch(err => console.error(`${MODUL_ID} | Migration failed`, err));
+});
+
+// A Cordex level changed (0.7.0): every open data carrier and the Readers window show it at once.
+Hooks.on(`${MODUL_ID}.cordex`, () => {
+  ansichtenNeuZeichnen();
+  foundry.applications.instances.get("datentraeger-leser")?.render();
 });
 
 // Kommt der GM online (oder geht), holen wartende Spieler ihre Sicht neu.
