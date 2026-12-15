@@ -222,6 +222,11 @@
         "Name": "Werte",
         "Label": "Werte",
         "Hint": "Weltwerte für {{#name}} im Text – in jedem Datenträger gleich, z. B. die aktuelle Cyware-Version."
+      },
+      "Karten": {
+        "Name": "Zugangskarten",
+        "Label": "Zugangskarten",
+        "Hint": "Alle Zugangskarten der Welt: wer sie trägt, was sie öffnen – Zugänge ändern oder Karten sperren."
       }
     },
     "Audio": {
@@ -425,7 +430,27 @@
       "RechtAlle": "Jedes Modul: bis Level {level}",
       "ZielSeite": "„{seite}“",
       "ZielNetz": "Netz „{netz}“",
-      "ZielAlle": "Jedes Modul"
+      "ZielAlle": "Jedes Modul",
+      "NameLeer": "Zugangskarte",
+      "BeschreibungLeer": "Öffnet nichts.",
+      "GesperrtKurz": "Gesperrt",
+      "GesperrtMeldung": "„{karte}“ ist gesperrt und öffnet nichts mehr.",
+      "EntsperrtMeldung": "„{karte}“ geht wieder.",
+      "Sperren": "Sperren",
+      "Entsperren": "Entsperren",
+      "Entfernen": "Diesen Zugang von der Karte nehmen",
+      "BisLevel": "bis Level {level}",
+      "ArtNetz": "Netz",
+      "ArtAlle": "Master",
+      "OeffnetNichts": "Öffnet nichts. Zugänge kommen über Zugangskarte in einem Modul dazu.",
+      "Verwalten": "Karten verwalten",
+      "Uebersicht": {
+        "Titel": "Zugangskarten",
+        "Anzahl": "{n} Karte(n)",
+        "AnzahlGesperrt": "{n} Karte(n) · {gesperrt} gesperrt",
+        "Hinweis": "Jede Zugangskarte, die es in der Welt noch gibt: wer sie trägt und was sie öffnet. Ein Level oder einen Zugang, den du hier änderst, ändert sich sofort auf jeder Kopie. Neue Zugänge kommen über Zugangskarte in einem Modul dazu. Eine gesperrte Karte öffnet nichts, bis du sie entsperrst – sie bleibt beim Träger und sieht gleich aus.",
+        "Leer": "Noch keine Zugangskarten – lege eine über Zugangskarte in einem Modul an."
+      }
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",

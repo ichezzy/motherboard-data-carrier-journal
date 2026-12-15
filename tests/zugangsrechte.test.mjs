@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kartenRechte, mitRecht, rechteVonKarten, oeffnetSeite, netzName, rechtSchluessel } from "../scripts/zugangsrechte.mjs";
+import { kartenRechte, mitRecht, rechteVonKarten, oeffnetSeite, netzName, rechtSchluessel, ohneRecht, istGesperrt, mitSperre } from "../scripts/zugangsrechte.mjs";
 import { baueSicht, niemand, mitKartenFuer } from "../scripts/sicht.mjs";
 
 // Access rights (0.9.0): one card, several data carriers.
@@ -69,4 +69,36 @@ test("In the view: a network card opens a module of its network up to its level"
   assert.ok(!sieht(leser({ netz: "Ferrond Port", level: 3 }), cyware, "Lobby"));
   assert.ok(sieht(leser({ alle: true, level: 2 }), cyware, "Vault"), "master card");
   assert.ok(sieht(leser({ seite: B, level: 2 }), B, "Vault"), "page uuid alone still works");
+});
+
+// Access Cards overview (0.9.0): take a right off, block a card.
+test("Rights: taking one off leaves the others and the fields; the old form becomes the list", () => {
+  const karte = { rechte: [{ seite: A, level: 2 }, { netz: "Cyware", level: 1 }, { alle: true, level: 3 }], gesperrt: true };
+  assert.deepEqual(ohneRecht(karte, "netz:cyware"), { rechte: [{ seite: A, level: 2 }, { alle: true, level: 3 }], gesperrt: true });
+  assert.deepEqual(ohneRecht(karte, `seite:${A}`).rechte, [{ netz: "Cyware", level: 1 }, { alle: true, level: 3 }]);
+  assert.deepEqual(ohneRecht({ level: 2, seite: A }, `seite:${A}`), { rechte: [] }, "the old form, its only right gone");
+  assert.deepEqual(ohneRecht(karte, "seite:gibt-es-nicht").rechte.length, 3, "an unknown key changes nothing");
+});
+
+test("Blocking: the rights stay, unblocking brings them back; a level change keeps the block", () => {
+  const offen = { rechte: [{ seite: A, level: 2 }] };
+  const zu = mitSperre(offen, true);
+  assert.equal(istGesperrt(zu), true);
+  assert.deepEqual(zu, { rechte: [{ seite: A, level: 2 }], gesperrt: true });
+  assert.deepEqual(mitSperre(zu, false), offen, "no leftover field");
+  assert.deepEqual(mitSperre({ level: 3, seite: B }, true), { rechte: [{ seite: B, level: 3 }], gesperrt: true }, "old form");
+  assert.equal(istGesperrt(mitRecht(zu, { seite: A, level: 3 })), true);
+  assert.equal(istGesperrt({ gesperrt: "yes" }), false, "only true blocks");
+  assert.equal(istGesperrt(undefined), false);
+});
+
+test("Blocking: a blocked card opens nothing – in the rights and in the view", () => {
+  const register = { k1: { rechte: [{ seite: A, level: 2 }], gesperrt: true }, k2: { rechte: [{ netz: "Cyware", level: 1 }] } };
+  assert.deepEqual(rechteVonKarten(register, ["k1", "k2"]), [{ netz: "Cyware", level: 1 }]);
+  const roh = "{{locked | Level 1: Lobby}}";
+  const leser = { ...niemand(), zugang: rechteVonKarten(register, ["k1"]) };
+  assert.ok(!baueSicht(roh, mitKartenFuer(leser, A), {}, { difficulty: 30 }).html.includes("Lobby"));
+  const wieder = { ...register, k1: mitSperre(register.k1, false) };
+  const leser2 = { ...niemand(), zugang: rechteVonKarten(wieder, ["k1"]) };
+  assert.ok(baueSicht(roh, mitKartenFuer(leser2, A), {}, { difficulty: 30 }).html.includes("Lobby"), "unblocked, it opens again");
 });

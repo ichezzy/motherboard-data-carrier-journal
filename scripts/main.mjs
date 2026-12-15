@@ -11,7 +11,7 @@ import { registriereAnfragen } from "./anfragen.mjs";
 import { registriereFundeEinstellung, fundeAktualisieren } from "./funde.mjs";
 import { registriereBeute, beuteAnlegen } from "./beute.mjs";
 import { registriereKarte, traegerHinlegen, gegenstandHinlegen } from "./karte.mjs";
-import { registriereKarten, zugangskarteAnlegen, kartenDialog } from "./karten.mjs";
+import { registriereKarten, zugangskarteAnlegen, kartenDialog, oeffneKartenFenster } from "./karten.mjs";
 import { registriereOrdnerEinstellungen } from "./ordner.mjs";
 import * as syntax from "./syntax.mjs";
 import * as sicht from "./sicht.mjs";
@@ -50,7 +50,7 @@ Hooks.once("init", () => {
     syntax, sicht, leser, cordexText, cordexHtml,
     oeffneLeserFenster, fuerAlleAbspielen, fuerAlleStoppen, letzterDualityWurf, zeigenDialog,
     geheimStand, fundeAktualisieren, beuteAnlegen, traegerHinlegen, gegenstandHinlegen,
-    zugangskarteAnlegen, kartenDialog, cordexVon, setzeCordex, cordexFeaturesAbgleichen
+    zugangskarteAnlegen, kartenDialog, oeffneKartenFenster, cordexVon, setzeCordex, cordexFeaturesAbgleichen
   };
 });
 
@@ -78,6 +78,20 @@ Hooks.on(`${MODUL_ID}.werte`, () => {
   ansichtenNeuZeichnen();
   foundry.applications.instances.get("datentraeger-werte")?.neuLaden();
 });
+
+// Access cards changed (0.9.0 – a new access, a level, a block): every open data carrier shows it at once,
+// the Access Cards window too.
+Hooks.on(`${MODUL_ID}.karten`, () => {
+  ansichtenNeuZeichnen();
+  foundry.applications.instances.get("datentraeger-karten")?.render();
+});
+
+// A card item came, went or changed hands: the Access Cards window shows the holders again.
+for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+  Hooks.on(hook, item => {
+    if (item.getFlag?.(MODUL_ID, "zugang")?.karte) foundry.applications.instances.get("datentraeger-karten")?.render();
+  });
+}
 
 // Kommt der GM online (oder geht), holen wartende Spieler ihre Sicht neu.
 Hooks.on("userConnected", user => {

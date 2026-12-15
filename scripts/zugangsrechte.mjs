@@ -8,6 +8,7 @@
  *               { alle: true, level } ] }               every CTC Module
  *
  * Cards from 0.6.2–0.8 have the old form { level, seite }; they count as a card with one right.
+ * A blocked card (`gesperrt: true`, 0.9.0) keeps its rights but opens nothing.
  * Pure – no Foundry, testable in Node.
  */
 
@@ -73,14 +74,43 @@ export function mitRecht(eintrag, recht) {
 }
 
 /**
+ * The entry without the right that opens this (key from rechtSchluessel) – the other rights and
+ * fields stay; the old form becomes the list.
+ * @param {object|null|undefined} eintrag
+ * @param {string} schluessel
+ */
+export function ohneRecht(eintrag, schluessel) {
+  const { level: _level, seite: _seite, ...rest } = eintrag ?? {};
+  return { ...rest, rechte: kartenRechte(eintrag).filter(r => rechtSchluessel(r) !== schluessel) };
+}
+
+/** Is the card blocked (0.9.0)? A blocked card opens nothing until the GM unblocks it. */
+export function istGesperrt(eintrag) {
+  return eintrag?.gesperrt === true;
+}
+
+/**
+ * The entry blocked or unblocked; its rights stay as they are (the old form becomes the list).
+ * @param {object|null|undefined} eintrag
+ * @param {boolean} gesperrt
+ */
+export function mitSperre(eintrag, gesperrt) {
+  const { level: _level, seite: _seite, gesperrt: _gesperrt, ...rest } = eintrag ?? {};
+  const neu = { ...rest, rechte: kartenRechte(eintrag) };
+  if (gesperrt) neu.gesperrt = true;
+  return neu;
+}
+
+/**
  * Everything a character's cards open: one row per right of every card it carries.
+ * Blocked cards open nothing.
  * @param {Record<string, object>} register   the world setting
  * @param {Iterable<string>} kennungen         card ids from the character's items
  */
 export function rechteVonKarten(register, kennungen) {
   const rechte = [];
   for (const kennung of kennungen) {
-    if (!kennung || !Object.hasOwn(register ?? {}, kennung)) continue;
+    if (!kennung || !Object.hasOwn(register ?? {}, kennung) || istGesperrt(register[kennung])) continue;
     rechte.push(...kartenRechte(register[kennung]));
   }
   return rechte;

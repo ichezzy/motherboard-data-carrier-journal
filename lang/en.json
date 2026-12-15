@@ -222,6 +222,11 @@
         "Name": "Values",
         "Label": "Values",
         "Hint": "World values for {{#name}} in the text – the same in every data carrier, e.g. the current Cyware version."
+      },
+      "Karten": {
+        "Name": "Access Cards",
+        "Label": "Access Cards",
+        "Hint": "Every access card in the world: who carries it, what it opens – change an access or block a card."
       }
     },
     "Audio": {
@@ -425,7 +430,27 @@
       "RechtAlle": "Every module: up to Level {level}",
       "ZielSeite": "“{seite}”",
       "ZielNetz": "Network “{netz}”",
-      "ZielAlle": "Every module"
+      "ZielAlle": "Every module",
+      "NameLeer": "Access Card",
+      "BeschreibungLeer": "Opens nothing.",
+      "GesperrtKurz": "Blocked",
+      "GesperrtMeldung": "“{karte}” is blocked – it opens nothing now.",
+      "EntsperrtMeldung": "“{karte}” works again.",
+      "Sperren": "Block",
+      "Entsperren": "Unblock",
+      "Entfernen": "Take this access off the card",
+      "BisLevel": "up to Level {level}",
+      "ArtNetz": "network",
+      "ArtAlle": "master",
+      "OeffnetNichts": "Opens nothing. Add an access with Access Card in a module.",
+      "Verwalten": "Manage Cards",
+      "Uebersicht": {
+        "Titel": "Access Cards",
+        "Anzahl": "{n} card(s)",
+        "AnzahlGesperrt": "{n} card(s) · {gesperrt} blocked",
+        "Hinweis": "Every access card still in the world: who carries it and what it opens. A level or an access you change here changes at once, on every copy. New accesses come from Access Card in a module. A blocked card opens nothing until you unblock it – it stays with its holder and looks the same.",
+        "Leer": "No access cards yet – make one with Access Card in a module."
+      }
     },
     "Uebersetzen": {
       "Titel": "Translate",

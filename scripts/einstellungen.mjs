@@ -1,6 +1,7 @@
 import { MODUL_ID } from "./konstanten.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
 import { WerteFenster } from "./werte-fenster.mjs";
+import { KartenFenster } from "./karten-fenster.mjs";
 import { aktualisiereOffeneJournale } from "./fenster.mjs";
 
 export function registriereEinstellungen() {
@@ -50,6 +51,16 @@ export function registriereEinstellungen() {
     hint: "DATENTRAEGER.Einstellung.Werte.Hint",
     icon: "fa-solid fa-hashtag",
     type: WerteFenster,
+    restricted: true
+  });
+
+  // Every access card: holders, accesses, blocking (0.9.0)
+  game.settings.registerMenu(MODUL_ID, "kartenFenster", {
+    name: "DATENTRAEGER.Einstellung.Karten.Name",
+    label: "DATENTRAEGER.Einstellung.Karten.Label",
+    hint: "DATENTRAEGER.Einstellung.Karten.Hint",
+    icon: "fa-solid fa-id-card",
+    type: KartenFenster,
     restricted: true
   });
 }

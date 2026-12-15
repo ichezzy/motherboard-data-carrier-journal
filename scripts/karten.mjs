@@ -17,7 +17,9 @@ import { ordnerId } from "./ordner.mjs";
 import { oeffne } from "./geheim.mjs";
 import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
 import { traegerWerte } from "./werte.mjs";
-import { KARTEN_LEVEL, kartenRechte, mitRecht, netzName, oeffnetSeite, rechteVonKarten, rechtSchluessel } from "./zugangsrechte.mjs";
+import {
+  KARTEN_LEVEL, istGesperrt, kartenRechte, mitRecht, mitSperre, netzName, oeffnetSeite, ohneRecht, rechteVonKarten, rechtSchluessel
+} from "./zugangsrechte.mjs";
 
 export { KARTEN_LEVEL };
 
@@ -29,7 +31,11 @@ export function kartenSymbol(level) {
 }
 
 export function registriereKarten() {
-  game.settings.register(MODUL_ID, "zugangskarten", { scope: "world", config: false, type: Object, default: {} });
+  // Changes (new rights, a block) show at once: every client redraws its open data carriers (0.9.0).
+  game.settings.register(MODUL_ID, "zugangskarten", {
+    scope: "world", config: false, type: Object, default: {},
+    onChange: () => Hooks.callAll(`${MODUL_ID}.karten`)
+  });
 }
 
 /** Alle ausgestellten Karten: { kennung: { rechte: [{ seite, level }] } } (old form: { level, seite }) */
@@ -80,6 +86,7 @@ function seitenInfo(uuid) {
  * "Master Access Card Level 3"; with several rights "Access Card · 3 data carriers".
  */
 function kartenTitel(rechte) {
+  if (!rechte.length) return L("DATENTRAEGER.Karten.NameLeer");
   if (rechte.length !== 1) return F("DATENTRAEGER.Karten.NameMehrere", { anzahl: rechte.length });
   const [r] = rechte;
   if (r.alle) return F("DATENTRAEGER.Karten.NameAlle", { level: r.level });
@@ -101,6 +108,7 @@ function rechtText(r, { satz }) {
 
 /** The card's description: one sentence for one right, a list for several. */
 function kartenBeschreibung(rechte) {
+  if (!rechte.length) return `<p>${escapeHtml(L("DATENTRAEGER.Karten.BeschreibungLeer"))}</p>`;
   if (rechte.length === 1) return `<p>${escapeHtml(rechtText(rechte[0], { satz: true }))}</p>`;
   const zeilen = rechte.map(r => `<li>${escapeHtml(rechtText(r, { satz: false }))}</li>`);
   return `<p>${escapeHtml(L("DATENTRAEGER.Karten.BeschreibungListe"))}</p><ul>${zeilen.join("")}</ul>`;
@@ -152,6 +160,8 @@ export function ausgestellteKarten() {
   return [...je].map(([kennung, items]) => ({
     kennung,
     name: items[0].name,
+    bild: items[0].img,
+    gesperrt: istGesperrt(alle[kennung]),
     halter: [...new Set(items.map(i => (i.parent?.documentName === "Actor" ? i.parent.name : L("DATENTRAEGER.Karten.Lager"))))],
     rechte: kartenRechte(alle[kennung])
   })).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
@@ -195,6 +205,17 @@ export async function zugangHinzufuegen(kennung, page, level, umfang = "seite") 
   await game.settings.set(MODUL_ID, "zugangskarten", alle);
 
   const nachher = kartenRechte(alle[kennung]);
+  const items = await karteNachziehen(kennung, vorher, nachher);
+  ui.notifications.info(F("DATENTRAEGER.Karten.Hinzugefuegt", { ziel: zielText(recht), karte: items[0]?.name ?? kartenTitel(nachher), level }));
+  return items;
+}
+
+/**
+ * After the card's rights changed: every copy gets the new description; a name or picture the GM
+ * didn't change follows the card's content.
+ * @returns {Promise<Item[]>}  the card's items
+ */
+async function karteNachziehen(kennung, vorher, nachher) {
   const [altTitel, neuTitel] = [kartenTitel(vorher), kartenTitel(nachher)];
   const [altBild, neuBild] = [kartenSymbol(hoechstes(vorher)), kartenSymbol(hoechstes(nachher))];
   const items = kartenItems(kennung);
@@ -204,8 +225,68 @@ export async function zugangHinzufuegen(kennung, page, level, umfang = "seite") 
     if (item.img === altBild) update.img = neuBild;
     await item.update(update);
   }
-  ui.notifications.info(F("DATENTRAEGER.Karten.Hinzugefuegt", { ziel: zielText(recht), karte: items[0]?.name ?? neuTitel, level }));
   return items;
+}
+
+/* -------------------------------------------- */
+/*  Access Cards window (0.9.0)                 */
+/* -------------------------------------------- */
+
+/** Change one card's register entry (GM only). @returns {Promise<{vorher, nachher}|null>} its rights before and after */
+async function eintragAendern(kennung, aendern) {
+  const alle = foundry.utils.deepClone(register());
+  if (!game.user.isGM || !Object.hasOwn(alle, kennung)) return null;
+  const vorher = kartenRechte(alle[kennung]);
+  alle[kennung] = aendern(alle[kennung]);
+  await game.settings.set(MODUL_ID, "zugangskarten", alle);
+  return { vorher, nachher: kartenRechte(alle[kennung]) };
+}
+
+/** A right of the card gets another level (key from rechtSchluessel). */
+export async function rechtLevelSetzen(kennung, schluessel, level) {
+  if (!KARTEN_LEVEL.includes(level)) return;
+  const recht = kartenRechte(register()[kennung]).find(r => rechtSchluessel(r) === schluessel);
+  if (!recht || recht.level === level) return;
+  const geaendert = await eintragAendern(kennung, eintrag => mitRecht(eintrag, { ...recht, level }));
+  if (geaendert) await karteNachziehen(kennung, geaendert.vorher, geaendert.nachher);
+}
+
+/** Take a right off the card. */
+export async function rechtEntfernen(kennung, schluessel) {
+  const geaendert = await eintragAendern(kennung, eintrag => ohneRecht(eintrag, schluessel));
+  if (geaendert) await karteNachziehen(kennung, geaendert.vorher, geaendert.nachher);
+}
+
+/** Block a card – it opens nothing, everywhere, at once – or unblock it. The item stays as it is. */
+export async function karteSperren(kennung, gesperrt) {
+  const geaendert = await eintragAendern(kennung, eintrag => mitSperre(eintrag, gesperrt));
+  if (!geaendert) return;
+  const karte = kartenItems(kennung)[0]?.name ?? kartenTitel(geaendert.nachher);
+  ui.notifications.info(F(gesperrt ? "DATENTRAEGER.Karten.GesperrtMeldung" : "DATENTRAEGER.Karten.EntsperrtMeldung", { karte }));
+}
+
+/** A right for the window: what it opens in words, a second line, an icon. */
+function rechtAnzeige(r) {
+  if (r.alle) return { text: L("DATENTRAEGER.Karten.ZielAlle"), zusatz: L("DATENTRAEGER.Karten.ArtAlle"), icon: "fa-crown" };
+  if (r.netz) return { text: r.netz, zusatz: L("DATENTRAEGER.Karten.ArtNetz"), icon: "fa-network-wired" };
+  const { name, serial } = seitenInfo(r.seite);
+  return { text: name, zusatz: serial ?? "", icon: "fa-microchip" };
+}
+
+/** The Access Cards window's cards: every card still somewhere as an item, what each right opens in words. */
+export function kartenUebersicht() {
+  return ausgestellteKarten().map(k => ({
+    ...k,
+    rechte: k.rechte.map(r => ({ level: r.level, schluessel: rechtSchluessel(r), ...rechtAnzeige(r) }))
+  }));
+}
+
+/** Open the Access Cards window (or bring it forward). */
+export function oeffneKartenFenster() {
+  const offen = foundry.applications.instances.get("datentraeger-karten");
+  const menu = game.settings.menus.get(`${MODUL_ID}.kartenFenster`);
+  if (offen) offen.render({ force: true });
+  else if (menu?.type) new menu.type().render({ force: true });
 }
 
 /* -------------------------------------------- */
@@ -238,7 +319,8 @@ export async function kartenDialog(page) {
 
   const kartenOptionen = karten.map(k => {
     const hier = levelHier(k.kennung);
-    const zusatz = [k.halter.join(", "), hier ? F("DATENTRAEGER.Karten.SchonDrauf", { level: hier }) : ""].filter(Boolean).join(" · ");
+    const zusatz = [k.halter.join(", "), hier ? F("DATENTRAEGER.Karten.SchonDrauf", { level: hier }) : "",
+      k.gesperrt ? L("DATENTRAEGER.Karten.GesperrtKurz") : ""].filter(Boolean).join(" · ");
     return `<option value="${escapeHtml(k.kennung)}">${escapeHtml(k.name)} (${escapeHtml(zusatz)})</option>`;
   }).join("");
   const umfaenge = istModul
@@ -258,7 +340,9 @@ export async function kartenDialog(page) {
         { hint: L("DATENTRAEGER.Karten.LevelHinweis") })}
       ${feld("name", row(L("DATENTRAEGER.Karten.NameFeld"),
         `<input type="text" name="name" placeholder="${escapeHtml(kartenTitel([rechtFuer(page, "seite", vorschlag)]))}">`,
-        { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") }))}`);
+        { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") }))}
+      ${karten.length ? `<button type="button" class="mb-btn is-ghost is-small mdcj-cards-manage" data-dt-aktion="verwalten">
+        <i class="fa-solid fa-id-card" inert></i> ${escapeHtml(L("DATENTRAEGER.Karten.Verwalten"))}</button>` : ""}`);
 
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Karten.Titel"), icon: "fa-solid fa-id-card" },
@@ -284,6 +368,10 @@ export async function kartenDialog(page) {
         f.level.value = String((f.karte?.value && levelFuer(f.karte.value, umfang())) || vorschlag);
         anpassen();
       };
+      el.querySelector("[data-dt-aktion='verwalten']")?.addEventListener("click", () => {
+        oeffneKartenFenster();
+        dialog.close();
+      });
       f.level.addEventListener("change", anpassen);
       f.karte?.addEventListener("change", levelVorwaehlen);
       f.umfang?.addEventListener("change", levelVorwaehlen);

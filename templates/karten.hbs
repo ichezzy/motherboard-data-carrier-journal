@@ -1,0 +1,59 @@
+<div class="mb-gm-body mdcj-cards">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "DATENTRAEGER.Karten.Uebersicht.Titel"}}</h2>
+      <div class="mb-sub">{{anzahl}}</div>
+    </div>
+    <div class="mb-head-side">
+      <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Karten.Uebersicht.Hinweis"}}" aria-label="{{localize "DATENTRAEGER.Karten.Uebersicht.Hinweis"}}">?</span>
+      <span class="mb-brand">MOTHERBOARD</span>
+    </div>
+  </header>
+
+  <div class="mb-gm-main">
+    {{#each karten}}
+    <article class="mb-card is-column mdcj-card{{#if gesperrt}} is-blocked{{/if}}">
+      <div class="mdcj-card-head">
+        <img src="{{bild}}" alt="" width="48" height="48">
+        <div class="mb-grow">
+          <div class="mb-name">{{name}}</div>
+          <div class="mdcj-card-holders"><i class="fa-solid fa-user" inert></i> {{halterText}}</div>
+        </div>
+        {{#if gesperrt}}<span class="mb-chip is-danger">{{localize "DATENTRAEGER.Karten.GesperrtKurz"}}</span>{{/if}}
+        <button type="button" class="mb-btn is-ghost is-small{{#unless gesperrt}} is-danger{{/unless}}" data-dt-aktion="sperren"
+                data-kennung="{{kennung}}" data-gesperrt="{{gesperrt}}">
+          {{#if gesperrt}}<i class="fa-solid fa-lock-open" inert></i> {{localize "DATENTRAEGER.Karten.Entsperren"}}
+          {{else}}<i class="fa-solid fa-ban" inert></i> {{localize "DATENTRAEGER.Karten.Sperren"}}{{/if}}</button>
+      </div>
+      {{#if rechte.length}}
+      <table class="mb-table mdcj-card-rights">
+        <tbody>
+          {{#each rechte}}
+          <tr data-kennung="{{../kennung}}" data-schluessel="{{schluessel}}">
+            <td>
+              <div class="mdcj-right"><i class="fa-solid {{icon}}" inert></i>
+                <span><strong>{{text}}</strong>{{#if zusatz}} <span class="mdcj-right-extra">{{zusatz}}</span>{{/if}}</span></div>
+            </td>
+            <td class="mdcj-right-level">
+              <select data-dt-level aria-label="{{localize "DATENTRAEGER.Karten.Level"}}">
+                {{#each levels}}<option value="{{level}}"{{#if gewaehlt}} selected{{/if}}>{{localize "DATENTRAEGER.Karten.BisLevel" level=level}}</option>{{/each}}
+              </select>
+            </td>
+            <td class="is-center">
+              <button type="button" class="mb-icon-btn" data-dt-aktion="weg"
+                      data-tooltip="{{localize "DATENTRAEGER.Karten.Entfernen"}}" aria-label="{{localize "DATENTRAEGER.Karten.Entfernen"}}">
+                <i class="fa-solid fa-trash" inert></i></button>
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="mb-hint">{{localize "DATENTRAEGER.Karten.OeffnetNichts"}}</p>
+      {{/if}}
+    </article>
+    {{else}}
+    <p class="mb-hint">{{localize "DATENTRAEGER.Karten.Uebersicht.Leer"}}</p>
+    {{/each}}
+  </div>
+</div>
