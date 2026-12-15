@@ -1,0 +1,54 @@
+<div class="mb-gm-body mdcj-values">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "DATENTRAEGER.Werte.Titel"}}</h2>
+      <div class="mb-sub">{{localize "DATENTRAEGER.Werte.Anzahl" n=anzahl}}</div>
+    </div>
+    <div class="mb-head-side">
+      <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Werte.Hinweis"}}" aria-label="{{localize "DATENTRAEGER.Werte.Hinweis"}}">?</span>
+      <span class="mb-brand">MOTHERBOARD</span>
+    </div>
+  </header>
+
+  <div class="mb-gm-main">
+    <table class="mb-table">
+      <thead>
+        <tr>
+          <th>{{localize "DATENTRAEGER.Werte.Spalte.Name"}}</th>
+          <th>{{localize "DATENTRAEGER.Werte.Spalte.Wert"}}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each eingebaut}}
+        <tr class="mdcj-value-builtin">
+          <td><strong>{{name}}</strong></td>
+          <td>{{text}}</td>
+          <td class="is-center"><i class="fa-solid fa-lock" inert></i></td>
+        </tr>
+        {{/each}}
+        {{#each zeilen}}
+        <tr data-index="{{index}}">
+          <td>
+            <div class="mdcj-value-name"><span>#</span>
+              <input type="text" data-feld="name" value="{{name}}" placeholder="cyware" spellcheck="false" autocomplete="off"></div>
+            {{#if fehler}}<div class="mdcj-alert mdcj-value-error">{{fehler}}</div>{{/if}}
+          </td>
+          <td><input type="text" data-feld="wert" value="{{wert}}" placeholder="2.179" autocomplete="off"></td>
+          <td class="is-center">
+            <button type="button" class="mb-icon-btn" data-dt-aktion="weg" data-index="{{index}}"
+                    data-tooltip="{{localize "DATENTRAEGER.Werte.Loeschen"}}" aria-label="{{localize "DATENTRAEGER.Werte.Loeschen"}}">
+              <i class="fa-solid fa-trash" inert></i></button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <div class="mdcj-values-actions">
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="neu">
+        <i class="fa-solid fa-plus" inert></i> {{localize "DATENTRAEGER.Werte.Neu"}}</button>
+      <button type="button" class="mb-btn is-small" data-dt-aktion="speichern">
+        <i class="fa-solid fa-floppy-disk" inert></i> {{localize "DATENTRAEGER.Werte.Speichern"}}</button>
+    </div>
+  </div>
+</div>

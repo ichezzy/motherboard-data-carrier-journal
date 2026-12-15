@@ -152,7 +152,7 @@
       "FalscheArt": "„{kategorie}“ ist für die Art {art} gedacht.",
       "CordexNurUntranslated": "„Cordex {level}“ wirkt nur bei untranslated.",
       "WertNurModul": "Nur CTC Modules haben eine Seriennummer – Spieler sehen hier nichts.",
-      "UnbekannterWert": "Unbekannter Wert „#{name}“ – Spieler sehen hier nichts."
+      "UnbekannterWert": "Unbekannter Wert „#{name}“ – Spieler sehen hier nichts. Weltwerte: Einstellungen → Werte."
     },
     "Leser": {
       "Titel": "Leser",
@@ -205,6 +205,11 @@
           "Name": "Ordner für Spieler-Journale",
           "Hint": "Können Spieler einen Datenträger zum ersten Mal lesen, zieht sein Journal hierher. Auch das Journal „Findings“ entsteht hier. Danach darfst du sie verschieben. Tipp: ein Datenträger pro Journal."
         }
+      },
+      "Werte": {
+        "Name": "Werte",
+        "Label": "Werte",
+        "Hint": "Weltwerte für {{#name}} im Text – in jedem Datenträger gleich, z. B. die aktuelle Cyware-Version."
       }
     },
     "Audio": {
@@ -401,6 +406,27 @@
       "Ergebnis": {
         "lesbar": "Übersetzt: {stufe}.",
         "preis": "Übersetzt: {stufe}. Der Zugriff ist nicht unbemerkt geblieben."
+      }
+    },
+    "Werte": {
+      "Titel": "Werte",
+      "Anzahl": "{n} Weltwert(e)",
+      "Hinweis": "Werte für {{#name}} im Text jedes Datenträgers. Änderst du hier einen, zeigt jedes Modul sofort den neuen. #serial und #name kommen vom Datenträger selbst.",
+      "Spalte": {
+        "Name": "Name",
+        "Wert": "Wert"
+      },
+      "Serial": "die eigene Seriennummer jedes CTC Modules",
+      "Name": "der Name der Seite",
+      "Neu": "Wert hinzufügen",
+      "Speichern": "Speichern",
+      "Loeschen": "Löschen",
+      "Gespeichert": "Werte gespeichert.",
+      "Fehler": {
+        "Leer": "Name fehlt.",
+        "Zeichen": "Nur Buchstaben, Ziffern, - und _.",
+        "Eingebaut": "„#{name}“ ist eingebaut.",
+        "Doppelt": "„#{name}“ gibt es zweimal."
       }
     }
   }

@@ -611,12 +611,10 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .dt-markierungen .dt-m-warnung i,
 .mdcj-ui .dt-markierungen .dt-ungueltig .dt-m-art { color: var(--mb-danger); }
 
-/* ---------- Secret Mode and Readers windows ---------- */
+/* ---------- Secret Mode, Readers and Values windows ---------- */
 
-.mdcj-ui .mdcj-secret .mb-head-side,
-.mdcj-ui .mdcj-readers .mb-head-side { align-items: center; }
-.mdcj-ui .mdcj-secret .mb-gm-main,
-.mdcj-ui .mdcj-readers .mb-gm-main { padding-bottom: 18px; }
+.mdcj-ui :is(.mdcj-secret, .mdcj-readers, .mdcj-values) .mb-head-side { align-items: center; }
+.mdcj-ui :is(.mdcj-secret, .mdcj-readers, .mdcj-values) .mb-gm-main { padding-bottom: 18px; }
 .mdcj-ui .mdcj-secret-buttons { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
 .mdcj-ui .mdcj-secret-buttons .mb-btn { flex: 1 1 auto; }
 
@@ -625,6 +623,17 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-reads { display: flex; align-items: center; gap: var(--mb-space-8); }
 .mdcj-ui .mdcj-reads select { width: auto; min-width: 7.5rem; }
 .mdcj-ui .mdcj-reads i { color: var(--mb-accent); }
+
+/* Values (0.8.0): the kit's table with fields; built-in values read-only on top */
+.mdcj-ui .mdcj-values .mb-table td { vertical-align: top; }
+.mdcj-ui .mdcj-values .mb-table td:last-child { width: 40px; }
+.mdcj-ui .mdcj-value-builtin td { color: var(--mb-muted); }
+.mdcj-ui .mdcj-value-builtin .fa-lock { color: var(--mb-muted); line-height: 30px; }
+.mdcj-ui .mdcj-value-name { display: flex; align-items: center; gap: var(--mb-space-4); }
+.mdcj-ui .mdcj-value-name > span { font: 700 14px var(--mb-font-mono); color: var(--mb-accent-soft); }
+.mdcj-ui .mdcj-value-name input { flex: 1; min-width: 0; font-family: var(--mb-font-mono); }
+.mdcj-ui .mdcj-value-error { margin-top: var(--mb-space-4); font-size: 12px; }
+.mdcj-ui .mdcj-values-actions { display: flex; justify-content: space-between; gap: var(--mb-space-8); margin-top: var(--mb-space-12); }
 
 /* ---------- Panels in the view (GM tools, decrypt, audio, GM note) ---------- */
 /* The kit's panel (.mb-panel, rows .mb-panel-row) – our own are only the labelled fields

@@ -74,3 +74,42 @@ export function pruefeWerte(html, werte, seitenArt) {
     return { name, wert: null, warnung: "unbekannt" };
   });
 }
+
+/* -------------------------------------------- */
+/*  World values (0.8.0, step 2)                */
+/* -------------------------------------------- */
+
+const NAME = /^[\p{L}\p{N}_-]+$/u;
+
+/** A name as typed in the Values window: without the `#`, trimmed, lower case. */
+export function weltwertName(roh) {
+  return String(roh ?? "").trim().replace(/^#\s*/, "").toLowerCase();
+}
+
+/**
+ * Check the rows of the Values window. Rows without name and value are dropped.
+ * @param {{name: string, wert: string}[]} zeilen
+ * @returns {{name: string, wert: string, fehler: "leer"|"zeichen"|"eingebaut"|"doppelt"|null}[]}
+ */
+export function pruefeWeltwerte(zeilen) {
+  const gesehen = new Set();
+  return (zeilen ?? [])
+    .map(z => ({ name: weltwertName(z?.name), wert: String(z?.wert ?? "").trim() }))
+    .filter(z => z.name || z.wert)
+    .map(z => {
+      let fehler = null;
+      if (!z.name) fehler = "leer";
+      else if (!NAME.test(z.name)) fehler = "zeichen";
+      else if (EINGEBAUTE_WERTE.includes(z.name)) fehler = "eingebaut";
+      else if (gesehen.has(z.name)) fehler = "doppelt";
+      gesehen.add(z.name);
+      return { ...z, fehler };
+    });
+}
+
+/** The world values as { name: value } – only rows without a mistake. */
+export function weltwerteObjekt(zeilen) {
+  const werte = {};
+  for (const z of pruefeWeltwerte(zeilen)) if (!z.fehler) werte[z.name] = z.wert;
+  return werte;
+}

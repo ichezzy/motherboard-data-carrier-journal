@@ -152,7 +152,7 @@
       "FalscheArt": "“{kategorie}” is meant for the type {art}.",
       "CordexNurUntranslated": "“Cordex {level}” only works on untranslated passages.",
       "WertNurModul": "Only CTC Modules have a serial number – players see nothing here.",
-      "UnbekannterWert": "Unknown value “#{name}” – players see nothing here."
+      "UnbekannterWert": "Unknown value “#{name}” – players see nothing here. World values: Configure Settings → Values."
     },
     "Leser": {
       "Titel": "Readers",
@@ -205,6 +205,11 @@
           "Name": "Player Journal Folder",
           "Hint": "When players can read a data carrier for the first time, its journal moves here. The Findings journal is created here too. You can move them elsewhere afterwards. Tip: one data carrier per journal."
         }
+      },
+      "Werte": {
+        "Name": "Values",
+        "Label": "Values",
+        "Hint": "World values for {{#name}} in the text – the same in every data carrier, e.g. the current Cyware version."
       }
     },
     "Audio": {
@@ -401,6 +406,27 @@
       "Ergebnis": {
         "lesbar": "Translated: {stufe}.",
         "preis": "Translated: {stufe}. The access did not go unnoticed."
+      }
+    },
+    "Werte": {
+      "Titel": "Values",
+      "Anzahl": "{n} world value(s)",
+      "Hinweis": "Values for {{#name}} in the text of every data carrier. Change one here and every module shows the new one at once. #serial and #name come from each data carrier itself.",
+      "Spalte": {
+        "Name": "Name",
+        "Wert": "Value"
+      },
+      "Serial": "each CTC Module's own serial number",
+      "Name": "the page's name",
+      "Neu": "Add Value",
+      "Speichern": "Save",
+      "Loeschen": "Delete",
+      "Gespeichert": "Values saved.",
+      "Fehler": {
+        "Leer": "Name missing.",
+        "Zeichen": "Only letters, digits, - and _.",
+        "Eingebaut": "“#{name}” is built in.",
+        "Doppelt": "“#{name}” is there twice."
       }
     }
   }

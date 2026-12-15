@@ -73,6 +73,7 @@ Placeholders the device fills in itself – one text fits many data carriers, ea
 
 - `{{#serial}}` – the serial number (CTC Modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it.
 - `{{#name}}` – the page's name.
+- **World values** – your own, the same in every data carrier: *Configure Settings → Values*, e.g. `cyware` = `2.179` for `{{#cyware}}`. Change one there and every open data carrier shows the new one at once. Names are letters, digits, `-` and `_`; `serial` and `name` are taken.
 - On a CTC Module a value shows in hotter phosphor; on an Anthanen Disc it looks like the text around it (Cordex included). It works inside a gap too: `{{redacted | DC 15: Serial {{#serial}}}}`.
 - The checklist under the editor lists what each value shows and flags unknown names. Players see nothing for an unknown value, the GM sees its name in red.
 
@@ -134,5 +135,5 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 5. ✔ **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
    ✔ **0.7.1:** CTC Modules type their text character by character
    ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
-6. **0.8 – Values:** **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module · next: world values the GM changes in one place, an *Insert Value* button, the serial number on access cards
+6. **0.8 – Values:** **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window · next: an *Insert Value* button, the serial number on access cards
 7. Later: text from audio (forced alignment), gaps in the audio per listener

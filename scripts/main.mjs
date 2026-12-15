@@ -20,6 +20,7 @@ import { cordexText, cordexHtml } from "./cordex.mjs";
 import { zieheAlteDatenUm } from "./umzug.mjs";
 import { registriereCordex, cordexUmzug, cordexVon, setzeCordex } from "./leser.mjs";
 import { registriereCordexFeature, cordexFeaturesAbgleichen } from "./cordex-charakter.mjs";
+import { registriereWeltwerte } from "./weltwerte.mjs";
 
 Hooks.once("init", () => {
   CONFIG.JournalEntryPage.dataModels[SEITEN_TYP] = DatentraegerDaten;
@@ -42,6 +43,7 @@ Hooks.once("init", () => {
   registriereKarten();
   registriereCordex();
   registriereCordexFeature();
+  registriereWeltwerte();
 
   // Für Makros und zum Nachsehen in der Konsole: game.modules.get("motherboard-data-carrier-journal").api
   game.modules.get(MODUL_ID).api = {
@@ -69,6 +71,12 @@ Hooks.once("ready", async () => {
 Hooks.on(`${MODUL_ID}.cordex`, () => {
   ansichtenNeuZeichnen();
   foundry.applications.instances.get("datentraeger-leser")?.render();
+});
+
+// World values changed (0.8.0): every open data carrier shows the new ones, the Values window too.
+Hooks.on(`${MODUL_ID}.werte`, () => {
+  ansichtenNeuZeichnen();
+  foundry.applications.instances.get("datentraeger-werte")?.neuLaden();
 });
 
 // Kommt der GM online (oder geht), holen wartende Spieler ihre Sicht neu.

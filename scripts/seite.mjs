@@ -9,6 +9,7 @@ import { wirksameStufe, wirksamerTotal, istErfolg } from "./wurf.mjs";
 import { leserFuerUser, cordexVon } from "./leser.mjs";
 import { oeffne } from "./geheim.mjs";
 import { traegerWerte } from "./werte.mjs";
+import { weltwerte } from "./weltwerte.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -126,9 +127,12 @@ export function istEigenerVersuch(versuch, user) {
   return Boolean(actor?.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER));
 }
 
-/** Values for {{#serial}}, {{#name}} … of this data carrier (0.8.0). */
+/** Values for {{#serial}}, {{#name}} … of this data carrier, on top of the world values (0.8.0). */
 export function werteVon(page) {
-  return traegerWerte({ art: page.system.art, name: page.name, id: page.id, seriennummer: page.system.seriennummer });
+  return {
+    ...weltwerte(),
+    ...traegerWerte({ art: page.system.art, name: page.name, id: page.id, seriennummer: page.system.seriennummer })
+  };
 }
 
 /**

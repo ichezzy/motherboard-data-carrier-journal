@@ -1,5 +1,6 @@
 import { MODUL_ID } from "./konstanten.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
+import { WerteFenster } from "./werte-fenster.mjs";
 import { aktualisiereOffeneJournale } from "./fenster.mjs";
 
 export function registriereEinstellungen() {
@@ -39,6 +40,16 @@ export function registriereEinstellungen() {
     hint: "DATENTRAEGER.Einstellung.Leser.Hint",
     icon: "fa-solid fa-glasses",
     type: LeserFenster,
+    restricted: true
+  });
+
+  // World values for {{#name}} (0.8.0)
+  game.settings.registerMenu(MODUL_ID, "werteFenster", {
+    name: "DATENTRAEGER.Einstellung.Werte.Name",
+    label: "DATENTRAEGER.Einstellung.Werte.Label",
+    hint: "DATENTRAEGER.Einstellung.Werte.Hint",
+    icon: "fa-solid fa-hashtag",
+    type: WerteFenster,
     restricted: true
   });
 }

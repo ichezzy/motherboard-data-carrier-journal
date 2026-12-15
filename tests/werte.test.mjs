@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { zerlege, luecken, wertMarkeAn } from "../scripts/syntax.mjs";
-import { automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte } from "../scripts/werte.mjs";
+import {
+  automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt
+} from "../scripts/werte.mjs";
 import { baueSicht, niemand, gmLeser } from "../scripts/sicht.mjs";
 
 // Values (0.8.0): {{#serial}}, {{#name}} – the device fills them in.
@@ -99,4 +101,28 @@ test("Checklist: what each value shows, serial on a disc and typos are flagged",
     { name: "serail", wert: null, warnung: "unbekannt" }
   ]);
   assert.deepEqual(pruefeWerte("{{#serial}}", { name: "Disc" }, "anthanen"), [{ name: "serial", wert: null, warnung: "nurModul" }]);
+});
+
+// World values (0.8.0, step 2): the GM keeps them in the Values window.
+test("World values: names without #, in lower case; empty rows go", () => {
+  assert.equal(weltwertName("  # Cyware "), "cyware");
+  assert.deepEqual(pruefeWeltwerte([{ name: "#Cyware", wert: " 2.179 " }, { name: "", wert: "" }, { name: " ", wert: " " }]),
+    [{ name: "cyware", wert: "2.179", fehler: null }]);
+});
+
+test("World values: missing name, wrong characters, built-in names and doubles are mistakes", () => {
+  const zeilen = pruefeWeltwerte([
+    { name: "device", wert: "Cyreader" }, { name: "", wert: "orphan" }, { name: "cy ware", wert: "1" },
+    { name: "serial", wert: "x" }, { name: "Name", wert: "y" }, { name: "DEVICE", wert: "again" }, { name: "gerät_2-b", wert: "ok" }
+  ]);
+  assert.deepEqual(zeilen.map(z => z.fehler), [null, "leer", "zeichen", "eingebaut", "eingebaut", "doppelt", null]);
+  assert.deepEqual(weltwerteObjekt(zeilen), { device: "Cyreader", "gerät_2-b": "ok" });
+});
+
+test("World values in the view: every carrier shows them; the carrier's own values come first", () => {
+  const welt = weltwerteObjekt([{ name: "cyware", wert: "2.179" }]);
+  const werte = { ...welt, ...traegerWerte({ art: "modul", name: "Manual", id: "abc" }) };
+  const sicht = baueSicht("<p>Cyware {{#cyware}} on {{#serial}}</p>", leser(), {}, { art: "modul", werte });
+  assert.match(sicht.html, /Cyware <span class="dt-wert" data-wert="cyware">2\.179<\/span> on <span class="dt-wert" data-wert="serial">C-\d{4}<\/span>/);
+  assert.deepEqual(pruefeWerte("{{#cyware}}", werte, "anthanen"), [{ name: "cyware", wert: "2.179", warnung: null }]);
 });
