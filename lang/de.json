@@ -386,7 +386,8 @@
       "NameHinweis": "Leer lassen für den angezeigten Namen.",
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“.",
-      "Ok": "Anlegen"
+      "Ok": "Anlegen",
+      "BeschreibungSerial": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“, Seriennummer {serial}."
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",
@@ -427,7 +428,10 @@
         "Zeichen": "Nur Buchstaben, Ziffern, - und _.",
         "Eingebaut": "„#{name}“ ist eingebaut.",
         "Doppelt": "„#{name}“ gibt es zweimal."
-      }
+      },
+      "Einfuegen": "Wert einfügen",
+      "EinfuegenTitel": "Wert einfügen",
+      "Verwalten": "Werte verwalten"
     }
   }
 }

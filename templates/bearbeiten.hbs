@@ -49,6 +49,9 @@
       <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="markieren">
         <i class="fa-solid fa-highlighter" inert></i> {{localize "DATENTRAEGER.Markieren.Knopf"}}
       </button>
+      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="wert">
+        <i class="fa-solid fa-hashtag" inert></i> {{localize "DATENTRAEGER.Werte.Einfuegen"}}
+      </button>
       <span class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.LueckenDieserArt"}}: {{lueckenHilfe}}</span>
     </div>
     <prose-mirror name="system.text" value="{{edit.text}}" data-document-uuid="{{document.uuid}}"

@@ -667,3 +667,9 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 /* Loot item: "Read Data Carrier" at the top of the item sheet */
 .mdcj-ui.dt-beute-lesen { padding: var(--mb-space-8) var(--mb-space-10) 0; }
 
+
+/* Insert Value (0.8.0): every value as a row of the kit's pick list, what it shows underneath */
+.mdcj-ui .mdcj-value-picks { display: flex; flex-direction: column; gap: var(--mb-space-6); }
+.mdcj-ui .mdcj-value-pick .mb-name { font-family: var(--mb-font-mono); text-transform: none; letter-spacing: normal; }
+.mdcj-ui .mdcj-value-pick .fa-lock { color: var(--mb-muted); }
+.mdcj-ui .mdcj-value-manage { align-self: flex-start; margin-top: var(--mb-space-10); }

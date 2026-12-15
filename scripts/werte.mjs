@@ -113,3 +113,25 @@ export function weltwerteObjekt(zeilen) {
   for (const z of pruefeWeltwerte(zeilen)) if (!z.fehler) werte[z.name] = z.wert;
   return werte;
 }
+
+/* -------------------------------------------- */
+/*  Insert Value (0.8.0, step 3)                */
+/* -------------------------------------------- */
+
+/**
+ * The values the "Insert Value" dialog offers: the carrier's own first (serial, name), then the
+ * world values in the GM's order.
+ * @param {Record<string, string>} traeger  traegerWerte()
+ * @param {Record<string, string>} welt     weltwerteObjekt()
+ * @returns {{name: string, wert: string, eingebaut: boolean}[]}
+ */
+export function einfuegbareWerte(traeger, welt) {
+  const eigene = EINGEBAUTE_WERTE.filter(n => Object.hasOwn(traeger, n)).map(n => ({ name: n, wert: traeger[n], eingebaut: true }));
+  const andere = Object.entries(welt).filter(([n]) => !EINGEBAUTE_WERTE.includes(n)).map(([name, wert]) => ({ name, wert, eingebaut: false }));
+  return [...eigene, ...andere];
+}
+
+/** The marker for a value, as it goes into the text. */
+export function wertMarke(name) {
+  return `{{#${name}}}`;
+}

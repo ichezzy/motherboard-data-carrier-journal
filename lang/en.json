@@ -386,7 +386,8 @@
       "NameHinweis": "Leave empty for the name shown.",
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Opens locked passages up to Level {level} on the data carrier “{seite}”.",
-      "Ok": "Create"
+      "Ok": "Create",
+      "BeschreibungSerial": "Opens locked passages up to Level {level} on the data carrier “{seite}”, serial number {serial}."
     },
     "Uebersetzen": {
       "Titel": "Translate",
@@ -427,7 +428,10 @@
         "Zeichen": "Only letters, digits, - and _.",
         "Eingebaut": "“#{name}” is built in.",
         "Doppelt": "“#{name}” is there twice."
-      }
+      },
+      "Einfuegen": "Insert Value",
+      "EinfuegenTitel": "Insert Value",
+      "Verwalten": "Manage Values"
     }
   }
 }

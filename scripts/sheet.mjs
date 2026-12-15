@@ -10,7 +10,9 @@ import {
   stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
   grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
-import { automatischeSeriennummer, pruefeWerte } from "./werte.mjs";
+import { automatischeSeriennummer, pruefeWerte, traegerWerte } from "./werte.mjs";
+import { weltwerte } from "./weltwerte.mjs";
+import { fuegeWertEin } from "./wert-einfuegen.mjs";
 import { starteAufbau } from "./animation.mjs";
 import { starteRauschen, setzeRauschStaerke, stoppeRauschen } from "./rauschen.mjs";
 import { fnv1a, cordexAufloesen } from "./cordex.mjs";
@@ -353,6 +355,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
   }
 
   _aktiviereBearbeiten() {
+    this._aktiviereWertKnopf();
     const knopf = this.element.querySelector("[data-dt-aktion='markieren']");
     if (!knopf) return;
     // Mousedown nicht weitergeben, damit der Editor seine Auswahl behält.
@@ -366,6 +369,29 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       const art = this.element.querySelector("[name='system.art']")?.value || this.document.system.art;
       const grund = grundstufe(Number(this.element.querySelector("[name='system.cordex']")?.value) || this.document.system.cordex);
       markiereAuswahl(this.#editorView, art, grund);
+    });
+  }
+
+  /** "Insert Value" (0.8.0): the carrier's values as the form has them now, plus the world values. */
+  _aktiviereWertKnopf() {
+    const knopf = this.element.querySelector("[data-dt-aktion='wert']");
+    if (!knopf) return;
+    knopf.addEventListener("mousedown", event => event.preventDefault());
+    knopf.addEventListener("click", event => {
+      event.preventDefault();
+      if (!this.#editorView || this.#editorView.isDestroyed) {
+        ui.notifications.warn("DATENTRAEGER.Markieren.KeinEditor", { localize: true });
+        return;
+      }
+      const el = this.element;
+      const page = this.document;
+      const traeger = traegerWerte({
+        art: el.querySelector("[name='system.art']")?.value || page.system.art,
+        name: el.querySelector("input[name='name']")?.value || page.name,
+        id: page.id,
+        seriennummer: el.querySelector("[name='system.seriennummer']")?.value ?? page.system.seriennummer
+      });
+      fuegeWertEin(this.#editorView, traeger, weltwerte());
     });
   }
 

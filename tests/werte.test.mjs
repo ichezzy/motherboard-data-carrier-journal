@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { zerlege, luecken, wertMarkeAn } from "../scripts/syntax.mjs";
 import {
-  automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt
+  automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt,
+  einfuegbareWerte, wertMarke
 } from "../scripts/werte.mjs";
 import { baueSicht, niemand, gmLeser } from "../scripts/sicht.mjs";
 
@@ -125,4 +126,21 @@ test("World values in the view: every carrier shows them; the carrier's own valu
   const sicht = baueSicht("<p>Cyware {{#cyware}} on {{#serial}}</p>", leser(), {}, { art: "modul", werte });
   assert.match(sicht.html, /Cyware <span class="dt-wert" data-wert="cyware">2\.179<\/span> on <span class="dt-wert" data-wert="serial">C-\d{4}<\/span>/);
   assert.deepEqual(pruefeWerte("{{#cyware}}", werte, "anthanen"), [{ name: "cyware", wert: "2.179", warnung: null }]);
+});
+
+// Insert Value (0.8.0, step 3)
+test("Insert Value: the carrier's own values first (serial, name), then the world values in order", () => {
+  const welt = weltwerteObjekt([{ name: "cyware", wert: "2.179" }, { name: "device", wert: "Cyreader" }]);
+  assert.deepEqual(einfuegbareWerte(traegerWerte({ art: "modul", name: "Manual", id: "abc", seriennummer: "C-0062" }), welt), [
+    { name: "serial", wert: "C-0062", eingebaut: true },
+    { name: "name", wert: "Manual", eingebaut: true },
+    { name: "cyware", wert: "2.179", eingebaut: false },
+    { name: "device", wert: "Cyreader", eingebaut: false }
+  ]);
+  assert.deepEqual(einfuegbareWerte(traegerWerte({ art: "anthanen", name: "Disc" }), {}).map(w => w.name), ["name"]);
+});
+
+test("Insert Value: the marker it writes is read back as that value", () => {
+  assert.equal(wertMarke("cyware"), "{{#cyware}}");
+  assert.equal(setzeWerte(`v${wertMarke("cyware")}`, { cyware: "2.179" }), `v<span class="dt-wert" data-wert="cyware">2.179</span>`);
 });

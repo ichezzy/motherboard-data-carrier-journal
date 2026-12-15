@@ -74,6 +74,7 @@ Placeholders the device fills in itself – one text fits many data carriers, ea
 - `{{#serial}}` – the serial number (CTC Modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it.
 - `{{#name}}` – the page's name.
 - **World values** – your own, the same in every data carrier: *Configure Settings → Values*, e.g. `cyware` = `2.179` for `{{#cyware}}`. Change one there and every open data carrier shows the new one at once. Names are letters, digits, `-` and `_`; `serial` and `name` are taken.
+- **Insert Value** next to *Mark Gap* lists every value with what it shows right now; a click puts the marker where the cursor is.
 - On a CTC Module a value shows in hotter phosphor; on an Anthanen Disc it looks like the text around it (Cordex included). It works inside a gap too: `{{redacted | DC 15: Serial {{#serial}}}}`.
 - The checklist under the editor lists what each value shows and flags unknown names. Players see nothing for an unknown value, the GM sees its name in red.
 
@@ -97,7 +98,7 @@ Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** (on
 - **On the map:** drag a data carrier page or its loot item onto a scene → a tile, hidden at first (right-click → eye reveals it). Players double-click it within *Very Close* range and can **Read** or **Pick Up**; the GM's client checks token, range and visibility.
 - **Unlocking:** as soon as a character carries the loot item – dragged onto the sheet, picked up on the map, traded – every player who owns that character gets exactly that page (*Observer*, journal *Limited*); other pages in the same journal stay closed. Reading a data carrier on the map unlocks it for that player only. Items received while no GM was online are unlocked at the GM's next login.
 - **Player journal folder:** the first unlock moves the journal into this folder (setting), once – move it anywhere afterwards. The Findings journal is created there too. Tip: one data carrier per journal.
-- **Access cards:** the **Access Card** button in a CTC Module's GM bar creates a card for exactly that module, level 1–3 (the page's highest locked level is preselected). A Level 2 card opens `Level 1` and `Level 2` passages of that module, nowhere else. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
+- **Access cards:** the **Access Card** button in a CTC Module's GM bar creates a card for exactly that module, level 1–3 (the page's highest locked level is preselected). A Level 2 card opens `Level 1` and `Level 2` passages of that module, nowhere else. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing. A new card carries its module's serial number in its name and description.
 - **Settings:** folder for created items, player journal folder, size on the map, Readers (Cordex levels).
 
 ## Secrecy – honestly
@@ -135,5 +136,5 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
 5. ✔ **0.7 – Cordex:** ✔ **0.7.0:** Anthanen Discs always in Cordex with a base level; Cordex level 0–3 per character (set by the GM, Clanks start at 1); Translate roll from one level below
    ✔ **0.7.1:** CTC Modules type their text character by character
    ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
-6. **0.8 – Values:** **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window · next: an *Insert Value* button, the serial number on access cards
+6. **0.8 – Values:** **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window, an *Insert Value* button, the serial number on access cards · next: reader values
 7. Later: text from audio (forced alignment), gaps in the audio per listener

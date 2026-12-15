@@ -15,11 +15,24 @@ import { lootTyp } from "./beute.mjs";
 import { ordnerId } from "./ordner.mjs";
 import { oeffne } from "./geheim.mjs";
 import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
+import { traegerWerte } from "./werte.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
 
 export const KARTEN_LEVEL = [1, 2, 3];
+
+/** The serial number of the module a card is for (0.8.0) – CTC Modules only, else null. */
+function seriennummerVon(page) {
+  return traegerWerte({ art: page.system?.art, name: page.name, id: page.id, seriennummer: page.system?.seriennummer }).serial ?? null;
+}
+
+/** Default card name: "Reminder – Access Card Level 2 · C-1425". */
+function kartenName(page, level) {
+  const serial = seriennummerVon(page);
+  const name = F("DATENTRAEGER.Karten.Name", { level, seite: page.name });
+  return serial ? `${name} · ${serial}` : name;
+}
 
 export function kartenSymbol(level) {
   return `modules/${MODUL_ID}/assets/icons/keycard-${KARTEN_LEVEL.includes(level) ? level : 1}.webp`;
@@ -58,8 +71,11 @@ export async function zugangskarteAnlegen(page, { level, name = "" } = {}) {
     [karte]: { level, seite: page.uuid }
   });
 
-  const titel = String(name ?? "").trim() || F("DATENTRAEGER.Karten.Name", { level, seite: page.name });
-  const text = F("DATENTRAEGER.Karten.Beschreibung", { level, seite: page.name });
+  const titel = String(name ?? "").trim() || kartenName(page, level);
+  const serial = seriennummerVon(page);
+  const text = serial
+    ? F("DATENTRAEGER.Karten.BeschreibungSerial", { level, seite: page.name, serial })
+    : F("DATENTRAEGER.Karten.Beschreibung", { level, seite: page.name });
   const item = await CONFIG.Item.documentClass.create({
     name: titel,
     type: lootTyp(),
@@ -79,7 +95,7 @@ export async function kartenDialog(page) {
   try {
     vorschlag = hoechstesLevel((await oeffne(page)).text) || 1;
   } catch { /* Secret Mode without the key: no suggestion, Level 1 */ }
-  const standardName = level => F("DATENTRAEGER.Karten.Name", { level, seite: page.name });
+  const standardName = level => kartenName(page, level);
 
   const content = dialogBody(`
       ${row(L("DATENTRAEGER.Karten.Level"),
