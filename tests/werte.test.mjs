@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { zerlege, luecken, wertMarkeAn } from "../scripts/syntax.mjs";
 import {
   automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt,
-  einfuegbareWerte, wertMarke, leserWert
+  einfuegbareWerte, wertMarke, leserWert, kopfZeilen, STANDARD_KOPF
 } from "../scripts/werte.mjs";
 import { baueSicht, niemand, gmLeser } from "../scripts/sicht.mjs";
 
@@ -160,4 +160,21 @@ test("Reader value in the view and in the checks: built in, not a world value", 
   assert.equal(pruefeWeltwerte([{ name: "Reader", wert: "x" }])[0].fehler, "eingebaut");
   assert.deepEqual(einfuegbareWerte({ name: "Manual", reader: "the reading character's name" }, { cyware: "2.179" }).map(w => w.name),
     ["name", "reader", "cyware"]);
+});
+
+// Header lines on modules (0.9.0)
+test("Header: empty means serial number and Cyware, filled in like the text", () => {
+  assert.equal(STANDARD_KOPF, "Serial Number: {{#serial}}\nCyware: Cyware {{#cyware}}");
+  assert.deepEqual(kopfZeilen("", { serial: "C-1425", cyware: "2.179" }), [
+    `Serial Number: <span class="dt-wert" data-wert="serial">C-1425</span>`,
+    `Cyware: Cyware <span class="dt-wert" data-wert="cyware">2.179</span>`
+  ]);
+  assert.deepEqual(kopfZeilen("   ", { serial: "C-1", cyware: "1" }).length, 2, "blank counts as empty");
+});
+
+test("Header: the GM's own lines – one per line, HTML stays text, unknown values like in the text", () => {
+  assert.deepEqual(kopfZeilen("Cyware: <b>NullWare</b> 0.3 (cracked)\r\n\n  ", {}), ["Cyware: &lt;b&gt;NullWare&lt;/b&gt; 0.3 (cracked)"]);
+  assert.deepEqual(kopfZeilen("Owner: {{#reader}}", {}), ["Owner: "], "players see nothing for an unknown value");
+  assert.match(kopfZeilen("Owner: {{#reader}}", {}, { gm: true })[0], /dt-wert-fehlt/);
+  assert.deepEqual(kopfZeilen("Owner: {{#reader}}", { reader: "Erinys Vael" }), [`Owner: <span class="dt-wert" data-wert="reader">Erinys Vael</span>`]);
 });

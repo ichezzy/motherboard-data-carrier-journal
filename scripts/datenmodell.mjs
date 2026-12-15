@@ -1,6 +1,6 @@
 import { ARTEN, TRAITS, STANDARD_DIFFICULTY, CORDEX_GRUND } from "./konstanten.mjs";
 
-const { HTMLField, StringField, FilePathField, NumberField, SchemaField } = foundry.data.fields;
+const { HTMLField, StringField, FilePathField, NumberField, SchemaField, BooleanField } = foundry.data.fields;
 
 /** Felder, die im Geheimmodus nur verschlüsselt (in `geheim`) gespeichert werden. */
 export const GEHEIME_FELDER = ["text", "gmNotiz", "preis", "hinweis"];
@@ -38,6 +38,9 @@ export class DatentraegerDaten extends foundry.abstract.TypeDataModel {
       seriennummer: new StringField({ required: true, blank: true, initial: "" }),
       // CTC Modules (0.9.0): one network card opens every module of the same network (zugangsrechte.mjs).
       netz: new StringField({ required: true, blank: true, initial: "" }),
+      // Modules (0.9.0): the lines at the top of the screen. Empty = serial number and Cyware (werte.mjs).
+      kopfAn: new BooleanField({ required: true, initial: true }),
+      kopf: new StringField({ required: true, blank: true, initial: "" }),
       audio: new FilePathField({ categories: ["AUDIO"], base64: false, required: false, nullable: true, initial: null }),
       bild: new FilePathField({ categories: ["IMAGE"], base64: false, required: false, nullable: true, initial: null }),
       // Rauschteppich unter dem Audio, 0 = aus. min/max/step → Foundry zeigt einen Schieberegler.

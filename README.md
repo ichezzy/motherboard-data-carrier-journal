@@ -20,13 +20,13 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 ## Using it
 
-**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, written in Cordex, can carry audio) or **CTC Module** (corporate, no audio) – then write the text and set image, audio and noise bed. An Anthanen Disc also gets a **Cordex Level** (1–3, default 1). Pages of the old type *Signal* load as Anthanen Discs.
+**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, written in Cordex, can carry audio) or **Data Carrier (modern)** – a module, no audio – then write the text and set image, audio and noise bed. An Anthanen Disc also gets a **Cordex Level** (1–3, default 1). Pages of the old type *Signal* load as Anthanen Discs.
 
 **Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, Cordex level, readers). The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a toolbar: *View as* a player, *Readers*, *Result* and **Show…** (pick the roll result, suggested from the last Duality roll in chat), **Enter Result…**, **Loot**.
 
-**Look:** Each type has its own animated skin – a CTC Module types its text character by character, in bursts like incoming data; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
+**Look:** Each type has its own animated skin – a module types its text character by character, in bursts like incoming data; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
 
 **Audio (Anthanen Discs):** Everyone can play it in the window, with a quiet noise bed underneath. The GM can *Play for Everyone*.
 
@@ -43,15 +43,15 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 - `{{ category | readers : text >> replacement }}` – only category and text are required; `{{corrupted}}` needs no text.
 - **Readers** (one rule is enough): `@Erinys` = character · `Success with Hope` = readable from this roll result on · `DC 18` = readable from this decryption total on · `Level 2` = readable with an access card of level 2+ made for this data carrier · `Cordex 2` = the Cordex level of an untranslated passage · any other word = ancestry (e.g. `Clank`; on untranslated passages `Clank` counts as `Cordex 1`).
-- `>> replacement` for overwritten and locked (default *Version 3.0 required*).
+- `>> replacement` for overwritten and locked (default *Insufficient Permissions*).
 - Older words still work and map onto the five categories: decayed, cutoff, infested → corrupted · static → redacted · crosstalk → overwritten · foreign → untranslated, plus the German words. Case doesn't matter. A marker stays inside one paragraph. Foundry syntax (`[[/r …]]`, `@UUID[…]{…}`) may appear inside.
 
-| Category | Anthanen Disc shows | CTC Module shows | Opens |
+| Category | Anthanen Disc shows | Module shows | Opens |
 |---|---|---|---|
 | corrupted | dark gap | character garbage | never – lost for everyone; without text everything after it is lost |
 | overwritten | the replacement (or nothing) – nobody notices | same | decryption total ≥ page Difficulty + 5 (or own DC); then marked as *restored* |
 | redacted | noise ░▒▓ | black bars | decryption total ≥ page Difficulty (or own DC) |
-| locked | the message box | same | access card of the level, or by roll (page Difficulty or own DC) – meant for CTC Modules |
+| locked | the message box | same | access card of the level, or by roll (page Difficulty or own DC) – meant for modules |
 | untranslated | Cordex glyphs | same | Cordex level of the passage (default: one above the disc's), or by Translate from one level below – meant for Anthanen Discs |
 
 **Cordex glyphs:** an own script built from parts (40 glyphs), drawn as SVG with a circuit trace under each word. A whole word becomes 2–5 glyphs, so it can't be decoded letter by letter.
@@ -64,19 +64,20 @@ Anthanen Discs are written in Cordex, the language of the Anthanen.
 - **Base level per disc (1–3):** the level needed for the disc's unmarked text. Below it, the whole disc is Cordex glyphs – including passages a roll would otherwise open.
 - **Harder passages:** `{{untranslated | Cordex 2: …}}`. Without a level a passage sits one above the disc's base level.
 - **Reading:** own level ≥ the text's level → readable. Exactly one level below → only by **Translate**, if the total reaches the DC (page Difficulty + 5, or the passage's own `DC n`). Further below, or Cordex 0 → glyphs only.
-- **Translate** is the roll on Anthanen Discs (CTC Modules keep **Decrypt**): only characters with Cordex 1 or higher, once per disc, same consequences. Shared with everyone, the whole group reads what the translator read.
+- **Translate** is the roll on Anthanen Discs (modules keep **Decrypt**): only characters with Cordex 1 or higher, once per disc, same consequences. Shared with everyone, the whole group reads what the translator read.
 - **On the character sheet:** every character with Cordex 1–3 has the passive feature *Cordex (Level n)* under Features (Sleek sheet: *Extra*), from the compendium **Motherboard: Cordex** (pack folder *Motherboard*). The module keeps it in line: a new level swaps it, level 0 removes it, a deleted one comes back. Only the active GM's client writes it.
 
 ## Values
 
 Placeholders the device fills in itself – one text fits many data carriers, each shows its own values.
 
-- `{{#serial}}` – the serial number (CTC Modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it.
+- `{{#serial}}` – the serial number (modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it.
 - `{{#name}}` – the page's name.
 - `{{#reader}}` – the reading character's name (a player without a character: the player's name). The GM sees *Reader*.
 - **World values** – your own, the same in every data carrier: *Configure Settings → Values*, e.g. `cyware` = `2.179` for `{{#cyware}}`. Change one there and every open data carrier shows the new one at once. Names are letters, digits, `-` and `_`; `serial` and `name` are taken.
 - **Insert Value** next to *Mark Gap* lists every value with what it shows right now; a click puts the marker where the cursor is.
-- On a CTC Module a value shows in hotter phosphor; on an Anthanen Disc it looks like the text around it (Cordex included). It works inside a gap too: `{{redacted | DC 15: Serial {{#serial}}}}`.
+- **Header:** a module shows `Serial Number: {{#serial}}` and `Cyware: Cyware {{#cyware}}` at the top of its screen. *Header* in the edit window takes your own lines (values work, e.g. a cracked `Cyware: NullWare 0.3`); *Show Header* turns it off.
+- On a module a value shows in hotter phosphor; on an Anthanen Disc it looks like the text around it (Cordex included). It works inside a gap too: `{{redacted | DC 15: Serial {{#serial}}}}`.
 - The checklist under the editor lists what each value shows and flags unknown names. Players see nothing for an unknown value, the GM sees its name in red.
 
 ## Decrypting
@@ -99,7 +100,7 @@ Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** (on
 - **On the map:** drag a data carrier page or its loot item onto a scene → a tile, hidden at first (right-click → eye reveals it). Players double-click it within *Very Close* range and can **Read** or **Pick Up**; the GM's client checks token, range and visibility.
 - **Unlocking:** as soon as a character carries the loot item – dragged onto the sheet, picked up on the map, traded – every player who owns that character gets exactly that page (*Observer*, journal *Limited*); other pages in the same journal stay closed. Reading a data carrier on the map unlocks it for that player only. Items received while no GM was online are unlocked at the GM's next login.
 - **Player journal folder:** the first unlock moves the journal into this folder (setting), once – move it anywhere afterwards. The Findings journal is created there too. Tip: one data carrier per journal.
-- **Access cards:** the **Access Card** button in a CTC Module's GM bar creates a card for that module, level 1–3 (the page's highest locked level is preselected) – or writes the module onto a card the group already has, so one card opens many modules, each up to its own level (*Card* in the dialog; choosing the same module again changes its level). *Opens* picks what a right is for: this module, every CTC Module of its **network** (give modules a *Network* in the edit window, e.g. `Cyware Technologies` – modules you add to it later open too), or every CTC Module (a **master card**). A Level 2 right opens `Level 1` and `Level 2` passages of that module (or of the network), nowhere else. Every copy of the card (in the Items sidebar, in inventories) gets the new description listing its modules with their serial numbers; a name or picture you didn't change follows. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
+- **Access cards:** the **Access Card** button in a module's GM bar creates a card for that module, level 1–3 (the page's highest locked level is preselected) – or writes the module onto a card the group already has, so one card opens many modules, each up to its own level (*Card* in the dialog; choosing the same module again changes its level). *Opens* picks what a right is for: this module, every CTC Module of its **network** (give modules a *Network* in the edit window, e.g. `Cyware Technologies` – modules you add to it later open too), or every CTC Module (a **master card**). A Level 2 right opens `Level 1` and `Level 2` passages of that module (or of the network), nowhere else. Every copy of the card (in the Items sidebar, in inventories) gets the new description listing its modules with their serial numbers; a name or picture you didn't change follows. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
 - **Settings:** folder for created items, player journal folder, size on the map, Readers (Cordex levels).
 
 ## Secrecy – honestly
@@ -138,5 +139,5 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
    ✔ **0.7.1:** CTC Modules type their text character by character
    ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
 6. ✔ **0.8 – Values:** ✔ **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window, an *Insert Value* button, the serial number on access cards
-7. **0.9 – Access cards 2:** **0.9.0:** `{{#reader}}`, the text editor keeps its height, one card for several modules, network cards and master cards · next: an *Access Cards* overview with blocking
+7. **0.9 – Access cards 2:** **0.9.0:** `{{#reader}}`, the text editor keeps its height, one card for several modules, network cards and master cards, a header with serial number and Cyware on modules, *Insufficient Permissions* as the locked default · next: an *Access Cards* overview with blocking
 8. Later: text from audio (forced alignment), gaps in the audio per listener

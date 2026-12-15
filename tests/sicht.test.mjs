@@ -77,7 +77,7 @@ test("überschrieben: unauffälliger Ersatz", () => {
 });
 
 test("gesperrt ohne Ersatz nutzt die Standardmeldung", () => {
-  assert.ok(baueSicht("{{gesperrt: Kontostand}}", vanya).html.includes("Version 3.0 required"));
+  assert.ok(baueSicht("{{gesperrt: Kontostand}}", vanya).html.includes("Insufficient Permissions"));
 });
 
 test("abgerissen schneidet ab und schließt die Tags", () => {

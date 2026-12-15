@@ -40,6 +40,8 @@
   margin-bottom: 0.5rem;
 }
 .datentraeger-ansicht .dt-schirm-kopf .dt-art-label { flex: 1; }
+/* Module header lines (0.9.0): one per line, values glow like in the text */
+.datentraeger-ansicht .dt-kopfzeile { display: block; line-height: 1.5; }
 .datentraeger-ansicht .dt-lesestand { text-transform: none; letter-spacing: 0; }
 .datentraeger-ansicht .dt-neu {
   flex: 0 0 auto;

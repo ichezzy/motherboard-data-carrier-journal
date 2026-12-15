@@ -10,7 +10,7 @@ import {
   stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
   grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
-import { automatischeSeriennummer, pruefeWerte, traegerWerte } from "./werte.mjs";
+import { automatischeSeriennummer, kopfZeilen, pruefeWerte, traegerWerte, STANDARD_KOPF } from "./werte.mjs";
 import { weltwerte } from "./weltwerte.mjs";
 import { fuegeWertEin } from "./wert-einfuegen.mjs";
 import { starteAufbau } from "./animation.mjs";
@@ -138,6 +138,10 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     if (istFund(page)) {
       context.fund = true;
       context.ansicht = await anreichern(page.system.text, page, false);
+      if (page.system.art === "modul") {
+        context.artLabel = "";
+        context.kopfZeilen = page.system.kopfAn !== false ? kopfZeilen(page.system.kopf, { ...werteVon(page), reader: "" }) : [];
+      }
       return;
     }
 
@@ -153,6 +157,11 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     if (sicht) {
       context.ansicht = await anreichern(sicht.html, page, istGM && !alsUser && page.isOwner);
       context.hinweis = sicht.hinweis ? await anreichern(sicht.hinweis, page, false) : null;
+    }
+    // Modules (0.9.0) show their header lines instead of the type name.
+    if (page.system.art === "modul") {
+      context.artLabel = "";
+      context.kopfZeilen = sicht?.kopf ?? [];
     }
 
     const versuch = versuchVon(page);
@@ -234,6 +243,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.istModul = system.art === "modul";
     context.autoSeriennummer = automatischeSeriennummer(page.id);
     context.netze = context.istModul ? bekannteNetze() : [];
+    context.kopfStandard = STANDARD_KOPF;
     context.wurfTitel = L(wurfKey(page, "Titel"));
     context.wurfErklaerung = L(wurfKey(page, "Erklaerung"));
 

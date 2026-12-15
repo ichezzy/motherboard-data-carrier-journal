@@ -57,7 +57,7 @@ async function beantworteSicht({ uuid, actorId = null }, { user }) {
     console.warn(`${MODUL_ID} | Could not build the view for ${user.name}`, err);
     throw new Error(L("DATENTRAEGER.Anfrage.GmOhneSchluessel"));
   }
-  return { html: s.html, gesamt: s.gesamt, lesbar: s.lesbar, abgeschnitten: s.abgeschnitten, zerstoert: s.zerstoert, hinweis: s.hinweis };
+  return { html: s.html, gesamt: s.gesamt, lesbar: s.lesbar, abgeschnitten: s.abgeschnitten, zerstoert: s.zerstoert, hinweis: s.hinweis, kopf: s.kopf ?? [] };
 }
 
 /** Den Duality-Wurf eines Spielers selbst nachprüfen – dem Spieler-Client wird nichts geglaubt. */

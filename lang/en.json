@@ -10,13 +10,13 @@
     "Sheet": "Data Carrier",
     "Art": {
       "anthanen": "Anthanen Disc",
-      "modul": "CTC Module"
+      "modul": "Data Carrier (modern)"
     },
     "Daten": {
       "FIELDS": {
         "art": {
           "label": "Type",
-          "hint": "Sets the look and which gap categories the marking dialog offers first. Anthanen Discs can carry audio, CTC Modules can't."
+          "hint": "Sets the look and which gap categories the marking dialog offers first. Anthanen Discs can carry audio, modern data carriers (modules) can't."
         },
         "text": {
           "label": "Text",
@@ -28,7 +28,15 @@
         },
         "netz": {
           "label": "Network",
-          "hint": "CTC Modules of one network open with one network card (Access Card → Opens). E.g. Cyware Technologies."
+          "hint": "Modules of one network open with one network card (Access Card → Opens). E.g. Cyware Technologies."
+        },
+        "kopfAn": {
+          "label": "Show Header",
+          "hint": "The lines at the top of the module's screen. Off: nothing up there."
+        },
+        "kopf": {
+          "label": "Header",
+          "hint": "One line each; values work ({{#serial}}, {{#cyware}}, {{#name}} …) – e.g. Cyware: NullWare 0.3 (cracked). Empty: serial number and Cyware ({{#cyware}} comes from Values)."
         },
         "audio": {
           "label": "Audio",
@@ -44,7 +52,7 @@
         },
         "preis": {
           "label": "Cost on Success with Fear",
-          "hint": "Only you see it when a player decrypts with Success with Fear. Empty = default per type (Anthanen Disc: the Motherboard is listening · CTC Module: PHI logs the access)."
+          "hint": "Only you see it when a player decrypts with Success with Fear. Empty = default per type (Anthanen Disc: the Motherboard is listening · module: PHI logs the access)."
         },
         "hinweis": {
           "label": "Hint on Failure with Hope",
@@ -53,7 +61,7 @@
         "entschluesseln": {
           "trait": {
             "label": "Trait",
-            "hint": "The trait used to decrypt. Default: Knowledge for Anthanen Discs, Finesse for CTC Modules."
+            "hint": "The trait used to decrypt. Default: Knowledge for Anthanen Discs, Finesse for modules."
           },
           "difficulty": {
             "label": "Difficulty",
@@ -76,7 +84,7 @@
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (CTC), {{#name}}, {{#reader}}.",
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (modules), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (modules), {{#name}}, {{#reader}}.",
       "Traeger": "Data Carrier"
     },
     "Stufe": {
@@ -116,8 +124,8 @@
       "Hinweis": {
         "corrupted": "Lost for everyone – it can't be opened. Without selected text, everything after this point is lost.",
         "overwritten": "Players see the replacement (or nothing) and don't notice. A decryption total of page Difficulty + 5 – or your DC – restores the original.",
-        "redacted": "Visibly hidden: noise on Anthanen Discs, black bars on CTC Modules. Opens with a decryption total of the page Difficulty – or your DC.",
-        "locked": "Meant for CTC Modules. Opens with an access card of this level, or by roll (page Difficulty or your DC).",
+        "redacted": "Visibly hidden: noise on Anthanen Discs, black bars on modules. Opens with a decryption total of the page Difficulty – or your DC.",
+        "locked": "Meant for modules. Opens with an access card of this level, or by roll (page Difficulty or your DC).",
         "untranslated": "Cordex above the disc's base level. Readable from this Cordex level; one level below can translate it by roll (page Difficulty + 5 – or your DC)."
       },
       "Leser": "Readable by",
@@ -155,7 +163,7 @@
       "LeerText": "No text marked.",
       "FalscheArt": "“{kategorie}” is meant for the type {art}.",
       "CordexNurUntranslated": "“Cordex {level}” only works on untranslated passages.",
-      "WertNurModul": "Only CTC Modules have a serial number – players see nothing here.",
+      "WertNurModul": "Only modules have a serial number – players see nothing here.",
       "UnbekannterWert": "Unknown value “#{name}” – players see nothing here. World values: Configure Settings → Values."
     },
     "Leser": {
@@ -405,19 +413,19 @@
       "Lager": "Items",
       "Hinzugefuegt": "{ziel} is on “{karte}” now (up to Level {level}).",
       "Umfang": "Opens",
-      "UmfangHinweis": "This module only, every CTC Module of its network – also ones you make later – or every CTC Module (a master card).",
-      "UmfangHinweisOhneNetz": "This module only, or every CTC Module (a master card). For a network card, give the module a Network in the edit window.",
+      "UmfangHinweis": "This module only, every module of its network – also ones you make later – or every module (a master card).",
+      "UmfangHinweisOhneNetz": "This module only, or every module (a master card). For a network card, give the module a Network in the edit window.",
       "UmfangSeite": "This module",
       "UmfangNetz": "Network “{netz}”",
-      "UmfangAlle": "Every CTC Module (master card)",
+      "UmfangAlle": "Every module (master card)",
       "NameAlle": "Master Access Card Level {level}",
-      "BeschreibungNetz": "Opens locked passages up to Level {level} on every CTC Module of the network “{netz}”.",
-      "BeschreibungAlle": "Opens locked passages up to Level {level} on every CTC Module.",
+      "BeschreibungNetz": "Opens locked passages up to Level {level} on every module of the network “{netz}”.",
+      "BeschreibungAlle": "Opens locked passages up to Level {level} on every module.",
       "RechtNetz": "Network “{netz}”: up to Level {level}",
-      "RechtAlle": "Every CTC Module: up to Level {level}",
+      "RechtAlle": "Every module: up to Level {level}",
       "ZielSeite": "“{seite}”",
       "ZielNetz": "Network “{netz}”",
-      "ZielAlle": "Every CTC Module"
+      "ZielAlle": "Every module"
     },
     "Uebersetzen": {
       "Titel": "Translate",
@@ -447,7 +455,7 @@
         "Name": "Name",
         "Wert": "Value"
       },
-      "Serial": "each CTC Module's own serial number",
+      "Serial": "each module's own serial number",
       "Name": "the page's name",
       "Reader": "the reading character's name",
       "ReaderGm": "Reader",

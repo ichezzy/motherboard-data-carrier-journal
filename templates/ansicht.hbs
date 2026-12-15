@@ -57,7 +57,7 @@
     <div class="dt-baender" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="dt-schirm" data-art="{{system.art}}">
       <div class="dt-schirm-kopf">
-        <span class="dt-art-label">{{artLabel}}{{#if fund}} · {{localize "DATENTRAEGER.Funde.Kurz"}}{{/if}}</span>
+        <span class="dt-art-label">{{#each kopfZeilen}}<span class="dt-kopfzeile">{{{this}}}</span>{{/each}}{{#if artLabel}}{{artLabel}}{{#if fund}} · {{localize "DATENTRAEGER.Funde.Kurz"}}{{/if}}{{else if fund}}{{localize "DATENTRAEGER.Funde.Kurz"}}{{/if}}</span>
         {{#if lesestand}}<span class="dt-lesestand">{{lesestand}}</span>{{/if}}
         <button type="button" class="dt-neu" data-dt-aktion="neu" data-tooltip="{{localize "DATENTRAEGER.Ansicht.NeuAufbauen"}}"
                 aria-label="{{localize "DATENTRAEGER.Ansicht.NeuAufbauen"}}"><i class="fa-solid fa-rotate-right" inert></i></button>

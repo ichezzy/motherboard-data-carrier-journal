@@ -8,7 +8,7 @@ import { baueSicht, mitKartenFuer, grundstufe } from "./sicht.mjs";
 import { wirksameStufe, wirksamerTotal, istErfolg } from "./wurf.mjs";
 import { leserFuerUser, cordexVon } from "./leser.mjs";
 import { oeffne } from "./geheim.mjs";
-import { leserWert, traegerWerte } from "./werte.mjs";
+import { kopfZeilen, leserWert, traegerWerte } from "./werte.mjs";
 import { weltwerte } from "./weltwerte.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -160,10 +160,10 @@ export async function sichtFuer(page, user, { archiv = false, leser = null, acto
       ? { cordex: cordexVon(game.actors?.get(versuch.actorId) ?? null), total: versuch.total }
       : null;
   }
-  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty, grundstufe: grund, werte: {
-    ...werteVon(page),
-    reader: leserWert(l, { gmText: L("DATENTRAEGER.Werte.ReaderGm"), benutzer: user?.name })
-  } });
+  const werte = { ...werteVon(page), reader: leserWert(l, { gmText: L("DATENTRAEGER.Werte.ReaderGm"), benutzer: user?.name }) };
+  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty, grundstufe: grund, werte });
+  // Header lines (0.9.0): modules only, built per reader like the text (values, #reader included).
+  sicht.kopf = page.system.art === "modul" && page.system.kopfAn !== false ? kopfZeilen(page.system.kopf, werte, { gm: Boolean(l.gm) }) : [];
   sicht.hinweis = !l.gm && versuch?.stufe === "Failure with Hope" && (versuch.geteilt || eigener) && daten.hinweis
     ? daten.hinweis
     : null;

@@ -9,7 +9,7 @@
  */
 import { MODUL_ID, SEITEN_TYP } from "./konstanten.mjs";
 import { niemand } from "./sicht.mjs";
-import { sichtFuer, versuchVon, istUebersetzen } from "./seite.mjs";
+import { sichtFuer, versuchVon, istUebersetzen, werteVon } from "./seite.mjs";
 import { escapeHtml } from "./syntax.mjs";
 import { ordnerId } from "./ordner.mjs";
 
@@ -59,6 +59,10 @@ export async function fundeAktualisieren(page) {
         audio: page.system.audio,
         bild: page.system.bild,
         rauschen: page.system.rauschen,
+        // Modules (0.9.0): the header and the serial number go along – the finding has another id.
+        seriennummer: werteVon(page).serial ?? "",
+        kopfAn: page.system.kopfAn !== false,
+        kopf: page.system.kopf ?? "",
         gmNotiz: "", preis: "", hinweis: "", geheim: ""
       },
       flags: { [MODUL_ID]: { fund: { quelle: page.uuid, zeit: Date.now() } } }

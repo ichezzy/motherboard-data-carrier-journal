@@ -57,9 +57,9 @@ test("overwritten: man merkt nichts – bis ein starker Wurf das Original wieder
   assert.ok(!ansicht("<p>{{overwritten: weg}}</p>", "anthanen").html.includes("weg"), "ohne Ersatz: einfach weg");
 });
 
-test("locked: Meldung im Kasten, Standardtext „Version 3.0 required“", () => {
+test("locked: Meldung im Kasten, Standardtext „Insufficient Permissions“", () => {
   const html = ansicht("{{locked: Kontostand}}", "modul").html;
-  assert.ok(html.includes("dt-gesperrt") && html.includes("Version 3.0 required") && !html.includes("Kontostand"));
+  assert.ok(html.includes("dt-gesperrt") && html.includes("Insufficient Permissions") && !html.includes("Kontostand"));
 });
 
 test("Failure with Hope: die zerfallene Stelle sieht aus wie corrupted der jeweiligen Art", () => {

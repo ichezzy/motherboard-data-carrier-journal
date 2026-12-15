@@ -40,6 +40,11 @@
         <datalist id="mdcj-netze-{{document.id}}">{{#each netze}}<option value="{{this}}"></option>{{/each}}</datalist>
       </div>
     </div>
+    {{> row field=systemFields.kopfAn value=source.system.kopfAn}}
+    <div class="form-group stacked">
+      <label>{{systemFields.kopf.label}} {{> help text=systemFields.kopf.hint}}</label>
+      <div class="form-fields"><textarea name="system.kopf" rows="2" placeholder="{{kopfStandard}}">{{source.system.kopf}}</textarea></div>
+    </div>
     {{/if}}
     {{#if mitAudio}}
     {{> row field=systemFields.cordex value=source.system.cordex}}

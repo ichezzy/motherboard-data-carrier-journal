@@ -10,13 +10,13 @@
     "Sheet": "Datenträger",
     "Art": {
       "anthanen": "Anthanen Disc",
-      "modul": "CTC Module"
+      "modul": "Data Carrier (modern)"
     },
     "Daten": {
       "FIELDS": {
         "art": {
           "label": "Art",
-          "hint": "Bestimmt die Optik und welche Kategorien der Markier-Dialog zuerst anbietet. Anthanen Discs können Audio haben, CTC Modules nicht."
+          "hint": "Bestimmt die Optik und welche Kategorien der Markier-Dialog zuerst anbietet. Anthanen Discs können Audio haben, moderne Datenträger (Module) nicht."
         },
         "text": {
           "label": "Text",
@@ -28,7 +28,15 @@
         },
         "netz": {
           "label": "Netz",
-          "hint": "CTC Module eines Netzes öffnen sich mit einer Netzkarte (Access Card → Öffnet). Z. B. Cyware Technologies."
+          "hint": "Module eines Netzes öffnen sich mit einer Netzkarte (Access Card → Öffnet). Z. B. Cyware Technologies."
+        },
+        "kopfAn": {
+          "label": "Kopfzeile zeigen",
+          "hint": "Die Zeilen oben auf dem Bildschirm des Moduls. Aus: dort steht nichts."
+        },
+        "kopf": {
+          "label": "Kopfzeile",
+          "hint": "Eine Zeile je Eintrag, Werte gehen ({{#serial}}, {{#cyware}}, {{#name}} …) – z. B. Cyware: NullWare 0.3 (cracked). Leer: Seriennummer und Cyware ({{#cyware}} kommt aus Values)."
         },
         "audio": {
           "label": "Audio",
@@ -44,7 +52,7 @@
         },
         "preis": {
           "label": "Preis bei Success with Fear",
-          "hint": "Nur du siehst ihn, wenn ein Spieler mit Success with Fear entschlüsselt. Leer = Standard je Art (Anthanen Disc: das Motherboard hört mit · CTC Module: PHI protokolliert)."
+          "hint": "Nur du siehst ihn, wenn ein Spieler mit Success with Fear entschlüsselt. Leer = Standard je Art (Anthanen Disc: das Motherboard hört mit · Modul: PHI protokolliert)."
         },
         "hinweis": {
           "label": "Hinweis bei Failure with Hope",
@@ -53,7 +61,7 @@
         "entschluesseln": {
           "trait": {
             "label": "Trait",
-            "hint": "Womit entschlüsselt wird. Standard: Knowledge bei Anthanen Discs, Finesse bei CTC Modules."
+            "hint": "Womit entschlüsselt wird. Standard: Knowledge bei Anthanen Discs, Finesse bei Modulen."
           },
           "difficulty": {
             "label": "Difficulty",
@@ -76,7 +84,7 @@
       "KeineMarkierungen": "Noch keine Markierungen.",
       "NachSpeichern": "Stand nach dem letzten Speichern.",
       "Niemand": "nur GM",
-      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Leser: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren. Werte: {{#serial}} (CTC), {{#name}}, {{#reader}}.",
+      "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (Module), untranslated (Anthanen). Leser: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren. Werte: {{#serial}} (Module), {{#name}}, {{#reader}}.",
       "Traeger": "Datenträger"
     },
     "Stufe": {
@@ -116,8 +124,8 @@
       "Hinweis": {
         "corrupted": "Für alle verloren – lässt sich nicht öffnen. Ohne markierten Text ist ab dieser Stelle alles verloren.",
         "overwritten": "Spieler sehen den Ersatz (oder nichts) und merken es nicht. Ein Entschlüsseln mit Difficulty der Seite + 5 – oder deinem DC – stellt das Original wieder her.",
-        "redacted": "Sichtbar verborgen: Rauschen auf Anthanen Discs, Balken auf CTC Modules. Öffnet sich mit einem Gesamtwert ab der Difficulty der Seite – oder deinem DC.",
-        "locked": "Für CTC Modules gedacht. Öffnet sich mit einer Zugangskarte dieses Levels oder per Wurf (Difficulty der Seite oder dein DC).",
+        "redacted": "Sichtbar verborgen: Rauschen auf Anthanen Discs, Balken auf Modulen. Öffnet sich mit einem Gesamtwert ab der Difficulty der Seite – oder deinem DC.",
+        "locked": "Für Module gedacht. Öffnet sich mit einer Zugangskarte dieses Levels oder per Wurf (Difficulty der Seite oder dein DC).",
         "untranslated": "Cordex über der Grundstufe der Disc. Lesbar ab diesem Cordex-Level; eine Stufe darunter kann per Wurf übersetzen (Difficulty der Seite + 5 – oder dein DC)."
       },
       "Leser": "Lesbar für",
@@ -155,7 +163,7 @@
       "LeerText": "Kein Text markiert.",
       "FalscheArt": "„{kategorie}“ ist für die Art {art} gedacht.",
       "CordexNurUntranslated": "„Cordex {level}“ wirkt nur bei untranslated.",
-      "WertNurModul": "Nur CTC Modules haben eine Seriennummer – Spieler sehen hier nichts.",
+      "WertNurModul": "Nur Module haben eine Seriennummer – Spieler sehen hier nichts.",
       "UnbekannterWert": "Unbekannter Wert „#{name}“ – Spieler sehen hier nichts. Weltwerte: Einstellungen → Werte."
     },
     "Leser": {
@@ -405,19 +413,19 @@
       "Lager": "Gegenstände",
       "Hinzugefuegt": "{ziel} ist jetzt auf „{karte}“ (bis Level {level}).",
       "Umfang": "Öffnet",
-      "UmfangHinweis": "Nur dieses Modul, jedes CTC Modul seines Netzes – auch später angelegte – oder jedes CTC Modul (eine Master Card).",
-      "UmfangHinweisOhneNetz": "Nur dieses Modul oder jedes CTC Modul (eine Master Card). Für eine Netzkarte gib dem Modul im Bearbeiten-Fenster ein Netz.",
+      "UmfangHinweis": "Nur dieses Modul, jedes Modul seines Netzes – auch später angelegte – oder jedes Modul (eine Master Card).",
+      "UmfangHinweisOhneNetz": "Nur dieses Modul oder jedes Modul (eine Master Card). Für eine Netzkarte gib dem Modul im Bearbeiten-Fenster ein Netz.",
       "UmfangSeite": "Dieses Modul",
       "UmfangNetz": "Netz „{netz}“",
-      "UmfangAlle": "Jedes CTC Modul (Master Card)",
+      "UmfangAlle": "Jedes Modul (Master Card)",
       "NameAlle": "Master Access Card Level {level}",
-      "BeschreibungNetz": "Öffnet gesperrte Stellen bis Level {level} auf jedem CTC Modul des Netzes „{netz}“.",
-      "BeschreibungAlle": "Öffnet gesperrte Stellen bis Level {level} auf jedem CTC Modul.",
+      "BeschreibungNetz": "Öffnet gesperrte Stellen bis Level {level} auf jedem Modul des Netzes „{netz}“.",
+      "BeschreibungAlle": "Öffnet gesperrte Stellen bis Level {level} auf jedem Modul.",
       "RechtNetz": "Netz „{netz}“: bis Level {level}",
-      "RechtAlle": "Jedes CTC Modul: bis Level {level}",
+      "RechtAlle": "Jedes Modul: bis Level {level}",
       "ZielSeite": "„{seite}“",
       "ZielNetz": "Netz „{netz}“",
-      "ZielAlle": "Jedes CTC Modul"
+      "ZielAlle": "Jedes Modul"
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",
@@ -447,7 +455,7 @@
         "Name": "Name",
         "Wert": "Wert"
       },
-      "Serial": "die eigene Seriennummer jedes CTC Modules",
+      "Serial": "die eigene Seriennummer jedes Moduls",
       "Name": "der Name der Seite",
       "Reader": "der Name des lesenden Charakters",
       "ReaderGm": "Leser",

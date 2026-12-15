@@ -9,7 +9,7 @@
  * The markers are replaced before the gaps are read, so a value works inside a gap too. Pure – no
  * Foundry, testable in Node.
  */
-import { WERT_MARKEN } from "./syntax.mjs";
+import { WERT_MARKEN, escapeHtml } from "./syntax.mjs";
 import { fnv1a } from "./cordex.mjs";
 
 /** Values every data carrier knows by itself (world values come on top later). */
@@ -140,6 +140,26 @@ export function einfuegbareWerte(traeger, welt) {
   const eigene = EINGEBAUTE_WERTE.filter(n => Object.hasOwn(traeger, n)).map(n => ({ name: n, wert: traeger[n], eingebaut: true }));
   const andere = Object.entries(welt).filter(([n]) => !EINGEBAUTE_WERTE.includes(n)).map(([name, wert]) => ({ name, wert, eingebaut: false }));
   return [...eigene, ...andere];
+}
+
+/* -------------------------------------------- */
+/*  Header lines (0.9.0)                        */
+/* -------------------------------------------- */
+
+/** The header a module shows when the GM wrote none (the same in every language – it is the device's own). */
+export const STANDARD_KOPF = "Serial Number: {{#serial}}\nCyware: Cyware {{#cyware}}";
+
+/**
+ * The lines at the top of a module's screen: the GM's own text (one line each, values allowed) or the
+ * default. Plain text – the GM's HTML is escaped, only values become markup.
+ * @param {string} roh                  system.kopf
+ * @param {Record<string, string>} werte
+ * @param {{gm?: boolean}} [optionen]
+ * @returns {string[]}  HTML per line
+ */
+export function kopfZeilen(roh, werte, { gm = false } = {}) {
+  const text = String(roh ?? "").trim() ? String(roh) : STANDARD_KOPF;
+  return text.split(/\r?\n/).map(z => z.trim()).filter(Boolean).map(z => setzeWerte(escapeHtml(z), werte, { gm }));
 }
 
 /** The marker for a value, as it goes into the text. */

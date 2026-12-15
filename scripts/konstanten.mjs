@@ -81,7 +81,7 @@ export const OHNE_TEXT = new Set(["corrupted"]);
 
 /** Replacement text when none is given. */
 export const STANDARD_ERSATZ = {
-  locked: "Version 3.0 required"
+  locked: "Insufficient Permissions"
 };
 
 /**
