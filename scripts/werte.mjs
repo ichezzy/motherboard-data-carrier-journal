@@ -4,6 +4,7 @@
  *
  *   {{#serial}}  serial number – CTC Modules only: the GM's own, or one worked out from the page
  *   {{#name}}    the page's name
+ *   {{#reader}}  the reading character's name (0.9.0) – the player's name without a character
  *
  * The markers are replaced before the gaps are read, so a value works inside a gap too. Pure – no
  * Foundry, testable in Node.
@@ -12,7 +13,17 @@ import { WERT_MARKEN } from "./syntax.mjs";
 import { fnv1a } from "./cordex.mjs";
 
 /** Values every data carrier knows by itself (world values come on top later). */
-export const EINGEBAUTE_WERTE = ["serial", "name"];
+export const EINGEBAUTE_WERTE = ["serial", "name", "reader"];
+
+/**
+ * {{#reader}} (0.9.0): who reads – the character's name, else the player's. The GM sees a placeholder.
+ * @param {{gm?: boolean, name?: string|null}} leser
+ * @param {{gmText?: string, benutzer?: string|null}} [optionen]  benutzer = the player's name
+ */
+export function leserWert(leser, { gmText = "", benutzer = "" } = {}) {
+  if (leser?.gm) return gmText;
+  return String(leser?.name || benutzer || "");
+}
 
 /** Serial number from the page's id: `C-` and four digits, the same every time. */
 export function automatischeSeriennummer(id) {

@@ -47,7 +47,8 @@ export class WerteFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       anzahl: weltwertZeilen().length,
       eingebaut: [
         { name: "#serial", text: L("DATENTRAEGER.Werte.Serial") },
-        { name: "#name", text: L("DATENTRAEGER.Werte.Name") }
+        { name: "#name", text: L("DATENTRAEGER.Werte.Name") },
+        { name: "#reader", text: L("DATENTRAEGER.Werte.Reader") }
       ],
       zeilen: zeilen.map((z, index) => ({
         index, name: z.name, wert: z.wert,

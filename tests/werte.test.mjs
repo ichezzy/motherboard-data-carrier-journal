@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { zerlege, luecken, wertMarkeAn } from "../scripts/syntax.mjs";
 import {
   automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt,
-  einfuegbareWerte, wertMarke
+  einfuegbareWerte, wertMarke, leserWert
 } from "../scripts/werte.mjs";
 import { baueSicht, niemand, gmLeser } from "../scripts/sicht.mjs";
 
@@ -143,4 +143,21 @@ test("Insert Value: the carrier's own values first (serial, name), then the worl
 test("Insert Value: the marker it writes is read back as that value", () => {
   assert.equal(wertMarke("cyware"), "{{#cyware}}");
   assert.equal(setzeWerte(`v${wertMarke("cyware")}`, { cyware: "2.179" }), `v<span class="dt-wert" data-wert="cyware">2.179</span>`);
+});
+
+// {{#reader}} (0.9.0, step 1)
+test("Reader value: the character's name, else the player's; the GM gets a placeholder", () => {
+  assert.equal(leserWert({ gm: false, name: "Erinys Vael" }, { benutzer: "Kim" }), "Erinys Vael");
+  assert.equal(leserWert({ gm: false, name: null }, { benutzer: "Kim" }), "Kim");
+  assert.equal(leserWert({ gm: true }, { gmText: "Reader", benutzer: "Chezzy" }), "Reader");
+  assert.equal(leserWert({ gm: false }), "");
+});
+
+test("Reader value in the view and in the checks: built in, not a world value", () => {
+  const werte = { ...traegerWerte({ art: "modul", name: "Manual", id: "abc" }), reader: "Erinys Vael" };
+  const sicht = baueSicht("<p>Dear {{#reader}},</p>", leser(), {}, { art: "modul", werte });
+  assert.match(sicht.html, /Dear <span class="dt-wert" data-wert="reader">Erinys Vael<\/span>,/);
+  assert.equal(pruefeWeltwerte([{ name: "Reader", wert: "x" }])[0].fehler, "eingebaut");
+  assert.deepEqual(einfuegbareWerte({ name: "Manual", reader: "the reading character's name" }, { cyware: "2.179" }).map(w => w.name),
+    ["name", "reader", "cyware"]);
 });

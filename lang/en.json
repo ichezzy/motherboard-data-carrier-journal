@@ -72,7 +72,7 @@
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (CTC), {{#name}}.",
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (CTC), {{#name}}, {{#reader}}.",
       "Traeger": "Data Carrier"
     },
     "Stufe": {
@@ -419,6 +419,8 @@
       },
       "Serial": "each CTC Module's own serial number",
       "Name": "the page's name",
+      "Reader": "the reading character's name",
+      "ReaderGm": "Reader",
       "Neu": "Add Value",
       "Speichern": "Save",
       "Loeschen": "Delete",

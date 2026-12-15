@@ -256,7 +256,8 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       warnungen: this._pruefe(l, system.art, namen, ancestries)
     }));
     // Values (0.8.0): what each {{#name}} shows – or why it shows nothing.
-    context.werte = pruefeWerte(daten.text, werteVon(page), system.art).map(w => ({
+    const leserText = L("DATENTRAEGER.Werte.Reader");
+    context.werte = pruefeWerte(daten.text, { ...werteVon(page), reader: leserText }, system.art).map(w => ({
       name: `#${w.name}`,
       wert: w.wert,
       warnung: w.warnung === "nurModul" ? L("DATENTRAEGER.Warnung.WertNurModul")
@@ -391,7 +392,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
         id: page.id,
         seriennummer: el.querySelector("[name='system.seriennummer']")?.value ?? page.system.seriennummer
       });
-      fuegeWertEin(this.#editorView, traeger, weltwerte());
+      fuegeWertEin(this.#editorView, { ...traeger, reader: L("DATENTRAEGER.Werte.Reader") }, weltwerte());
     });
   }
 

@@ -99,6 +99,7 @@ export function leserFuerActor(actor) {
   const voll = falte(actor.name);
   return {
     gm: false,
+    name: actor.name,
     ancestries: ancestriesVon(actor),
     namen: new Set([voll, voll.split(" ")[0]]),
     stufe: null,
