@@ -378,7 +378,7 @@
     },
     "Karten": {
       "Knopf": "Access Card",
-      "Tip": "Create an access card for this module. It opens locked passages up to its level without a roll.",
+      "Tip": "Create an access card for this module, or write the module onto a card the group already has. It opens locked passages up to its level without a roll.",
       "Titel": "Create Access Card",
       "Level": "Level",
       "LevelHinweis": "Preselected: the highest level a locked passage on this page asks for.",
@@ -387,7 +387,19 @@
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Opens locked passages up to Level {level} on the data carrier “{seite}”.",
       "Ok": "Create",
-      "BeschreibungSerial": "Opens locked passages up to Level {level} on the data carrier “{seite}”, serial number {serial}."
+      "BeschreibungSerial": "Opens locked passages up to Level {level} on the data carrier “{seite}”, serial number {serial}.",
+      "Karte": "Card",
+      "KarteNeu": "New card",
+      "KarteHinweis": "Write this module onto a card the group already has – one card for many doors. A level it already opens here is replaced.",
+      "SchonDrauf": "opens Level {level} here",
+      "OkSchreiben": "Write to Card",
+      "NameMehrere": "Access Card · {anzahl} data carriers",
+      "BeschreibungListe": "Opens locked passages on these data carriers:",
+      "Recht": "{seite} ({serial}): up to Level {level}",
+      "RechtOhneSerial": "{seite}: up to Level {level}",
+      "Unbekannt": "a deleted data carrier",
+      "Lager": "Items",
+      "Hinzugefuegt": "“{seite}” is on “{karte}” now (up to Level {level})."
     },
     "Uebersetzen": {
       "Titel": "Translate",

@@ -378,7 +378,7 @@
     },
     "Karten": {
       "Knopf": "Zugangskarte",
-      "Tip": "Eine Zugangskarte für dieses Modul anlegen. Sie öffnet gesperrte Stellen bis zu ihrem Level ohne Wurf.",
+      "Tip": "Eine Zugangskarte für dieses Modul anlegen oder das Modul auf eine Karte schreiben, die die Gruppe schon hat. Sie öffnet gesperrte Stellen bis zu ihrem Level ohne Wurf.",
       "Titel": "Zugangskarte anlegen",
       "Level": "Level",
       "LevelHinweis": "Vorgewählt ist das höchste Level, das eine gesperrte Stelle auf dieser Seite verlangt.",
@@ -387,7 +387,19 @@
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“.",
       "Ok": "Anlegen",
-      "BeschreibungSerial": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“, Seriennummer {serial}."
+      "BeschreibungSerial": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“, Seriennummer {serial}.",
+      "Karte": "Karte",
+      "KarteNeu": "Neue Karte",
+      "KarteHinweis": "Dieses Modul auf eine Karte schreiben, die die Gruppe schon hat – eine Karte für viele Türen. Ein Level, das sie hier schon öffnet, wird ersetzt.",
+      "SchonDrauf": "öffnet hier Level {level}",
+      "OkSchreiben": "Auf Karte schreiben",
+      "NameMehrere": "Zugangskarte · {anzahl} Datenträger",
+      "BeschreibungListe": "Öffnet gesperrte Stellen auf diesen Datenträgern:",
+      "Recht": "{seite} ({serial}): bis Level {level}",
+      "RechtOhneSerial": "{seite}: bis Level {level}",
+      "Unbekannt": "ein gelöschter Datenträger",
+      "Lager": "Gegenstände",
+      "Hinzugefuegt": "„{seite}“ ist jetzt auf „{karte}“ (bis Level {level})."
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",
