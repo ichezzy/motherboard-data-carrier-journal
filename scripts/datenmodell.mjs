@@ -36,6 +36,8 @@ export class DatentraegerDaten extends foundry.abstract.TypeDataModel {
       text: new HTMLField({ required: true, blank: true, initial: "" }),
       // CTC Modules (0.8.0): shown for {{#serial}}. Empty = worked out from the page (werte.mjs).
       seriennummer: new StringField({ required: true, blank: true, initial: "" }),
+      // CTC Modules (0.9.0): one network card opens every module of the same network (zugangsrechte.mjs).
+      netz: new StringField({ required: true, blank: true, initial: "" }),
       audio: new FilePathField({ categories: ["AUDIO"], base64: false, required: false, nullable: true, initial: null }),
       bild: new FilePathField({ categories: ["IMAGE"], base64: false, required: false, nullable: true, initial: null }),
       // Rauschteppich unter dem Audio, 0 = aus. min/max/step → Foundry zeigt einen Schieberegler.

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kartenRechte, mitRecht, rechteVonKarten } from "../scripts/zugangsrechte.mjs";
+import { kartenRechte, mitRecht, rechteVonKarten, oeffnetSeite, netzName, rechtSchluessel } from "../scripts/zugangsrechte.mjs";
+import { baueSicht, niemand, mitKartenFuer } from "../scripts/sicht.mjs";
 
 // Access rights (0.9.0): one card, several data carriers.
 const A = "JournalEntry.j.JournalEntryPage.a";
@@ -29,4 +30,43 @@ test("Rights of a character: every right of every card it carries; made-up ids c
     { level: 2, seite: A }, { level: 1, seite: A }, { level: 3, seite: B }
   ]);
   assert.deepEqual(rechteVonKarten(register, ["toString"]), [], "no prototype keys");
+});
+
+// Networks and master cards (0.9.0, step 3)
+test("Network names: spaces and case don't matter", () => {
+  assert.equal(netzName("  Cyware   Technologies "), "cyware technologies");
+  assert.equal(netzName(null), "");
+  assert.equal(rechtSchluessel({ netz: "CYWARE Technologies", level: 1 }), rechtSchluessel({ netz: "cyware technologies", level: 3 }));
+});
+
+test("Rights: network and master rights are kept; the same network again only changes its level", () => {
+  const eintrag = mitRecht(mitRecht({ level: 2, seite: A }, { netz: " Cyware  Technologies ", level: 1 }), { alle: true, level: 1 });
+  assert.deepEqual(eintrag.rechte, [{ seite: A, level: 2 }, { netz: "Cyware Technologies", level: 1 }, { alle: true, level: 1 }]);
+  assert.deepEqual(mitRecht(eintrag, { netz: "cyware technologies", level: 3 }).rechte[1], { netz: "cyware technologies", level: 3 });
+  assert.deepEqual(kartenRechte({ rechte: [{ netz: "  ", level: 1 }, { alle: "yes", level: 1 }] }), [], "an empty network or a fake master right counts for nothing");
+});
+
+test("Where a right works: its page anywhere; a network or master right only on CTC Modules", () => {
+  const modul = { uuid: B, art: "modul", netz: "Cyware Technologies" };
+  assert.ok(oeffnetSeite({ seite: B, level: 1 }, modul));
+  assert.ok(!oeffnetSeite({ seite: A, level: 1 }, modul));
+  assert.ok(oeffnetSeite({ netz: "cyware  technologies", level: 1 }, modul));
+  assert.ok(!oeffnetSeite({ netz: "Ferrond Port", level: 1 }, modul));
+  assert.ok(!oeffnetSeite({ netz: "Cyware Technologies", level: 1 }, { ...modul, netz: "" }));
+  assert.ok(oeffnetSeite({ alle: true, level: 1 }, { uuid: A, art: "modul", netz: "" }));
+  assert.ok(!oeffnetSeite({ alle: true, level: 1 }, { uuid: A, art: "anthanen" }), "not on Anthanen Discs");
+  assert.ok(!oeffnetSeite({ netz: "Cyware Technologies", level: 1 }, { uuid: A, art: "anthanen", netz: "Cyware Technologies" }));
+  assert.ok(oeffnetSeite({ seite: A, level: 1 }, { uuid: A, art: "anthanen" }), "a card made for a disc still opens it");
+});
+
+test("In the view: a network card opens a module of its network up to its level", () => {
+  const roh = "{{locked | Level 1: Lobby}} {{locked | Level 2: Vault}}";
+  const leser = (...zugang) => ({ ...niemand(), zugang });
+  const sieht = (l, seite, wort) => baueSicht(roh, mitKartenFuer(l, seite), {}, { difficulty: 30 }).html.includes(wort);
+  const cyware = { uuid: B, art: "modul", netz: "Cyware Technologies" };
+  assert.ok(sieht(leser({ netz: "Cyware Technologies", level: 1 }), cyware, "Lobby"));
+  assert.ok(!sieht(leser({ netz: "Cyware Technologies", level: 1 }), cyware, "Vault"), "Level 1 doesn't open Level 2");
+  assert.ok(!sieht(leser({ netz: "Ferrond Port", level: 3 }), cyware, "Lobby"));
+  assert.ok(sieht(leser({ alle: true, level: 2 }), cyware, "Vault"), "master card");
+  assert.ok(sieht(leser({ seite: B, level: 2 }), B, "Vault"), "page uuid alone still works");
 });

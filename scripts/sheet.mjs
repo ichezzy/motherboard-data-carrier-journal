@@ -20,7 +20,7 @@ import { GEHEIME_FELDER } from "./datenmodell.mjs";
 import { oeffne, istVerschluesselt, istFund, geheimmodusAn, schluesselBereit, speicherWerte } from "./geheim.mjs";
 import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./entschluesseln.mjs";
 import { beuteAnlegen } from "./beute.mjs";
-import { kartenDialog } from "./karten.mjs";
+import { kartenDialog, bekannteNetze } from "./karten.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
 import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
 
@@ -233,6 +233,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.lueckenHilfe = (KATEGORIEN_JE_ART[system.art] ?? []).map(lueckenWort).join(" · ");
     context.istModul = system.art === "modul";
     context.autoSeriennummer = automatischeSeriennummer(page.id);
+    context.netze = context.istModul ? bekannteNetze() : [];
     context.wurfTitel = L(wurfKey(page, "Titel"));
     context.wurfErklaerung = L(wurfKey(page, "Erklaerung"));
 

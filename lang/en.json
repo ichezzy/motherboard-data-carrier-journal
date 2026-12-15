@@ -26,6 +26,10 @@
           "label": "Serial Number",
           "hint": "Shown where the text says {{#serial}}. Empty: the module's own number."
         },
+        "netz": {
+          "label": "Network",
+          "hint": "CTC Modules of one network open with one network card (Access Card → Opens). E.g. Cyware Technologies."
+        },
         "audio": {
           "label": "Audio",
           "hint": "An mp3 or ogg file, optional."
@@ -399,7 +403,21 @@
       "RechtOhneSerial": "{seite}: up to Level {level}",
       "Unbekannt": "a deleted data carrier",
       "Lager": "Items",
-      "Hinzugefuegt": "“{seite}” is on “{karte}” now (up to Level {level})."
+      "Hinzugefuegt": "{ziel} is on “{karte}” now (up to Level {level}).",
+      "Umfang": "Opens",
+      "UmfangHinweis": "This module only, every CTC Module of its network – also ones you make later – or every CTC Module (a master card).",
+      "UmfangHinweisOhneNetz": "This module only, or every CTC Module (a master card). For a network card, give the module a Network in the edit window.",
+      "UmfangSeite": "This module",
+      "UmfangNetz": "Network “{netz}”",
+      "UmfangAlle": "Every CTC Module (master card)",
+      "NameAlle": "Master Access Card Level {level}",
+      "BeschreibungNetz": "Opens locked passages up to Level {level} on every CTC Module of the network “{netz}”.",
+      "BeschreibungAlle": "Opens locked passages up to Level {level} on every CTC Module.",
+      "RechtNetz": "Network “{netz}”: up to Level {level}",
+      "RechtAlle": "Every CTC Module: up to Level {level}",
+      "ZielSeite": "“{seite}”",
+      "ZielNetz": "Network “{netz}”",
+      "ZielAlle": "Every CTC Module"
     },
     "Uebersetzen": {
       "Titel": "Translate",

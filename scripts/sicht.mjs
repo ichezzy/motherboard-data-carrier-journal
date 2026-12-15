@@ -7,6 +7,7 @@ import { cordexHtml, cordexPlatzhalter, fnv1a, zufall } from "./cordex.mjs";
 import { STUFEN, STANDARD_ERSATZ, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, CORDEX_GRUND, CORDEX_AUFSCHLAG, lueckenWort } from "./konstanten.mjs";
 import { dcVon } from "./wurf.mjs";
 import { setzeWerte } from "./werte.mjs";
+import { oeffnetSeite } from "./zugangsrechte.mjs";
 
 /**
  * @typedef {object} Leser
@@ -22,10 +23,15 @@ import { setzeWerte } from "./werte.mjs";
  *           translator's Cordex level (0.7.0)
  */
 
-/** The reader with only the access cards made for this page (cards are bound since 0.6.2). */
-export function mitKartenFuer(leser, seiteUuid) {
+/**
+ * The reader with only the access rights that work on this page: its own (cards are bound since 0.6.2),
+ * and on CTC Modules those for its network or for every module (0.9.0).
+ * @param {string|{uuid: string, art?: string, netz?: string}} seite  page uuid, or the page in short
+ */
+export function mitKartenFuer(leser, seite) {
   if (!leser.zugang) return leser;
-  return { ...leser, zugang: leser.zugang.filter(k => k.seite === seiteUuid) };
+  const ziel = typeof seite === "string" ? { uuid: seite } : seite;
+  return { ...leser, zugang: leser.zugang.filter(k => oeffnetSeite(k, ziel)) };
 }
 
 /** Ein Leser ohne Charakter: liest keine Lücke. */

@@ -145,7 +145,7 @@ export function werteVon(page) {
 export async function sichtFuer(page, user, { archiv = false, leser = null, actorId = null } = {}) {
   const daten = await oeffne(page);
   // Access cards are bound to the data carrier they were made for (0.6.2).
-  const l = mitKartenFuer(leser ?? leserFuerUser(user, { actorId }), page.uuid);
+  const l = mitKartenFuer(leser ?? leserFuerUser(user, { actorId }), { uuid: page.uuid, art: page.system.art, netz: page.system.netz });
   const versuch = versuchVon(page);
   const { difficulty } = wurfVon(page);
   const eigener = istEigenerVersuch(versuch, user);

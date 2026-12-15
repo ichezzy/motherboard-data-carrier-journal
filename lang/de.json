@@ -26,6 +26,10 @@
           "label": "Seriennummer",
           "hint": "Steht dort, wo im Text {{#serial}} steht. Leer: die eigene Nummer des Moduls."
         },
+        "netz": {
+          "label": "Netz",
+          "hint": "CTC Module eines Netzes öffnen sich mit einer Netzkarte (Access Card → Öffnet). Z. B. Cyware Technologies."
+        },
         "audio": {
           "label": "Audio",
           "hint": "Eine mp3- oder ogg-Datei, optional."
@@ -399,7 +403,21 @@
       "RechtOhneSerial": "{seite}: bis Level {level}",
       "Unbekannt": "ein gelöschter Datenträger",
       "Lager": "Gegenstände",
-      "Hinzugefuegt": "„{seite}“ ist jetzt auf „{karte}“ (bis Level {level})."
+      "Hinzugefuegt": "{ziel} ist jetzt auf „{karte}“ (bis Level {level}).",
+      "Umfang": "Öffnet",
+      "UmfangHinweis": "Nur dieses Modul, jedes CTC Modul seines Netzes – auch später angelegte – oder jedes CTC Modul (eine Master Card).",
+      "UmfangHinweisOhneNetz": "Nur dieses Modul oder jedes CTC Modul (eine Master Card). Für eine Netzkarte gib dem Modul im Bearbeiten-Fenster ein Netz.",
+      "UmfangSeite": "Dieses Modul",
+      "UmfangNetz": "Netz „{netz}“",
+      "UmfangAlle": "Jedes CTC Modul (Master Card)",
+      "NameAlle": "Master Access Card Level {level}",
+      "BeschreibungNetz": "Öffnet gesperrte Stellen bis Level {level} auf jedem CTC Modul des Netzes „{netz}“.",
+      "BeschreibungAlle": "Öffnet gesperrte Stellen bis Level {level} auf jedem CTC Modul.",
+      "RechtNetz": "Netz „{netz}“: bis Level {level}",
+      "RechtAlle": "Jedes CTC Modul: bis Level {level}",
+      "ZielSeite": "„{seite}“",
+      "ZielNetz": "Netz „{netz}“",
+      "ZielAlle": "Jedes CTC Modul"
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",

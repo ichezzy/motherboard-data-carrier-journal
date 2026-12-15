@@ -17,7 +17,7 @@ import { ordnerId } from "./ordner.mjs";
 import { oeffne } from "./geheim.mjs";
 import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
 import { traegerWerte } from "./werte.mjs";
-import { KARTEN_LEVEL, kartenRechte, mitRecht, rechteVonKarten } from "./zugangsrechte.mjs";
+import { KARTEN_LEVEL, kartenRechte, mitRecht, netzName, oeffnetSeite, rechteVonKarten, rechtSchluessel } from "./zugangsrechte.mjs";
 
 export { KARTEN_LEVEL };
 
@@ -35,6 +35,17 @@ export function registriereKarten() {
 /** Alle ausgestellten Karten: { kennung: { rechte: [{ seite, level }] } } (old form: { level, seite }) */
 function register() {
   return game.settings.get(MODUL_ID, "zugangskarten") ?? {};
+}
+
+/** Every network a CTC Module in this world names (0.9.0), for the edit window's suggestions. */
+export function bekannteNetze() {
+  const netze = new Map();
+  for (const page of game.journal.contents.flatMap(e => e.pages.contents)) {
+    if (page.type !== SEITEN_TYP) continue;
+    const roh = String(page.system?.netz ?? "").trim().replace(/\s+/g, " ");
+    if (roh && !netze.has(netzName(roh))) netze.set(netzName(roh), roh);
+  }
+  return [...netze.values()].sort((a, b) => a.localeCompare(b, game.i18n.lang));
 }
 
 /** The card id an item carries – or null. */
@@ -64,32 +75,54 @@ function seitenInfo(uuid) {
   return { name: page.name, serial: serial ?? null };
 }
 
-/** Default card name: "Reminder – Access Card Level 2 · C-1425"; with several data carriers "Access Card · 3 data carriers". */
+/**
+ * Default card name: "Reminder – Access Card Level 2 · C-1425", "Cyware Technologies – Access Card Level 2",
+ * "Master Access Card Level 3"; with several rights "Access Card · 3 data carriers".
+ */
 function kartenTitel(rechte) {
   if (rechte.length !== 1) return F("DATENTRAEGER.Karten.NameMehrere", { anzahl: rechte.length });
-  const [{ seite, level }] = rechte;
-  const { name, serial } = seitenInfo(seite);
-  const titel = F("DATENTRAEGER.Karten.Name", { level, seite: name });
+  const [r] = rechte;
+  if (r.alle) return F("DATENTRAEGER.Karten.NameAlle", { level: r.level });
+  if (r.netz) return F("DATENTRAEGER.Karten.Name", { level: r.level, seite: r.netz });
+  const { name, serial } = seitenInfo(r.seite);
+  const titel = F("DATENTRAEGER.Karten.Name", { level: r.level, seite: name });
   return serial ? `${titel} · ${serial}` : titel;
 }
 
-/** The card's description: one sentence for one data carrier, a list for several. */
+/** One right in words: a sentence when it is the card's only right, a list line otherwise. */
+function rechtText(r, { satz }) {
+  const { level } = r;
+  if (r.alle) return F(satz ? "DATENTRAEGER.Karten.BeschreibungAlle" : "DATENTRAEGER.Karten.RechtAlle", { level });
+  if (r.netz) return F(satz ? "DATENTRAEGER.Karten.BeschreibungNetz" : "DATENTRAEGER.Karten.RechtNetz", { level, netz: r.netz });
+  const { name, serial } = seitenInfo(r.seite);
+  if (satz) return F(serial ? "DATENTRAEGER.Karten.BeschreibungSerial" : "DATENTRAEGER.Karten.Beschreibung", { level, seite: name, serial });
+  return F(serial ? "DATENTRAEGER.Karten.Recht" : "DATENTRAEGER.Karten.RechtOhneSerial", { seite: name, serial, level });
+}
+
+/** The card's description: one sentence for one right, a list for several. */
 function kartenBeschreibung(rechte) {
-  if (rechte.length === 1) {
-    const [{ level }] = rechte;
-    const { name, serial } = seitenInfo(rechte[0].seite);
-    const text = serial
-      ? F("DATENTRAEGER.Karten.BeschreibungSerial", { level, seite: name, serial })
-      : F("DATENTRAEGER.Karten.Beschreibung", { level, seite: name });
-    return `<p>${escapeHtml(text)}</p>`;
-  }
-  const zeilen = rechte.map(({ seite, level }) => {
-    const { name, serial } = seitenInfo(seite);
-    const text = F(serial ? "DATENTRAEGER.Karten.Recht" : "DATENTRAEGER.Karten.RechtOhneSerial", { seite: name, serial, level });
-    return `<li>${escapeHtml(text)}</li>`;
-  });
+  if (rechte.length === 1) return `<p>${escapeHtml(rechtText(rechte[0], { satz: true }))}</p>`;
+  const zeilen = rechte.map(r => `<li>${escapeHtml(rechtText(r, { satz: false }))}</li>`);
   return `<p>${escapeHtml(L("DATENTRAEGER.Karten.BeschreibungListe"))}</p><ul>${zeilen.join("")}</ul>`;
 }
+
+/** What a right opens, for the notification: "“Gate Control”", "Network “Cyware”", "Every CTC Module". */
+function zielText(r) {
+  if (r.alle) return L("DATENTRAEGER.Karten.ZielAlle");
+  if (r.netz) return F("DATENTRAEGER.Karten.ZielNetz", { netz: r.netz });
+  return F("DATENTRAEGER.Karten.ZielSeite", { seite: seitenInfo(r.seite).name });
+}
+
+/** The right the dialog means (0.9.0): this module, its network (if it names one) or every CTC Module. */
+function rechtFuer(page, umfang, level) {
+  const netz = String(page.system?.netz ?? "").trim().replace(/\s+/g, " ");
+  if (umfang === "alle") return { alle: true, level };
+  if (umfang === "netz" && netz) return { netz, level };
+  return { seite: page.uuid, level };
+}
+
+/** The page in short, for oeffnetSeite(). */
+const seiteKurz = page => ({ uuid: page.uuid, art: page.system?.art, netz: page.system?.netz });
 
 const hoechstes = rechte => Math.max(1, ...rechte.map(r => r.level));
 
@@ -124,11 +157,14 @@ export function ausgestellteKarten() {
   })).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 }
 
-/** Karte ausstellen (nur GM): Eintrag im Register, Loot-Item im eingestellten Ordner. */
-export async function zugangskarteAnlegen(page, { level, name = "" } = {}) {
+/**
+ * Karte ausstellen (nur GM): Eintrag im Register, Loot-Item im eingestellten Ordner.
+ * @param {{level: number, name?: string, umfang?: "seite"|"netz"|"alle"}} optionen  umfang: what it opens (0.9.0)
+ */
+export async function zugangskarteAnlegen(page, { level, name = "", umfang = "seite" } = {}) {
   if (!game.user.isGM || page?.type !== SEITEN_TYP || !KARTEN_LEVEL.includes(level)) return null;
   const karte = foundry.utils.randomID();
-  const eintrag = mitRecht(null, { seite: page.uuid, level });
+  const eintrag = mitRecht(null, rechtFuer(page, umfang, level));
   await game.settings.set(MODUL_ID, "zugangskarten", { ...foundry.utils.deepClone(register()), [karte]: eintrag });
 
   const rechte = kartenRechte(eintrag);
@@ -145,15 +181,17 @@ export async function zugangskarteAnlegen(page, { level, name = "" } = {}) {
 }
 
 /**
- * Write one more data carrier onto a card (nur GM) – or give it a new level there. Every copy of the
- * card gets the new description; a name or picture the GM didn't change follows the card's content.
+ * Write one more right onto a card (nur GM) – this data carrier, its network or every CTC Module – or give
+ * a right it already has a new level. Every copy of the card gets the new description; a name or picture
+ * the GM didn't change follows the card's content.
  * @returns {Promise<Item[]>}  the card's items
  */
-export async function zugangHinzufuegen(kennung, page, level) {
+export async function zugangHinzufuegen(kennung, page, level, umfang = "seite") {
   const alle = foundry.utils.deepClone(register());
   if (!game.user.isGM || page?.type !== SEITEN_TYP || !KARTEN_LEVEL.includes(level) || !Object.hasOwn(alle, kennung)) return [];
   const vorher = kartenRechte(alle[kennung]);
-  alle[kennung] = mitRecht(alle[kennung], { seite: page.uuid, level });
+  const recht = rechtFuer(page, umfang, level);
+  alle[kennung] = mitRecht(alle[kennung], recht);
   await game.settings.set(MODUL_ID, "zugangskarten", alle);
 
   const nachher = kartenRechte(alle[kennung]);
@@ -166,7 +204,7 @@ export async function zugangHinzufuegen(kennung, page, level) {
     if (item.img === altBild) update.img = neuBild;
     await item.update(update);
   }
-  ui.notifications.info(F("DATENTRAEGER.Karten.Hinzugefuegt", { seite: page.name, karte: items[0]?.name ?? neuTitel, level }));
+  ui.notifications.info(F("DATENTRAEGER.Karten.Hinzugefuegt", { ziel: zielText(recht), karte: items[0]?.name ?? neuTitel, level }));
   return items;
 }
 
@@ -175,8 +213,9 @@ export async function zugangHinzufuegen(kennung, page, level) {
 /* -------------------------------------------- */
 
 /**
- * Dialog „Access Card“ for one data carrier: a new card or one the group already has, the level
- * (the page's highest preselected – or what the chosen card already opens here) and a name for a new card.
+ * Dialog „Access Card“ for one data carrier: a new card or one the group already has, what it opens
+ * (this module, its network, every CTC Module), the level (the page's highest preselected – or what the
+ * chosen card already opens) and a name for a new card.
  */
 export async function kartenDialog(page) {
   if (!game.user.isGM || page?.type !== SEITEN_TYP) return;
@@ -184,25 +223,41 @@ export async function kartenDialog(page) {
   try {
     vorschlag = hoechstesLevel((await oeffne(page)).text) || 1;
   } catch { /* Secret Mode without the key: no suggestion, Level 1 */ }
-  const standardName = level => kartenTitel([{ seite: page.uuid, level }]);
   const karten = ausgestellteKarten();
-  const levelHier = kennung => karten.find(k => k.kennung === kennung)?.rechte.find(r => r.seite === page.uuid)?.level ?? null;
+  const istModul = page.system?.art === "modul";
+  const netz = String(page.system?.netz ?? "").trim().replace(/\s+/g, " ");
+  // The level a card has for exactly this right – and the highest it opens on this page in any way.
+  const levelFuer = (kennung, umfang) => {
+    const schluessel = rechtSchluessel(rechtFuer(page, umfang, 1));
+    return karten.find(k => k.kennung === kennung)?.rechte.find(r => rechtSchluessel(r) === schluessel)?.level ?? null;
+  };
+  const levelHier = kennung => {
+    const levels = (karten.find(k => k.kennung === kennung)?.rechte ?? []).filter(r => oeffnetSeite(r, seiteKurz(page))).map(r => r.level);
+    return levels.length ? Math.max(...levels) : null;
+  };
 
   const kartenOptionen = karten.map(k => {
     const hier = levelHier(k.kennung);
     const zusatz = [k.halter.join(", "), hier ? F("DATENTRAEGER.Karten.SchonDrauf", { level: hier }) : ""].filter(Boolean).join(" · ");
     return `<option value="${escapeHtml(k.kennung)}">${escapeHtml(k.name)} (${escapeHtml(zusatz)})</option>`;
   }).join("");
+  const umfaenge = istModul
+    ? [["seite", L("DATENTRAEGER.Karten.UmfangSeite")], ...(netz ? [["netz", F("DATENTRAEGER.Karten.UmfangNetz", { netz })]] : []),
+      ["alle", L("DATENTRAEGER.Karten.UmfangAlle")]]
+    : [];
   const feld = (name, html) => `<div class="dt-feld" data-feld="${name}">${html}</div>`;
   const content = dialogBody(`
       ${karten.length ? row(L("DATENTRAEGER.Karten.Karte"),
         `<select name="karte"><option value="">${escapeHtml(L("DATENTRAEGER.Karten.KarteNeu"))}</option>${kartenOptionen}</select>`,
         { classes: "stacked", hint: L("DATENTRAEGER.Karten.KarteHinweis") }) : ""}
+      ${umfaenge.length ? row(L("DATENTRAEGER.Karten.Umfang"),
+        `<select name="umfang">${umfaenge.map(([wert, text]) => `<option value="${wert}">${escapeHtml(text)}</option>`).join("")}</select>`,
+        { hint: L(netz ? "DATENTRAEGER.Karten.UmfangHinweis" : "DATENTRAEGER.Karten.UmfangHinweisOhneNetz") }) : ""}
       ${row(L("DATENTRAEGER.Karten.Level"),
         `<select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}"${l === vorschlag ? " selected" : ""}>Level ${l}</option>`).join("")}</select>`,
         { hint: L("DATENTRAEGER.Karten.LevelHinweis") })}
       ${feld("name", row(L("DATENTRAEGER.Karten.NameFeld"),
-        `<input type="text" name="name" placeholder="${escapeHtml(standardName(vorschlag))}">`,
+        `<input type="text" name="name" placeholder="${escapeHtml(kartenTitel([rechtFuer(page, "seite", vorschlag)]))}">`,
         { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") }))}`);
 
   const eingabe = await foundry.applications.api.DialogV2.wait({
@@ -215,20 +270,23 @@ export async function kartenDialog(page) {
       const el = dialog.element;
       const f = el.querySelector("form")?.elements;
       if (!f) return;
-      // The name placeholder follows the level; an existing card hides the name and changes the button.
+      const umfang = () => f.umfang?.value ?? "seite";
+      // The name placeholder follows scope and level; an existing card hides the name and changes the button.
       const anpassen = () => {
         const vorhanden = Boolean(f.karte?.value);
         el.querySelector("[data-feld='name']").hidden = vorhanden;
-        f.name.placeholder = standardName(Number(f.level.value));
+        f.name.placeholder = kartenTitel([rechtFuer(page, umfang(), Number(f.level.value))]);
         const knopf = el.querySelector("[data-action='ok'] span") ?? el.querySelector("[data-action='ok']");
         if (knopf) knopf.textContent = L(vorhanden ? "DATENTRAEGER.Karten.OkSchreiben" : "DATENTRAEGER.Karten.Ok");
       };
-      f.level.addEventListener("change", anpassen);
-      f.karte?.addEventListener("change", () => {
-        const hier = levelHier(f.karte.value);
-        f.level.value = String(hier ?? vorschlag);
+      // The level the chosen card already has for the chosen scope – else the page's suggestion.
+      const levelVorwaehlen = () => {
+        f.level.value = String((f.karte?.value && levelFuer(f.karte.value, umfang())) || vorschlag);
         anpassen();
-      });
+      };
+      f.level.addEventListener("change", anpassen);
+      f.karte?.addEventListener("change", levelVorwaehlen);
+      f.umfang?.addEventListener("change", levelVorwaehlen);
       anpassen();
     },
     buttons: [
@@ -239,7 +297,7 @@ export async function kartenDialog(page) {
         default: true,
         callback: (event, button) => {
           const f = button.form.elements;
-          return { level: Number(f.level.value), name: f.name.value, karte: f.karte?.value || null };
+          return { level: Number(f.level.value), name: f.name.value, karte: f.karte?.value || null, umfang: f.umfang?.value ?? "seite" };
         }
       },
       cancelButton()
@@ -247,7 +305,7 @@ export async function kartenDialog(page) {
   });
   if (!eingabe || typeof eingabe !== "object") return;
   if (!eingabe.karte) return zugangskarteAnlegen(page, eingabe);
-  const items = await zugangHinzufuegen(eingabe.karte, page, eingabe.level);
+  const items = await zugangHinzufuegen(eingabe.karte, page, eingabe.level, eingabe.umfang);
   items[0]?.sheet?.render({ force: true });
   return items[0] ?? null;
 }
