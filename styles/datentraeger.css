@@ -560,7 +560,7 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 }
 
 /* ==================================================================== */
-/*  Frame in the Motherboard UI look (0.6.1, kit round 1 in 0.7.2)       */
+/*  Frame in the Motherboard UI look (0.6.1, kit rounds 0.7.2 and 0.9.0) */
 /*  styles/motherboard-ui.css (the kit, root .mdcj-ui) styles heads,     */
 /*  buttons, GM forms, panels, the page sheet, warnings and tables.      */
 /*  Below are only the Data Carrier's own frame parts. Nothing here      */
@@ -589,11 +589,9 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8) var(--mb-space-12); }
 .mdcj-ui .mdcj-editor-group { display: flex; flex-direction: column; gap: var(--mb-space-6); }
 
-/* Text editors: fixed height (the kit draws the frame), the text scrolls inside, the form in the window.
-   Foundry's editor keeps its text in an absolute box, so to a flex column it looks empty and gets
-   squeezed when the form grows – min-height and flex: none keep the height, the form scrolls instead. */
-.mdcj-ui.mb-gm .mdcj-edit-section { flex: none; }
-.mdcj-ui.mb-gm prose-mirror.mdcj-editor { flex: none; height: 440px; min-height: 440px; }
+/* Text editors: fixed height (the kit draws the frame and keeps the sections from shrinking),
+   the text scrolls inside, the form in the window. */
+.mdcj-ui.mb-gm prose-mirror.mdcj-editor { height: 440px; min-height: 440px; }
 .mdcj-ui.mb-gm prose-mirror.mdcj-editor.is-small { height: 170px; min-height: 170px; }
 
 /* Markers found in the text (as of the last save) */

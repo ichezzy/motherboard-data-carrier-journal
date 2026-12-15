@@ -139,5 +139,5 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
    ✔ **0.7.1:** CTC Modules type their text character by character
    ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
 6. ✔ **0.8 – Values:** ✔ **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window, an *Insert Value* button, the serial number on access cards
-7. **0.9 – Access cards 2:** **0.9.0:** `{{#reader}}`, the text editor keeps its height, one card for several modules, network cards and master cards, a header with serial number and Cyware on modules, *Insufficient Permissions* as the locked default · next: an *Access Cards* overview with blocking
+7. **0.9 – Access cards 2:** **0.9.0:** `{{#reader}}`, the text editor keeps its height, one card for several modules, network cards and master cards, a header with serial number and Cyware on modules, *Insufficient Permissions* as the locked default, the kit's round 2 (buttons keep their look next to Carolingian UI) · next: an *Access Cards* overview with blocking
 8. Later: text from audio (forced alignment), gaps in the audio per listener
