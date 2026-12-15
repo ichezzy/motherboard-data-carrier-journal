@@ -28,6 +28,12 @@
   <section class="mdcj-edit-section">
     {{> head title=(localize "DATENTRAEGER.Bearbeiten.Traeger")}}
     {{> row field=systemFields.art value=source.system.art localize=true}}
+    {{#if istModul}}
+    <div class="form-group">
+      <label>{{systemFields.seriennummer.label}} {{> help text=systemFields.seriennummer.hint}}</label>
+      <div class="form-fields">{{formInput systemFields.seriennummer value=source.system.seriennummer placeholder=autoSeriennummer}}</div>
+    </div>
+    {{/if}}
     {{#if mitAudio}}
     {{> row field=systemFields.cordex value=source.system.cordex}}
     {{> row field=systemFields.audio value=source.system.audio}}
@@ -66,6 +72,20 @@
       </ol>
       {{else}}
       <p class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.KeineMarkierungen"}}</p>
+      {{/if}}
+      {{#if werte.length}}
+      <ul class="dt-werte-liste">
+        {{#each werte}}
+        <li class="{{#if warnung}}dt-ungueltig{{/if}}">
+          <span class="dt-m-art" data-art="wert">{{name}}</span>
+          {{#if warnung}}
+          <span class="dt-m-warnung"><i class="fa-solid fa-triangle-exclamation" inert></i> {{warnung}}</span>
+          {{else}}
+          <span class="dt-m-text">{{wert}}</span>
+          {{/if}}
+        </li>
+        {{/each}}
+      </ul>
       {{/if}}
     </div>
   </section>

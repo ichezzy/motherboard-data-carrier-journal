@@ -6,6 +6,7 @@ import { zerlege, htmlZuText, escapeHtml, falte } from "./syntax.mjs";
 import { cordexHtml, cordexPlatzhalter, fnv1a, zufall } from "./cordex.mjs";
 import { STUFEN, STANDARD_ERSATZ, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, CORDEX_GRUND, CORDEX_AUFSCHLAG, lueckenWort } from "./konstanten.mjs";
 import { dcVon } from "./wurf.mjs";
+import { setzeWerte } from "./werte.mjs";
 
 /**
  * @typedef {object} Leser
@@ -325,9 +326,12 @@ function kaputt(rohHtml, art, t) {
  * @param {number} [zustand.difficulty]   Difficulty der Seite (Standard-DC, 0.5.0)
  * @param {number} [zustand.grundstufe]   Cordex base level of an Anthanen Disc (0.7.0) – readers below it
  *                                        see the whole disc in Cordex. Missing or 0: no base level.
+ * @param {Record<string, string>} [zustand.werte]  Values for {{#name}} markers (0.8.0, werte.mjs)
  * @returns {{html: string, gesamt: number, lesbar: number, abgeschnitten: boolean, zerstoert: boolean}}
  */
 export function baueSicht(rohHtml, leser, texte = {}, zustand = {}) {
+  // Values first (0.8.0): afterwards they are plain text, also inside gaps and in Cordex.
+  rohHtml = setzeWerte(rohHtml, zustand.werte ?? {}, { gm: Boolean(leser.gm) });
   const t = {
     ...STANDARD_TEXTE, ...texte,
     kaputt: { ...STANDARD_TEXTE.kaputt, ...(texte.kaputt ?? {}) },
@@ -354,6 +358,7 @@ export function baueSicht(rohHtml, leser, texte = {}, zustand = {}) {
   let abgeschnitten = false;
 
   for (const stueck of stuecke) {
+    if (stueck.typ === "wert") continue;   // none left after setzeWerte – just in case
     if (stueck.typ === "text") {
       html += basis ? stueck.html : alsCordex(stueck.html);
       continue;

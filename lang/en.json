@@ -22,6 +22,10 @@
           "label": "Text",
           "hint": "Text with markers in double curly braces."
         },
+        "seriennummer": {
+          "label": "Serial Number",
+          "hint": "Shown where the text says {{#serial}}. Empty: the module's own number."
+        },
         "audio": {
           "label": "Audio",
           "hint": "An mp3 or ogg file, optional."
@@ -68,7 +72,7 @@
       "KeineMarkierungen": "No markers yet.",
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
-      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost.",
+      "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (CTC), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (CTC), {{#name}}.",
       "Traeger": "Data Carrier"
     },
     "Stufe": {
@@ -146,7 +150,9 @@
       "ZerfallenOhneLeser": "“corrupted” is lost for everyone – the readers are ignored.",
       "LeerText": "No text marked.",
       "FalscheArt": "“{kategorie}” is meant for the type {art}.",
-      "CordexNurUntranslated": "“Cordex {level}” only works on untranslated passages."
+      "CordexNurUntranslated": "“Cordex {level}” only works on untranslated passages.",
+      "WertNurModul": "Only CTC Modules have a serial number – players see nothing here.",
+      "UnbekannterWert": "Unknown value “#{name}” – players see nothing here."
     },
     "Leser": {
       "Titel": "Readers",

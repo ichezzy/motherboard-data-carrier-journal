@@ -8,8 +8,9 @@ import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } fr
 import { stufenOptionen, zeigenDialog } from "./zeigen.mjs";
 import {
   stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
-  grundstufeVon, istUebersetzen, wurfKey
+  grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
+import { automatischeSeriennummer, pruefeWerte } from "./werte.mjs";
 import { starteAufbau } from "./animation.mjs";
 import { starteRauschen, setzeRauschStaerke, stoppeRauschen } from "./rauschen.mjs";
 import { fnv1a, cordexAufloesen } from "./cordex.mjs";
@@ -228,6 +229,8 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.edit = daten;
     context.geheimAn = geheimmodusAn();
     context.lueckenHilfe = (KATEGORIEN_JE_ART[system.art] ?? []).map(lueckenWort).join(" · ");
+    context.istModul = system.art === "modul";
+    context.autoSeriennummer = automatischeSeriennummer(page.id);
     context.wurfTitel = L(wurfKey(page, "Titel"));
     context.wurfErklaerung = L(wurfKey(page, "Erklaerung"));
 
@@ -249,6 +252,13 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       text: kurz(htmlZuText(l.inhalt)),
       ersatz: l.ersatz ? kurz(htmlZuText(l.ersatz)) : null,
       warnungen: this._pruefe(l, system.art, namen, ancestries)
+    }));
+    // Values (0.8.0): what each {{#name}} shows – or why it shows nothing.
+    context.werte = pruefeWerte(daten.text, werteVon(page), system.art).map(w => ({
+      name: `#${w.name}`,
+      wert: w.wert,
+      warnung: w.warnung === "nurModul" ? L("DATENTRAEGER.Warnung.WertNurModul")
+        : w.warnung === "unbekannt" ? F("DATENTRAEGER.Warnung.UnbekannterWert", { name: w.name }) : null
     }));
   }
 

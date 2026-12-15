@@ -6,6 +6,7 @@
  *   {{Art | Leser, Leser: Text}}
  *   {{Art | Leser: Text >> Ersatz}}
  *   {{abgerissen}}  {{abgerissen | Leser}}
+ *   {{#serial}}  – a value the device fills in (0.8.0, werte.mjs); not a gap, also inside one
  *
  * Leser: `Clank` = Ancestry · `@Erinys` = Charakter · `Success with Hope` = Lesestufe (Phase 2)
  *        · `DC 18` · `Level 2` = access card (0.6.2) · `Cordex 2` = Cordex level (0.7.0).
@@ -29,6 +30,7 @@ import { KATEGORIEN, ALTE_WOERTER, MIT_ERSATZ, STUFEN, OHNE_TEXT, lueckenWort } 
  * @property {boolean} gueltig
  *
  * @typedef {{typ: "text", html: string}} TextStueck
+ * @typedef {{typ: "wert", name: string, roh: string}} WertStueck   Value marker (0.8.0)
  */
 
 /** Für Vergleiche: klein, Umlaute als ae/oe/ue, ß als ss, Leerraum vereinheitlicht. */
@@ -92,16 +94,33 @@ function findeAusserhalbTags(s, nadel) {
   return -1;
 }
 
+// Value marker (0.8.0): `{{#serial}}`, `{{# Cyware }}` – a name of letters, digits, - and _.
+const WERT_MARKE = /\{\{\s*#\s*([\p{L}\p{N}_-]+)\s*\}\}/uy;
+export const WERT_MARKEN = /\{\{\s*#\s*([\p{L}\p{N}_-]+)\s*\}\}/gu;
+
+/** The value marker that starts at position i, or null. Names are compared in lower case. */
+export function wertMarkeAn(s, i) {
+  WERT_MARKE.lastIndex = i;
+  const m = WERT_MARKE.exec(s);
+  return m ? { name: m[1].toLowerCase(), roh: m[0], laenge: m[0].length } : null;
+}
+
 /**
  * Ende einer Markierung finden: das erste `}}`, das nicht zu einem inneren `{…}` gehört
- * (z. B. `@UUID[…]{Halle}` im markierten Text). Ein neues `{{` davor macht die Markierung ungültig.
+ * (z. B. `@UUID[…]{Halle}` im markierten Text). Ein neues `{{` davor macht die Markierung ungültig –
+ * except a value marker, which may sit inside a gap (0.8.0).
  */
 function findeEnde(s, ab) {
   let tiefe = 0;
   for (let i = ab; i < s.length; i++) {
     const c = s[i];
     if (c === "{") {
-      if (tiefe === 0 && s[i + 1] === "{") return -1;
+      if (tiefe === 0 && s[i + 1] === "{") {
+        const wert = wertMarkeAn(s, i);
+        if (!wert) return -1;
+        i += wert.laenge - 1;
+        continue;
+      }
       tiefe++;
     } else if (c === "}") {
       if (tiefe > 0) tiefe--;
@@ -179,8 +198,9 @@ function leseMarkierung(innen, roh, nr) {
 /**
  * Den Rohtext (HTML aus dem Editor) in Text- und Lücken-Stücke zerlegen.
  * Eine Markierung mit unbekannter Art bleibt eine (ungültige) Lücke: Spieler sehen dort nichts.
+ * Value markers become pieces of their own and don't count as gaps (0.8.0).
  * @param {string} html
- * @returns {Array<TextStueck|Luecke>}
+ * @returns {Array<TextStueck|Luecke|WertStueck>}
  */
 export function zerlege(html) {
   const quelle = String(html ?? "");
@@ -191,6 +211,13 @@ export function zerlege(html) {
   while (pos < quelle.length) {
     const start = quelle.indexOf("{{", pos);
     if (start < 0) break;
+    const wert = wertMarkeAn(quelle, start);
+    if (wert) {
+      if (start > textStart) stuecke.push({ typ: "text", html: quelle.slice(textStart, start) });
+      stuecke.push({ typ: "wert", name: wert.name, roh: wert.roh });
+      textStart = pos = start + wert.laenge;
+      continue;
+    }
     const ende = findeEnde(quelle, start + 2);
     if (ende < 0) { pos = start + 2; continue; }
     if (start > textStart) stuecke.push({ typ: "text", html: quelle.slice(textStart, start) });

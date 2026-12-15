@@ -115,6 +115,9 @@
 
 /* ---------- Was der GM sieht ---------- */
 
+/* A value the module doesn't know (0.8.0) – only the GM sees it, players see nothing */
+.datentraeger-ansicht .dt-text .dt-wert.dt-wert-fehlt { color: #e06c5f; font-weight: inherit; outline: 1px dashed currentColor; text-shadow: none; }
+
 .datentraeger-ansicht .dt-gm {
   --dt-farbe: #9ab;
   background: color-mix(in srgb, var(--dt-farbe) 18%, transparent);
@@ -325,6 +328,12 @@
   border: none;
 }
 .datentraeger-ansicht[data-art="modul"] .dt-geschwaerzt { outline: 1px solid rgb(255 181 71 / 0.25); }
+/* Values (0.8.0): filled in by the device itself – hotter phosphor. On Anthanen Discs they stay plain text. */
+.datentraeger-ansicht[data-art="modul"] .dt-wert {
+  color: #ffe6bf;
+  font-weight: 700;
+  text-shadow: 0 0 6px rgb(255 196 100 / 0.95);
+}
 .datentraeger-ansicht[data-art="modul"] .dt-cursor {
   display: inline-block;
   width: 0.6em;
@@ -584,7 +593,7 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 
 /* Markers found in the text (as of the last save) */
 .mdcj-ui .dt-markierungen { display: flex; flex-direction: column; gap: var(--mb-space-6); }
-.mdcj-ui .dt-markierungen ol { margin: 0; padding: 0; list-style: none; }
+.mdcj-ui .dt-markierungen :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
 .mdcj-ui .dt-markierungen li {
   display: flex;
   flex-wrap: wrap;

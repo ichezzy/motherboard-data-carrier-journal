@@ -1,0 +1,76 @@
+/**
+ * Values (0.8.0): placeholders the device fills in itself. The text says `{{#serial}}`, the screen
+ * shows `C-0062` – in every module its own number, so one text (a CTC manual, say) fits many modules.
+ *
+ *   {{#serial}}  serial number – CTC Modules only: the GM's own, or one worked out from the page
+ *   {{#name}}    the page's name
+ *
+ * The markers are replaced before the gaps are read, so a value works inside a gap too. Pure – no
+ * Foundry, testable in Node.
+ */
+import { WERT_MARKEN } from "./syntax.mjs";
+import { fnv1a } from "./cordex.mjs";
+
+/** Values every data carrier knows by itself (world values come on top later). */
+export const EINGEBAUTE_WERTE = ["serial", "name"];
+
+/** Serial number from the page's id: `C-` and four digits, the same every time. */
+export function automatischeSeriennummer(id) {
+  return `C-${String(fnv1a(String(id ?? "")) % 10000).padStart(4, "0")}`;
+}
+
+/**
+ * The values of one data carrier.
+ * @param {{art: string, name?: string, id?: string, seriennummer?: string}} traeger
+ * @returns {Record<string, string>}
+ */
+export function traegerWerte({ art, name = "", id = "", seriennummer = "" }) {
+  const werte = { name: String(name ?? "") };
+  if (art === "modul") werte.serial = String(seriennummer ?? "").trim() || automatischeSeriennummer(id);
+  return werte;
+}
+
+/** A value as HTML text: escaped, and braces and `>` as entities so it never forms a marker or `>>`. */
+function alsHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&#62;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/\{/g, "&#123;")
+    .replace(/\}/g, "&#125;");
+}
+
+/**
+ * Put the values into the text. Known: `<span class="dt-wert">value</span>` (the GM also gets the
+ * name as a tooltip). Unknown: nothing for players; for the GM the name, marked as missing.
+ * @param {string} html
+ * @param {Record<string, string>} werte   names in lower case
+ * @param {{gm?: boolean}} [optionen]
+ */
+export function setzeWerte(html, werte = {}, { gm = false } = {}) {
+  return String(html ?? "").replace(WERT_MARKEN, (roh, name) => {
+    const n = name.toLowerCase();
+    const tip = gm ? ` data-tooltip="#${alsHtml(n)}"` : "";
+    if (Object.hasOwn(werte, n)) return `<span class="dt-wert" data-wert="${alsHtml(n)}"${tip}>${alsHtml(werte[n])}</span>`;
+    return gm ? `<span class="dt-wert dt-wert-fehlt" data-wert="${alsHtml(n)}"${tip}>#${alsHtml(n)}</span>` : "";
+  });
+}
+
+/** Every value name the text uses, in order of first use. */
+export function benutzteWerte(html) {
+  return [...new Set([...String(html ?? "").matchAll(WERT_MARKEN)].map(m => m[1].toLowerCase()))];
+}
+
+/**
+ * The checklist for values: what each one shows, or why it shows nothing.
+ * @returns {{name: string, wert: string|null, warnung: "nurModul"|"unbekannt"|null}[]}
+ */
+export function pruefeWerte(html, werte, seitenArt) {
+  return benutzteWerte(html).map(name => {
+    if (Object.hasOwn(werte, name)) return { name, wert: werte[name], warnung: null };
+    if (name === "serial" && seitenArt !== "modul") return { name, wert: null, warnung: "nurModul" };
+    return { name, wert: null, warnung: "unbekannt" };
+  });
+}

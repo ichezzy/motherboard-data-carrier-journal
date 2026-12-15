@@ -8,6 +8,7 @@ import { baueSicht, mitKartenFuer, grundstufe } from "./sicht.mjs";
 import { wirksameStufe, wirksamerTotal, istErfolg } from "./wurf.mjs";
 import { leserFuerUser, cordexVon } from "./leser.mjs";
 import { oeffne } from "./geheim.mjs";
+import { traegerWerte } from "./werte.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -125,6 +126,11 @@ export function istEigenerVersuch(versuch, user) {
   return Boolean(actor?.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER));
 }
 
+/** Values for {{#serial}}, {{#name}} … of this data carrier (0.8.0). */
+export function werteVon(page) {
+  return traegerWerte({ art: page.system.art, name: page.name, id: page.id, seriennummer: page.system.seriennummer });
+}
+
 /**
  * Die Seite so, wie dieser Benutzer sie sieht – samt Hinweis nach Failure with Hope.
  * @param {JournalEntryPage} page
@@ -150,7 +156,7 @@ export async function sichtFuer(page, user, { archiv = false, leser = null, acto
       ? { cordex: cordexVon(game.actors?.get(versuch.actorId) ?? null), total: versuch.total }
       : null;
   }
-  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty, grundstufe: grund });
+  const sicht = baueSicht(daten.text, l, sichtTexte(), { ...zustandVon(page), archiv, difficulty, grundstufe: grund, werte: werteVon(page) });
   sicht.hinweis = !l.gm && versuch?.stufe === "Failure with Hope" && (versuch.geteilt || eigener) && daten.hinweis
     ? daten.hinweis
     : null;
