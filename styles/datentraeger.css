@@ -12,6 +12,9 @@
   --dt-bernstein: #e0b44f;
   --dt-rot: #e06c5f;
   --dt-schritt: 0.3s;
+  /* The screen's text weight is ours: crlngn-ui sets 500 on the body. The kit's 400 (round 2b) only covers
+     .mdcj-ui, and the screen sits in Foundry's journal window. */
+  font-weight: 400;
 }
 
 /* ---------- Bühne und Schirm (gemeinsam) ---------- */
