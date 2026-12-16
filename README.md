@@ -71,7 +71,7 @@ Anthanen Discs are written in Cordex, the language of the Anthanen.
 
 Placeholders the device fills in itself – one text fits many data carriers, each shows its own values.
 
-- `{{#serial}}` – the serial number (modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it.
+- `{{#serial}}` – the serial number (modules only). Every module has its own, e.g. `C-0062`, worked out from the page and always the same; type your own in *Serial Number* in the edit window to override it, or roll one with the dice next to the field (a number no other module has; Save Changes keeps it).
 - `{{#name}}` – the page's name.
 - `{{#reader}}` – the reading character's name (a player without a character: the player's name). The GM sees *Reader*.
 - **World values** – your own, the same in every data carrier: *Configure Settings → Values*, e.g. `cyware` = `2.179` for `{{#cyware}}`. Change one there and every open data carrier shows the new one at once. Names are letters, digits, `-` and `_`; `serial` and `name` are taken.

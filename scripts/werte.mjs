@@ -30,6 +30,40 @@ export function automatischeSeriennummer(id) {
   return `C-${String(fnv1a(String(id ?? "")) % 10000).padStart(4, "0")}`;
 }
 
+/** A serial number for comparing: no spaces around it, upper case. */
+const serialSchluessel = s => String(s ?? "").trim().toUpperCase();
+
+/**
+ * Every serial number the given modules show: the GM's own, else the one from the page's id.
+ * @param {Iterable<{art: string, id?: string, seriennummer?: string}>} traeger
+ * @returns {Set<string>}  upper case
+ */
+export function belegteSeriennummern(traeger) {
+  const belegt = new Set();
+  for (const t of traeger) {
+    if (t?.art !== "modul") continue;
+    belegt.add(serialSchluessel(traegerWerte(t).serial));
+  }
+  return belegt;
+}
+
+/**
+ * A random serial number (`C-` and four digits) that is not taken yet.
+ * @param {Set<string>} belegt        taken numbers, upper case (belegteSeriennummern)
+ * @param {() => number} [zufall]     0 ≤ n < 1, Math.random by default
+ * @returns {string|null}             null only when all 10,000 are taken
+ */
+export function zufaelligeSeriennummer(belegt = new Set(), zufall = Math.random) {
+  const nummer = n => `C-${String(n).padStart(4, "0")}`;
+  const start = Math.floor(zufall() * 10000) % 10000;
+  // From a random start onward to the first free number: always ends, even when nearly all are taken.
+  for (let i = 0; i < 10000; i++) {
+    const kandidat = nummer((start + i) % 10000);
+    if (!belegt.has(kandidat)) return kandidat;
+  }
+  return null;
+}
+
 /**
  * The values of one data carrier.
  * @param {{art: string, name?: string, id?: string, seriennummer?: string}} traeger

@@ -85,7 +85,8 @@
       "NachSpeichern": "As of the last save.",
       "Niemand": "GM only",
       "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (modules), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (modules), {{#name}}, {{#reader}}.",
-      "Traeger": "Data Carrier"
+      "Traeger": "Data Carrier",
+      "SerialWuerfeln": "Roll a serial number no other module has"
     },
     "Stufe": {
       "Label": "Result",

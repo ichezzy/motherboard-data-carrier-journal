@@ -85,7 +85,8 @@
       "NachSpeichern": "Stand nach dem letzten Speichern.",
       "Niemand": "nur GM",
       "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (Module), untranslated (Anthanen). Leser: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren. Werte: {{#serial}} (Module), {{#name}}, {{#reader}}.",
-      "Traeger": "Datenträger"
+      "Traeger": "Datenträger",
+      "SerialWuerfeln": "Seriennummer würfeln, die kein anderes Modul hat"
     },
     "Stufe": {
       "Label": "Ergebnis",

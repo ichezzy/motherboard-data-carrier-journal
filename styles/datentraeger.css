@@ -697,3 +697,6 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-card.is-blocked .mdcj-card-head img { filter: grayscale(1); opacity: 0.6; }
 .mdcj-ui .mdcj-card.is-blocked .mdcj-card-rights { opacity: 0.55; }
 .mdcj-ui .mdcj-cards-manage { align-self: flex-start; margin-top: var(--mb-space-4); }
+
+/* Serial dice next to the field: as tall as the field, like the file picker's button (the kit's is-icon is 30px) */
+.mdcj-ui.mb-gm .mdcj-serial-roll:not(#mb):not(#mb) { flex: none; width: var(--mb-field-height); height: var(--mb-field-height); }

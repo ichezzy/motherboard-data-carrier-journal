@@ -1,4 +1,4 @@
-import { MODUL_ID, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
+import { MODUL_ID, SEITEN_TYP, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
 import { luecken, htmlZuText, falte } from "./syntax.mjs";
 import { beschreibeLeser, grundstufe } from "./sicht.mjs";
 import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } from "./leser.mjs";
@@ -10,7 +10,9 @@ import {
   stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
   grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
-import { automatischeSeriennummer, kopfZeilen, pruefeWerte, traegerWerte, STANDARD_KOPF } from "./werte.mjs";
+import {
+  automatischeSeriennummer, belegteSeriennummern, kopfZeilen, pruefeWerte, traegerWerte, zufaelligeSeriennummer, STANDARD_KOPF
+} from "./werte.mjs";
 import { weltwerte } from "./weltwerte.mjs";
 import { fuegeWertEin } from "./wert-einfuegen.mjs";
 import { starteAufbau } from "./animation.mjs";
@@ -368,6 +370,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
 
   _aktiviereBearbeiten() {
     this._aktiviereWertKnopf();
+    this._aktiviereSerialWuerfel();
     const knopf = this.element.querySelector("[data-dt-aktion='markieren']");
     if (!knopf) return;
     // Mousedown nicht weitergeben, damit der Editor seine Auswahl behält.
@@ -381,6 +384,27 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       const art = this.element.querySelector("[name='system.art']")?.value || this.document.system.art;
       const grund = grundstufe(Number(this.element.querySelector("[name='system.cordex']")?.value) || this.document.system.cordex);
       markiereAuswahl(this.#editorView, art, grund);
+    });
+  }
+
+  /**
+   * The dice next to the serial number: a random one no other module in the world shows.
+   * It only fills the field – Save Changes keeps it.
+   */
+  _aktiviereSerialWuerfel() {
+    const knopf = this.element.querySelector("[data-dt-aktion='seriennummer']");
+    const feld = this.element.querySelector("[name='system.seriennummer']");
+    if (!knopf || !feld) return;
+    knopf.addEventListener("click", event => {
+      event.preventDefault();
+      const andere = game.journal.contents.flatMap(eintrag => eintrag.pages.contents)
+        .filter(p => p.type === SEITEN_TYP && p.id !== this.document.id)
+        .map(p => ({ art: p.system.art, id: p.id, seriennummer: p.system.seriennummer }));
+      const neu = zufaelligeSeriennummer(belegteSeriennummern(andere));
+      if (!neu) return;
+      feld.value = neu;
+      feld.dispatchEvent(new Event("input", { bubbles: true }));
+      feld.dispatchEvent(new Event("change", { bubbles: true }));
     });
   }
 

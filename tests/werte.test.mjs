@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { zerlege, luecken, wertMarkeAn } from "../scripts/syntax.mjs";
 import {
   automatischeSeriennummer, traegerWerte, setzeWerte, benutzteWerte, pruefeWerte, weltwertName, pruefeWeltwerte, weltwerteObjekt,
-  einfuegbareWerte, wertMarke, leserWert, kopfZeilen, STANDARD_KOPF
+  einfuegbareWerte, wertMarke, leserWert, kopfZeilen, STANDARD_KOPF, belegteSeriennummern, zufaelligeSeriennummer
 } from "../scripts/werte.mjs";
 import { baueSicht, niemand, gmLeser } from "../scripts/sicht.mjs";
 
@@ -177,4 +177,27 @@ test("Header: the GM's own lines – one per line, HTML stays text, unknown valu
   assert.deepEqual(kopfZeilen("Owner: {{#reader}}", {}), ["Owner: "], "players see nothing for an unknown value");
   assert.match(kopfZeilen("Owner: {{#reader}}", {}, { gm: true })[0], /dt-wert-fehlt/);
   assert.deepEqual(kopfZeilen("Owner: {{#reader}}", { reader: "Erinys Vael" }), [`Owner: <span class="dt-wert" data-wert="reader">Erinys Vael</span>`]);
+});
+
+// Random serial number (after 0.9.1): the dice next to the field rolls one no other module has.
+test("Serial dice: taken are the GM's own numbers and the ones from the page id, modules only", () => {
+  const belegt = belegteSeriennummern([
+    { art: "modul", id: "a", seriennummer: " c-5414 " },
+    { art: "modul", id: "JbqT2Lw0pQ9dX1aZ", seriennummer: "" },
+    { art: "anthanen", id: "x", seriennummer: "C-0001" }
+  ]);
+  assert.deepEqual([...belegt].sort(), [automatischeSeriennummer("JbqT2Lw0pQ9dX1aZ"), "C-5414"].sort());
+});
+
+test("Serial dice: C- and four digits, never a taken one, null only when all are taken", () => {
+  assert.equal(zufaelligeSeriennummer(new Set(), () => 0.4321), "C-4321");
+  assert.equal(zufaelligeSeriennummer(new Set(), () => 0), "C-0000");
+  assert.equal(zufaelligeSeriennummer(new Set(), () => 0.99999), "C-9999");
+  assert.equal(zufaelligeSeriennummer(new Set(["C-4321", "C-4322"]), () => 0.4321), "C-4323", "taken: the next free one");
+  assert.equal(zufaelligeSeriennummer(new Set(["C-9999"]), () => 0.99999), "C-0000", "wraps around");
+  for (let i = 0; i < 200; i++) assert.match(zufaelligeSeriennummer(), /^C-\d{4}$/);
+  const alle = new Set(Array.from({ length: 10000 }, (_, n) => `C-${String(n).padStart(4, "0")}`));
+  assert.equal(zufaelligeSeriennummer(alle), null);
+  alle.delete("C-0815");
+  assert.equal(zufaelligeSeriennummer(alle, () => 0.5), "C-0815");
 });

@@ -31,7 +31,12 @@
     {{#if istModul}}
     <div class="form-group">
       <label>{{systemFields.seriennummer.label}} {{> help text=systemFields.seriennummer.hint}}</label>
-      <div class="form-fields">{{formInput systemFields.seriennummer value=source.system.seriennummer placeholder=autoSeriennummer}}</div>
+      <div class="form-fields">
+        {{formInput systemFields.seriennummer value=source.system.seriennummer placeholder=autoSeriennummer}}
+        <button type="button" class="mb-btn is-icon is-ghost mdcj-serial-roll" data-dt-aktion="seriennummer"
+                data-tooltip="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}" aria-label="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}">
+          <i class="fa-solid fa-dice" inert></i></button>
+      </div>
     </div>
     <div class="form-group">
       <label>{{systemFields.netz.label}} {{> help text=systemFields.netz.hint}}</label>
