@@ -43,9 +43,10 @@ function listFiles(dir) {
 }
 
 function writeManifest(manifest) {
-  // Same compact layout as before: one-line authors/languages.
+  // Same compact layout as before: one-line authors/styles/languages.
   return JSON.stringify(manifest, null, 2)
     .replace(/\{\n\s+"name": "([^"]+)"\n\s+\}/g, '{ "name": "$1" }')
+    .replace(/\{\n\s+"src": "([\w/.-]+)",\n\s+"layer": null\n\s+\}/g, '{ "src": "$1", "layer": null }')
     .replace(/\{\n\s+"lang": "(\w+)",\n\s+"name": "([^"]+)",\n\s+"path": "([\w/.]+)"\n\s+\}/g, '{ "lang": "$1", "name": "$2", "path": "$3" }') + "\n";
 }
 

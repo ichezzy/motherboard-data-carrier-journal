@@ -443,6 +443,8 @@
   backdrop-filter: blur(1.5px);
   color: rgb(var(--mdcj-licht));
 }
+/* These styles are unlayered ("layer": null in module.json), so Foundry's own switch-off no longer wins by itself. */
+body:is(.performance-low, .noblur) .application.journal-entry.mdcj-holo { backdrop-filter: none; }
 .application.journal-entry.mdcj-holo::after {
   content: "";
   position: absolute;
@@ -697,6 +699,9 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-card.is-blocked .mdcj-card-head img { filter: grayscale(1); opacity: 0.6; }
 .mdcj-ui .mdcj-card.is-blocked .mdcj-card-rights { opacity: 0.55; }
 .mdcj-ui .mdcj-cards-manage { align-self: flex-start; margin-top: var(--mb-space-4); }
+
+/* Text areas keep the kit's colours next to Carolingian UI (the kit guards buttons and form rows, not these) */
+.mdcj-ui.mb-gm textarea:not(#mb):not(#mb) { background: var(--mb-card); color: var(--mb-text); }
 
 /* Serial dice next to the field: as tall as the field, like the file picker's button (the kit's is-icon is 30px) */
 .mdcj-ui.mb-gm .mdcj-serial-roll:not(#mb):not(#mb) { flex: none; width: var(--mb-field-height); height: var(--mb-field-height); }

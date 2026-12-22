@@ -18,8 +18,8 @@
     "scripts/main.mjs"
   ],
   "styles": [
-    "styles/motherboard-ui.css",
-    "styles/datentraeger.css"
+    { "src": "styles/motherboard-ui.css", "layer": null },
+    { "src": "styles/datentraeger.css", "layer": null }
   ],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" },
