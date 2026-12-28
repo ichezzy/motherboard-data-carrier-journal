@@ -5,9 +5,9 @@ import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } fr
 import { LeserFenster } from "./leser-fenster.mjs";
 import { markiereAuswahl } from "./markieren.mjs";
 import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } from "./audio.mjs";
-import { stufenOptionen, zeigenDialog } from "./zeigen.mjs";
+import { zeigenDialog } from "./zeigen.mjs";
 import {
-  stufeVon, setzeStufe, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
+  stufeVon, gruppenTotalVon, versuchVon, zustandVon, wurfVon, zuruecksetzen, sichtFuer, istEigenerVersuch,
   grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
 import {
@@ -21,10 +21,11 @@ import { fnv1a, cordexAufloesen } from "./cordex.mjs";
 import { GEHEIME_FELDER } from "./datenmodell.mjs";
 import { oeffne, istVerschluesselt, istFund, geheimmodusAn, schluesselBereit, speicherWerte } from "./geheim.mjs";
 import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./entschluesseln.mjs";
-import { beuteAnlegen } from "./beute.mjs";
+import { beuteAnlegen, beuteVon } from "./beute.mjs";
 import { kartenDialog, bekannteNetze } from "./karten.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
 import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
+import { gmStep, playerStep, shortNames } from "./next-step.mjs";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
 
@@ -176,56 +177,108 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.wurfIcon = istUebersetzen(page) ? "fa-language" : "fa-unlock-keyhole";
 
     if (!istGM) {
-      const eigener = istEigenerVersuch(versuch, game.user);
-      const sperre = entschluesselnSperre(page);
-      context.entschluesselnMoeglich = !sperre;
-      context.nurCordex = sperre === "keinCordex";
-      context.freigebenMoeglich = eigener && !versuch.geteilt && !zustand.zerstoert;
-      if (versuch) {
-        context.versuchText = eigener
-          ? F(wurfKey(page, "StatusEigen"), { stufe: versuch.stufe, total: versuch.total })
-          : versuch.geteilt
-            ? F(wurfKey(page, "StatusGeteilt"), { name: versuch.actorName, stufe: versuch.stufe, total: versuch.total })
-            : F(wurfKey(page, "StatusFremd"), { name: versuch.actorName });
-      }
-      context.entschluesselnLeiste = Boolean(
-        context.entschluesselnMoeglich || context.nurCordex || context.freigebenMoeglich || context.versuchText || context.zerstoert
-      );
+      this._bereiteSpieler(context, { versuch, zustand });
       return;
     }
 
     // Nur GM
-    if (!alsUser) {
-      try {
-        const daten = await oeffne(page);
-        context.gmNotiz = daten.gmNotiz ? await anreichern(daten.gmNotiz, page, true) : null;
-      } catch { /* kein Schlüssel – Hinweis steht schon in context.fehler */ }
-    }
-    const stufe = stufeVon(page);
-    context.spielerListe = game.users
-      .filter(u => !u.isGM)
-      .map(u => ({
-        id: u.id,
-        name: u.name,
-        charakter: charakterVon(u)?.name ?? L("DATENTRAEGER.Ansicht.KeinCharakter"),
-        gewaehlt: u.id === this.#ansichtAls
-      }));
-    context.stufen = stufenOptionen(stufe);
-    context.geheimSymbol = istVerschluesselt(page) ? "fa-lock" : "fa-lock-open";
-    context.geheimTip = L(istVerschluesselt(page) ? "DATENTRAEGER.Geheim.SeiteZu" : "DATENTRAEGER.Geheim.SeiteOffen");
-    context.zuruecksetzbar = Boolean(versuch || zustand.zerstoert || zustand.zerfallen.length || stufe);
-    if (versuch) {
-      context.versuchText = F(wurfKey(page, "StatusGM"), {
-        name: versuch.actorName, stufe: versuch.stufe, total: versuch.total, difficulty: versuch.difficulty
-      }) + (versuch.vonHand ? ` · ${L("DATENTRAEGER.VonHand.Marke")}` : "")
-        + (versuch.geteilt ? ` · ${L("DATENTRAEGER.Entschluesseln.Geteilt")}` : "");
-    }
-    context.vonHandMoeglich = !versuch && !zustand.zerstoert;
-    context.kartenMoeglich = page.system.art === "modul"; // locked passages exist only on CTC Modules
+    let daten = null;
+    try {
+      daten = await oeffne(page);
+    } catch { /* kein Schlüssel – Hinweis steht schon in context.fehler */ }
+    if (!alsUser) context.gmNotiz = daten?.gmNotiz ? await anreichern(daten.gmNotiz, page, true) : null;
+    await this._bereiteGM(context, { versuch, zustand, daten });
     if (sicht?.gesamt) {
       context.lesestand = `${alsUser ? F("DATENTRAEGER.Ansicht.SoSiehtEs", { name: alsUser.name }) + " · " : ""}`
         + `${sicht.lesbar}/${sicht.gesamt} ${L("DATENTRAEGER.Ansicht.Lesbar")}`;
     }
+  }
+
+  /** A player's part of the device: the one key (roll, then share) or the line that says where things stand. */
+  _bereiteSpieler(context, { versuch, zustand }) {
+    const page = this.document;
+    const { key, line, result } = playerStep({
+      attempt: versuch,
+      own: istEigenerVersuch(versuch, game.user),
+      destroyed: zustand.zerstoert,
+      block: entschluesselnSperre(page)
+    });
+    context.taste = key;
+    if (result) context.ergebnis = `${versuch.stufe} · ${versuch.total}`;
+    context.standText = {
+      destroyed: () => L("DATENTRAEGER.Entschluesseln.Zerstoert"),
+      onlyYou: () => L("DATENTRAEGER.Entschluesseln.NurDu"),
+      shared: () => L("DATENTRAEGER.Entschluesseln.Freigegeben2"),
+      by: () => F(wurfKey(page, "StatusVon"), { name: versuch.actorName }),
+      other: () => F(wurfKey(page, "StatusFremd"), { name: versuch.actorName }),
+      noCordex: () => L("DATENTRAEGER.Uebersetzen.NurCordex")
+    }[line]?.() ?? null;
+    context.bedienung = Boolean(key || context.standText);
+  }
+
+  /** The GM's tag: who can open the data carrier, what the roll did, and the next click. */
+  async _bereiteGM(context, { versuch, zustand, daten }) {
+    const page = this.document;
+    const stufe = stufeVon(page);
+    const { trait, difficulty } = wurfVon(page);
+    const spieler = game.users.filter(u => !u.isGM).map(u => ({
+      id: u.id,
+      name: charakterVon(u)?.name ?? u.name,
+      offen: page.testUserPermission(u, "OBSERVER"),
+      tip: F(page.testUserPermission(u, "OBSERVER") ? "DATENTRAEGER.Stand.SpielerKann" : "DATENTRAEGER.Stand.SpielerKannNicht", { spieler: charakterVon(u) ? `${charakterVon(u).name} (${u.name})` : u.name }),
+      gewaehlt: u.id === this.#ansichtAls
+    }));
+    shortNames(spieler.map(s => s.name)).forEach((kurzname, i) => (spieler[i].name = kurzname));
+    const leser = spieler.filter(s => s.offen).map(s => s.name);
+    const { state, key } = gmStep({ attempt: versuch, destroyed: zustand.zerstoert, readers: leser, shown: stufe });
+
+    const beute = Boolean(beuteVon(page));
+    const wurf = versuch ? F("DATENTRAEGER.Stand.Wurf", { name: versuch.actorName, total: versuch.total, difficulty: versuch.difficulty }) : "";
+    const kopf = {
+      destroyed: () => [L("DATENTRAEGER.Stand.Zerstoert"), versuch ? `${versuch.stufe} · ${wurf}` : ""],
+      rolled: () => [versuch.stufe, [wurf, versuch.geteilt ? L("DATENTRAEGER.Entschluesseln.Geteilt") : F("DATENTRAEGER.Stand.NurEr", { name: versuch.actorName })].join(" · ")],
+      shown: () => [stufe, L("DATENTRAEGER.Stand.FuerAlle") + (gruppenTotalVon(page) === null ? "" : ` · ${L("DATENTRAEGER.Stufe.Total")} ${gruppenTotalVon(page)}`)],
+      waiting: () => [
+        leser.length === spieler.length && leser.length > 1 ? L("DATENTRAEGER.Stand.Alle") : F("DATENTRAEGER.Stand.OffenFuer", { namen: leser.join(", ") }),
+        F("DATENTRAEGER.Stand.Wartet", { trait: L(`DATENTRAEGER.Trait.${trait}`), difficulty })
+      ],
+      unseen: () => [L("DATENTRAEGER.Stand.Niemand"), beute ? L("DATENTRAEGER.Stand.BeuteDa") : ""]
+    }[state]();
+    // What the result left behind stays readable here, not only in the message right after the roll.
+    let folge = null;
+    if (versuch?.stufe === "Success with Fear") {
+      folge = { titel: L("DATENTRAEGER.Stand.Preis"), html: daten?.preis?.trim() || `<p>${L(`DATENTRAEGER.Entschluesseln.Preis.${page.system.art}`)}</p>` };
+    } else if (versuch?.stufe === "Failure with Hope" && daten?.hinweis?.trim()) {
+      folge = { titel: L("DATENTRAEGER.Stand.Hinweis"), html: daten.hinweis };
+    }
+    if (folge) folge.html = await anreichern(folge.html, page, true);
+
+    // The filled button first, on its own; the others in a row below it.
+    const istModul = page.system.art === "modul";
+    const knoepfe = {
+      loot: { aktion: "beute", icon: "fa-sack", label: L(beute ? "DATENTRAEGER.Beute.Oeffnen" : "DATENTRAEGER.Beute.Knopf"), tip: beute ? "" : L("DATENTRAEGER.Beute.Tip") },
+      show: { aktion: "zeigen", icon: "fa-eye", label: L("DATENTRAEGER.Stufe.ZeigenKnopf"), tip: L("DATENTRAEGER.Stufe.ZeigenTip") },
+      enter: { aktion: "von-hand", icon: "fa-hand", label: L("DATENTRAEGER.VonHand.Knopf"), tip: L("DATENTRAEGER.VonHand.Tip") },
+      card: { aktion: "karte", icon: "fa-id-card", label: L("DATENTRAEGER.Karten.Knopf"), tip: L("DATENTRAEGER.Karten.Tip") },
+      readers: { aktion: "leser", icon: "fa-glasses", label: L("DATENTRAEGER.Ansicht.Leser"), tip: "" }
+    };
+    // Locked passages exist only on modules, Cordex only on Anthanen Discs; a second attempt needs a reset first.
+    const da = ["show", "enter", "loot", "card", "readers"].filter(k =>
+      k !== key && !(k === "enter" && (versuch || zustand.zerstoert)) && !(k === "card" && !istModul) && !(k === "readers" && istModul));
+    context.gm = {
+      zustand: state,
+      titel: kopf[0],
+      text: kopf[1] + (versuch?.vonHand ? ` · ${L("DATENTRAEGER.VonHand.Marke")}` : ""),
+      hilfe: state === "unseen" ? L("DATENTRAEGER.Stand.NiemandTip") : "",
+      haupt: key ? knoepfe[key] : null,
+      knoepfe: da.map(k => knoepfe[k]),
+      folge,
+      spieler,
+      alles: !this.#ansichtAls,
+      zuruecksetzbar: Boolean(versuch || zustand.zerstoert || zustand.zerfallen.length || stufe),
+      schloss: istVerschluesselt(page) ? "fa-lock" : "fa-lock-open",
+      schlossTip: L(istVerschluesselt(page) ? "DATENTRAEGER.Geheim.SeiteZu" : "DATENTRAEGER.Geheim.SeiteOffen")
+    };
   }
 
   /** Kontext für das Bearbeiten-Fenster: Inhalt (entschlüsselt), Hilfe, Prüfliste. */
@@ -441,19 +494,23 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
 
     cordexAufloesen(el, L("DATENTRAEGER.Ansicht.Cordex"));
 
-    el.querySelector("select[data-dt-ansicht]")?.addEventListener("change", event => {
-      this.#ansichtAls = event.currentTarget.value;
-      this.render();
-    });
-    el.querySelector("select[data-dt-stufe]")?.addEventListener("change", event => {
-      setzeStufe(page, event.currentTarget.value);
-    });
+    for (const knopf of el.querySelectorAll("[data-dt-als]")) {
+      knopf.addEventListener("click", event => {
+        event.preventDefault();
+        this.#ansichtAls = knopf.dataset.dtAls;
+        this.render();
+      });
+    }
     klick("leser", () => oeffneLeserFenster());
     klick("zeigen", () => zeigenDialog(page));
     klick("von-hand", () => vonHandDialog(page));
     klick("entschluesseln", () => entschluesseln(page));
     klick("freigeben", () => freigeben(page));
-    klick("beute", () => beuteAnlegen(page));
+    klick("beute", async () => {
+      const neu = !beuteVon(page);
+      await beuteAnlegen(page);
+      if (neu) this.render();   // the button now opens the item
+    });
     klick("karte", () => kartenDialog(page));
     klick("zuruecksetzen", async () => {
       const ja = await foundry.applications.api.DialogV2.confirm({

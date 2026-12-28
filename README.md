@@ -24,7 +24,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 **Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, Cordex level, readers). The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
 
-**View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a toolbar: *View as* a player, *Readers*, *Result* and **Show…** (pick the roll result, suggested from the last Duality roll in chat), **Enter Result…**, **Loot**.
+**View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a tag above the screen. It says where things stand (who can open the page, what the roll did, its cost or hint) and has one filled button for the next click: **Create Loot Item** while nobody can open the page, then **Enter Result…** for a roll at the table. Below it: *View as* a player (an open eye can open the page), **Show to Players…** (pick what everyone can read, suggested from the last Duality roll in chat), **Access Card…** on modules, **Readers** on Anthanen Discs, **Reset**.
 
 **Look:** Each type has its own animated skin – a module types its text character by character, in bursts like incoming data; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
 
@@ -60,7 +60,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 Anthanen Discs are written in Cordex, the language of the Anthanen.
 
-- **Level per character (0–3):** set only by the GM in the **Readers** window (*Configure Settings* or the GM bar). *Automatic*: Clanks read Cordex 1, everyone else 0. The levels live in a world setting players can't change. Old *reads like Clank* checkmarks were taken over once (yes → 1, no → 0).
+- **Level per character (0–3):** set only by the GM in the **Readers** window (*Configure Settings* or the GM's tag on an Anthanen Disc). *Automatic*: Clanks read Cordex 1, everyone else 0. The levels live in a world setting players can't change. Old *reads like Clank* checkmarks were taken over once (yes → 1, no → 0).
 - **Base level per disc (1–3):** the level needed for the disc's unmarked text. Below it, the whole disc is Cordex glyphs – including passages a roll would otherwise open.
 - **Harder passages:** `{{untranslated | Cordex 2: …}}`. Without a level a passage sits one above the disc's base level.
 - **Reading:** own level ≥ the text's level → readable. Exactly one level below → only by **Translate**, if the total reaches the DC (page Difficulty + 5, or the passage's own `DC n`). Further below, or Cordex 0 → glyphs only.
@@ -82,7 +82,7 @@ Placeholders the device fills in itself – one text fits many data carriers, ea
 
 ## Decrypting
 
-Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** (on Anthanen Discs: **Translate**, see *Cordex*) with their character – the assigned one, or else a character they own (the selected token's, if several) → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; **Share with Everyone** shares it. The roll total is compared against every passage's DC.
+Each page has a **Trait** and a **Difficulty**. A player presses the big key under the screen, **Decrypt** (on Anthanen Discs: **Translate**, see *Cordex*), with their character – the assigned one, or else a character they own (the selected token's, if several) → the normal Daggerheart roll dialog → the GM's client checks the roll in the chat message itself and records the result. **Once per data carrier.** At first only the roller sees the result; the key turns into **Share with Everyone**. The roll total is compared against every passage's DC.
 
 | Result | Consequence for the data carrier |
 |---|---|
@@ -95,12 +95,12 @@ Each page has a **Trait** and a **Difficulty**. A player presses **Decrypt** (on
 
 ## Findings, loot, the map
 
-- **Findings journal:** gets one page per data carrier with what the whole group has seen (after *Show…* or *Share with Everyone*). It is found by its ID – move or rename it freely.
-- **Loot:** creates a loot item pointing to the page (icon by type). The item sheet gets **Read Data Carrier**.
+- **Findings journal:** gets one page per data carrier with what the whole group has seen (after *Show to Players…* or *Share with Everyone*). It is found by its ID – move or rename it freely.
+- **Create Loot Item:** makes a loot item pointing to the page (icon by type). If there already is one in the Items sidebar, the button opens it. The item sheet gets **Read Data Carrier**.
 - **On the map:** drag a data carrier page or its loot item onto a scene → a tile, hidden at first (right-click → eye reveals it). Players double-click it within *Very Close* range and can **Read** or **Pick Up**; the GM's client checks token, range and visibility.
 - **Unlocking:** as soon as a character carries the loot item – dragged onto the sheet, picked up on the map, traded – every player who owns that character gets exactly that page (*Observer*, journal *Limited*); other pages in the same journal stay closed. Reading a data carrier on the map unlocks it for that player only. Items received while no GM was online are unlocked at the GM's next login.
 - **Player journal folder:** the first unlock moves the journal into this folder (setting), once – move it anywhere afterwards. The Findings journal is created there too. Tip: one data carrier per journal.
-- **Access cards:** the **Access Card** button in a module's GM bar creates a card for that module, level 1–3 (the page's highest locked level is preselected) – or writes the module onto a card the group already has, so one card opens many modules, each up to its own level (*Card* in the dialog; choosing the same module again changes its level). *Opens* picks what a right is for: this module, every CTC Module of its **network** (give modules a *Network* in the edit window, e.g. `Cyware Technologies` – modules you add to it later open too), or every module (a **master card**). A Level 2 right opens `Level 1` and `Level 2` passages of that module (or of the network), nowhere else. Every copy of the card (in the Items sidebar, in inventories) gets the new description listing its modules with their serial numbers; a name or picture you didn't change follows. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
+- **Access cards:** the **Access Card…** button on a module's GM tag creates a card for that module, level 1–3 (the page's highest locked level is preselected) – or writes the module onto a card the group already has, so one card opens many modules, each up to its own level (*Card* in the dialog; choosing the same module again changes its level). *Opens* picks what a right is for: this module, every CTC Module of its **network** (give modules a *Network* in the edit window, e.g. `Cyware Technologies` – modules you add to it later open too), or every module (a **master card**). A Level 2 right opens `Level 1` and `Level 2` passages of that module (or of the network), nowhere else. Every copy of the card (in the Items sidebar, in inventories) gets the new description listing its modules with their serial numbers; a name or picture you didn't change follows. Cards are registered in a GM-only setting, so self-made cards don't count; cards from 0.5.2 (not bound to a module) open nothing.
 - **Access Cards window** (*Configure Settings → Access Cards*, or *Manage Cards* in the Access Card dialog): every card still in the world with its holders and what it opens. Change a level or take an access off – at once, on every copy. **Block** a stolen or reported card: it opens nothing anywhere from that moment on, while it stays with its holder and looks the same; **Unblock** brings it back.
 - **Settings:** folder for created items, player journal folder, size on the map, Readers (Cordex levels), Values, Access Cards.
 

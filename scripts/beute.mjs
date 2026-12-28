@@ -166,9 +166,17 @@ async function beantworteLesenBeute({ uuid }, { user }) {
   return { ok: true };
 }
 
-/** Legt das Beute-Item an (nur GM), im eingestellten Ordner, und öffnet es. */
+/** The loot item in the world that points to this page – or undefined. */
+export const beuteVon = page => game.items.find(i => i.getFlag(MODUL_ID, "seite") === page.uuid);
+
+/** Legt das Beute-Item an (nur GM), im eingestellten Ordner, und öffnet es. Gibt es schon eins, öffnet es nur dieses. */
 export async function beuteAnlegen(page) {
   if (!game.user.isGM) return;
+  const vorhanden = beuteVon(page);
+  if (vorhanden) {
+    vorhanden.sheet?.render({ force: true });
+    return vorhanden;
+  }
   const item = await CONFIG.Item.documentClass.create({ ...beuteDaten(page), folder: ordnerId("Item") });
   warneOhneGeheimmodus();
   item?.sheet?.render({ force: true });

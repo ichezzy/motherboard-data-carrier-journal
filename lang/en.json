@@ -91,7 +91,7 @@
     "Stufe": {
       "Label": "Result",
       "Keins": "– no result –",
-      "Zeigen": "Show…",
+      "Zeigen": "Show to Players",
       "ZeigenTitel": "Show Page",
       "ZeigenHinweis": "Passages with a read level become readable for everyone from this result on.",
       "Vorschlag": "Suggested from the last Duality roll ({wer}, {total}): {stufe}.",
@@ -99,7 +99,10 @@
       "KeinWurf": "No Duality roll found in the chat.",
       "AnAlle": "Then show it to all players",
       "Total": "Total",
-      "TotalHinweis": "Passages with a DC open for everyone up to this total. Empty: on a success, the page Difficulty counts."
+      "TotalHinweis": "Passages with a DC open for everyone up to this total. Empty: on a success, the page Difficulty counts.",
+      "ZeigenKnopf": "Show to Players…",
+      "Setzen": "Set Result",
+      "ZeigenTip": "Pick what everyone can read and open the page on their screens – no roll by the character needed"
     },
     "Markieren": {
       "Knopf": "Mark Gap",
@@ -134,8 +137,7 @@
     },
     "Ansicht": {
       "Als": "View as",
-      "GmAlles": "GM – everything",
-      "KeinCharakter": "no character",
+      "GmAlles": "GM",
       "Leser": "Readers",
       "FuerAlle": "Play for Everyone",
       "StoppAlle": "Stop for Everyone",
@@ -296,7 +298,6 @@
       "KeinCharakter": "You have no character assigned.",
       "SchonVersucht": "This data carrier has already been decrypted.",
       "Zerstoert": "The data carrier is destroyed.",
-      "ZerstoertKurz": "destroyed",
       "WurfFehlt": "The roll wasn't found.",
       "WurfAlt": "The roll is too old – please decrypt again.",
       "WurfVerbraucht": "This roll has already been used.",
@@ -304,10 +305,7 @@
       "FreigebenKnopf": "Share with Everyone",
       "Freigegeben": "Shared with everyone.",
       "Geteilt": "shared with everyone",
-      "StatusEigen": "You decrypted it: {stufe} ({total})",
-      "StatusGeteilt": "{name} decrypted and shared it: {stufe} ({total})",
       "StatusFremd": "{name} decrypted it – not shared yet.",
-      "StatusGM": "{name} decrypted it: {stufe} ({total} vs. {difficulty})",
       "GmMeldung": "{name} decrypted “{seite}”: {stufe} ({total} vs. {difficulty}).",
       "Zuruecksetzen": "Reset",
       "ZuruecksetzenTitel": "Reset data carrier?",
@@ -333,7 +331,11 @@
       "Kaputt": {
         "anthanen": "The pulse breaks. Blue light devours the lines.",
         "modul": "DATA CARRIER DAMAGED · UNABLE TO READ"
-      }
+      },
+      "StatusVon": "Decrypted by {name}.",
+      "NurDu": "Only you can see this.",
+      "Freigegeben2": "Shared with everyone.",
+      "EinVersuch": "One try per data carrier. Only you see the result until you share it."
     },
     "Funde": {
       "Name": "Findings",
@@ -343,7 +345,8 @@
       "Uebersetzt": "Translated by {name}: {stufe}"
     },
     "Beute": {
-      "Knopf": "Loot",
+      "Knopf": "Create Loot Item",
+      "Oeffnen": "Open Loot Item",
       "Tip": "Create a loot item that points to this data carrier",
       "Lesen": "Read Data Carrier",
       "Fehlt": "The data carrier for this item no longer exists.",
@@ -395,7 +398,7 @@
       "NichtDein": "Your character doesn't carry this data carrier."
     },
     "Karten": {
-      "Knopf": "Access Card",
+      "Knopf": "Access Card…",
       "Tip": "Create an access card for this module, or write the module onto a card the group already has. It opens locked passages up to its level without a roll.",
       "Titel": "Create Access Card",
       "Level": "Level",
@@ -463,15 +466,13 @@
       "KeinCordexGM": "{name} doesn't read Cordex – only characters with Cordex 1 or higher can translate.",
       "KeinUebersetzer": "No player character reads Cordex. Set a level in the Readers window.",
       "SchonVersucht": "This disc has already been translated.",
-      "StatusEigen": "You translated it: {stufe} ({total})",
-      "StatusGeteilt": "{name} translated and shared it: {stufe} ({total})",
       "StatusFremd": "{name} translated it – not shared yet.",
-      "StatusGM": "{name} translated it: {stufe} ({total} vs. {difficulty})",
       "GmMeldung": "{name} translated “{seite}”: {stufe} ({total} vs. {difficulty}).",
       "Ergebnis": {
         "lesbar": "Translated: {stufe}.",
         "preis": "Translated: {stufe}. The access did not go unnoticed."
-      }
+      },
+      "StatusVon": "Translated by {name}."
     },
     "Werte": {
       "Titel": "Values",
@@ -498,6 +499,22 @@
       "Einfuegen": "Insert Value",
       "EinfuegenTitel": "Insert Value",
       "Verwalten": "Manage Values"
+    },
+    "Stand": {
+      "Niemand": "Nobody has it yet",
+      "NiemandTip": "Give the loot item to a character or drag this page onto the map – whoever has it can open it. Show to Players opens it for everyone right away.",
+      "Alle": "Open for everyone",
+      "Wartet": "No roll yet · {trait} vs. {difficulty}",
+      "Wurf": "{name} · {total} vs. {difficulty}",
+      "NurEr": "only {name} sees it",
+      "Zerstoert": "Destroyed",
+      "Preis": "Cost",
+      "Hinweis": "Hint",
+      "SpielerKann": "{spieler} can open it",
+      "SpielerKannNicht": "{spieler} can't open it yet",
+      "BeuteDa": "The loot item is ready – drag it onto a character sheet.",
+      "OffenFuer": "Open for {namen}",
+      "FuerAlle": "Set by you, for everyone"
     }
   }
 }

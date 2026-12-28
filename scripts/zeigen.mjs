@@ -79,6 +79,14 @@ export async function zeigenDialog(page) {
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
+    // The button says what it does: show it to the players, or only set the result.
+    render: (event, dialog) => {
+      const haken = dialog.element.querySelector("[name='anAlle']");
+      const knopf = dialog.element.querySelector("[data-action='ok'] span") ?? dialog.element.querySelector("[data-action='ok']");
+      haken?.addEventListener("change", () => {
+        if (knopf) knopf.textContent = L(haken.checked ? "DATENTRAEGER.Stufe.Zeigen" : "DATENTRAEGER.Stufe.Setzen");
+      });
+    },
     buttons: [
       {
         action: "ok",

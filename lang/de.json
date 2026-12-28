@@ -91,7 +91,7 @@
     "Stufe": {
       "Label": "Ergebnis",
       "Keins": "– kein Ergebnis –",
-      "Zeigen": "Zeigen…",
+      "Zeigen": "Spielern zeigen",
       "ZeigenTitel": "Seite zeigen",
       "ZeigenHinweis": "Stellen mit Lesestufe werden ab diesem Ergebnis für alle lesbar.",
       "Vorschlag": "Vorschlag aus dem letzten Duality-Wurf ({wer}, {total}): {stufe}.",
@@ -99,7 +99,10 @@
       "KeinWurf": "Kein Duality-Wurf im Chat gefunden.",
       "AnAlle": "Danach allen Spielern zeigen",
       "Total": "Gesamtwert",
-      "TotalHinweis": "Stellen mit DC öffnen sich für alle bis zu diesem Gesamtwert. Leer: Bei einem Erfolg zählt die Difficulty der Seite."
+      "TotalHinweis": "Stellen mit DC öffnen sich für alle bis zu diesem Gesamtwert. Leer: Bei einem Erfolg zählt die Difficulty der Seite.",
+      "ZeigenKnopf": "Spielern zeigen…",
+      "Setzen": "Ergebnis setzen",
+      "ZeigenTip": "Wähle, was alle lesen können, und öffne die Seite auf ihren Bildschirmen – ohne Wurf des Charakters"
     },
     "Markieren": {
       "Knopf": "Lücke markieren",
@@ -134,8 +137,7 @@
     },
     "Ansicht": {
       "Als": "Ansicht",
-      "GmAlles": "GM – alles",
-      "KeinCharakter": "kein Charakter",
+      "GmAlles": "GM",
       "Leser": "Leser",
       "FuerAlle": "Für alle abspielen",
       "StoppAlle": "Für alle stoppen",
@@ -296,7 +298,6 @@
       "KeinCharakter": "Dir ist kein Charakter zugewiesen.",
       "SchonVersucht": "An diesem Datenträger wurde schon entschlüsselt.",
       "Zerstoert": "Der Datenträger ist zerstört.",
-      "ZerstoertKurz": "zerstört",
       "WurfFehlt": "Der Wurf wurde nicht gefunden.",
       "WurfAlt": "Der Wurf ist zu alt – bitte neu entschlüsseln.",
       "WurfVerbraucht": "Dieser Wurf wurde schon verwendet.",
@@ -304,10 +305,7 @@
       "FreigebenKnopf": "Für alle freigeben",
       "Freigegeben": "Für alle freigegeben.",
       "Geteilt": "für alle freigegeben",
-      "StatusEigen": "Du hast entschlüsselt: {stufe} ({total})",
-      "StatusGeteilt": "{name} hat entschlüsselt und freigegeben: {stufe} ({total})",
       "StatusFremd": "{name} hat entschlüsselt – noch nicht freigegeben.",
-      "StatusGM": "{name} hat entschlüsselt: {stufe} ({total} gegen {difficulty})",
       "GmMeldung": "{name} hat „{seite}“ entschlüsselt: {stufe} ({total} gegen {difficulty}).",
       "Zuruecksetzen": "Zurücksetzen",
       "ZuruecksetzenTitel": "Datenträger zurücksetzen?",
@@ -333,7 +331,11 @@
       "Kaputt": {
         "anthanen": "Der Takt bricht. Blaues Licht frisst die Zeilen.",
         "modul": "DATENTRÄGER BESCHÄDIGT · LESEN NICHT MÖGLICH"
-      }
+      },
+      "StatusVon": "Entschlüsselt von {name}.",
+      "NurDu": "Nur du siehst das.",
+      "Freigegeben2": "Für alle freigegeben.",
+      "EinVersuch": "Ein Versuch pro Datenträger. Das Ergebnis siehst nur du, bis du es freigibst."
     },
     "Funde": {
       "Name": "Funde",
@@ -343,7 +345,8 @@
       "Uebersetzt": "Übersetzt von {name}: {stufe}"
     },
     "Beute": {
-      "Knopf": "Beute",
+      "Knopf": "Loot-Item anlegen",
+      "Oeffnen": "Loot-Item öffnen",
       "Tip": "Ein Loot-Item anlegen, das auf diesen Datenträger zeigt",
       "Lesen": "Datenträger lesen",
       "Fehlt": "Der Datenträger zu diesem Item existiert nicht mehr.",
@@ -395,7 +398,7 @@
       "NichtDein": "Dein Charakter trägt diesen Datenträger nicht."
     },
     "Karten": {
-      "Knopf": "Zugangskarte",
+      "Knopf": "Zugangskarte…",
       "Tip": "Eine Zugangskarte für dieses Modul anlegen oder das Modul auf eine Karte schreiben, die die Gruppe schon hat. Sie öffnet gesperrte Stellen bis zu ihrem Level ohne Wurf.",
       "Titel": "Zugangskarte anlegen",
       "Level": "Level",
@@ -463,15 +466,13 @@
       "KeinCordexGM": "{name} liest kein Cordex – übersetzen können nur Charaktere mit Cordex 1 oder höher.",
       "KeinUebersetzer": "Kein Spielercharakter liest Cordex. Setz ein Level im Fenster Leser.",
       "SchonVersucht": "Diese Disc wurde schon übersetzt.",
-      "StatusEigen": "Du hast übersetzt: {stufe} ({total})",
-      "StatusGeteilt": "{name} hat übersetzt und freigegeben: {stufe} ({total})",
       "StatusFremd": "{name} hat übersetzt – noch nicht freigegeben.",
-      "StatusGM": "{name} hat übersetzt: {stufe} ({total} gegen {difficulty})",
       "GmMeldung": "{name} hat „{seite}“ übersetzt: {stufe} ({total} gegen {difficulty}).",
       "Ergebnis": {
         "lesbar": "Übersetzt: {stufe}.",
         "preis": "Übersetzt: {stufe}. Der Zugriff ist nicht unbemerkt geblieben."
-      }
+      },
+      "StatusVon": "Übersetzt von {name}."
     },
     "Werte": {
       "Titel": "Werte",
@@ -498,6 +499,22 @@
       "Einfuegen": "Wert einfügen",
       "EinfuegenTitel": "Wert einfügen",
       "Verwalten": "Werte verwalten"
+    },
+    "Stand": {
+      "Niemand": "Noch bei niemandem",
+      "NiemandTip": "Gib das Loot-Item einem Charakter oder zieh diese Seite auf die Karte – wer es hat, kann es öffnen. Spielern zeigen öffnet es sofort für alle.",
+      "Alle": "Offen für alle",
+      "Wartet": "Noch kein Wurf · {trait} gegen {difficulty}",
+      "Wurf": "{name} · {total} gegen {difficulty}",
+      "NurEr": "nur {name} sieht es",
+      "Zerstoert": "Zerstört",
+      "Preis": "Preis",
+      "Hinweis": "Hinweis",
+      "SpielerKann": "{spieler} kann es öffnen",
+      "SpielerKannNicht": "{spieler} kann es noch nicht öffnen",
+      "BeuteDa": "Das Loot-Item liegt bereit – zieh es auf einen Charakterbogen.",
+      "OffenFuer": "Offen für {namen}",
+      "FuerAlle": "Von dir gesetzt, für alle"
     }
   }
 }
