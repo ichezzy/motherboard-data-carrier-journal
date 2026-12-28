@@ -43,6 +43,48 @@ export function desc(html) {
   return `<p class="mb-desc">${html}</p>`;
 }
 
+/**
+ * One of several choices as a row of keys (radio buttons): everything in view, one press.
+ * @param {string} name
+ * @param {{value: string, label: string, sub?: string, icon?: string, img?: string, tip?: string,
+ *          checked?: boolean, disabled?: boolean, classes?: string}[]} options  plain text, escaped here
+ */
+export function keys(name, options) {
+  return options.map(o => `<label class="${o.classes ?? ""}"${o.tip ? ` data-tooltip="${escapeHtml(o.tip)}"` : ""}>
+      <input type="radio" name="${name}" value="${escapeHtml(o.value)}"${o.checked ? " checked" : ""}${o.disabled ? " disabled" : ""}>
+      ${o.img ? `<img src="${escapeHtml(o.img)}" alt="">` : ""}${o.icon ? `<i class="fa-solid ${o.icon}" inert></i>` : ""}
+      <span>${escapeHtml(o.label)}${o.sub ? `<small>${escapeHtml(o.sub)}</small>` : ""}</span>
+    </label>`).join("");
+}
+
+/** A strip of the carrier's own screen inside a dialog: amber on modules, light on Anthanen Discs. */
+export function screen(art, html = "") {
+  return `<div class="datentraeger-ansicht mdcj-screen" data-art="${escapeHtml(art)}">
+    <div class="dt-schirm"><div class="dt-text" aria-live="polite">${html}</div></div>
+  </div>`;
+}
+
+/**
+ * A question: what will happen in large type, the consequence below it, a main button that names the action.
+ * question, note: HTML – escape names before. danger (something is lost): Enter leaves things as they are.
+ * @returns {Promise<boolean>}  true only for the main button
+ */
+export async function ask({ title, icon, img = "", question, note = "", yes, yesIcon = "fa-check", danger = false }) {
+  const antwort = await foundry.applications.api.DialogV2.confirm({
+    window: { title, icon: `fa-solid ${icon}` },
+    classes: DIALOG_CLASSES,
+    position: { width: 440 },
+    content: dialogBody(`<div class="mdcj-ask">
+      ${img ? `<img src="${escapeHtml(img)}" alt="">` : ""}
+      <div><p class="mdcj-ask-question">${question}</p>${note ? `<p class="mb-desc">${note}</p>` : ""}</div>
+    </div>`),
+    yes: { label: yes, icon: `fa-solid ${yesIcon}`, default: !danger },
+    no: { label: game.i18n.localize("DATENTRAEGER.Markieren.Abbrechen"), default: danger },
+    rejectClose: false
+  });
+  return antwort === true;
+}
+
 /** A thing on the ground in the beam of a flashlight, with a stamp across it once it is taken. */
 export function spotlight(img, stamp = "") {
   return `<div class="mdcj-spotlight">

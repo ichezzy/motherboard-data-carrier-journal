@@ -5,9 +5,11 @@
  */
 import { spielerCharaktere, cordexVon } from "./leser.mjs";
 import { versuchEintragen } from "./anfragen.mjs";
-import { versuchVon, zustandVon, wurfVon, istUebersetzen } from "./seite.mjs";
+import { versuchVon, zustandVon, wurfVon, istUebersetzen, vorhersage } from "./seite.mjs";
 import { escapeHtml } from "./syntax.mjs";
-import { DIALOG_CLASSES, cancelButton, dialogBody, help, pill, row } from "./ui.mjs";
+import { werteWurfAus } from "./wurf.mjs";
+import { shortNames } from "./next-step.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, keys, pill, row, screen } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -29,46 +31,87 @@ export async function vonHandDialog(page) {
   }
 
   const { trait, difficulty } = wurfVon(page);
-  const optionen = charaktere.map(a => {
+  const gegen = F("DATENTRAEGER.VonHand.Wurf", { trait: L(`DATENTRAEGER.Trait.${trait}`), difficulty });
+  const rechne = await vorhersage(page);
+  // Whoever can open the page has most likely rolled.
+  const vorwahl = charaktere.find(a => {
     const spieler = spielerVon(a);
-    const cordex = uebersetzen ? ` · Cordex ${cordexVon(a)}` : "";
-    return `<option value="${a.id}">${escapeHtml(a.name)}${spieler ? ` (${escapeHtml(spieler.name)})` : ""}${cordex}</option>`;
-  }).join("");
+    return spieler && page.testUserPermission(spieler, "OBSERVER");
+  }) ?? charaktere[0];
+  const kurz = shortNames(charaktere.map(a => a.name));
+  const wer = keys("actor", charaktere.map((a, i) => ({
+    value: a.id, label: kurz[i], img: a.img, checked: a === vorwahl,
+    sub: uebersetzen ? `Cordex ${cordexVon(a)}` : "",
+    tip: [a.name, spielerVon(a)?.name].filter(Boolean).join(" · ")
+  })));
+  const wuerfel = keys("ausgang", [
+    { value: "hope", label: L("DATENTRAEGER.VonHand.MitHope"), checked: true },
+    { value: "fear", label: L("DATENTRAEGER.VonHand.MitFear") },
+    { value: "kritisch", label: L("DATENTRAEGER.VonHand.Kritisch") }
+  ]);
 
   const content = dialogBody(`
-      <p class="mb-desc mdcj-lead">${escapeHtml(F("DATENTRAEGER.VonHand.Wurf", { trait: L(`DATENTRAEGER.Trait.${trait}`), difficulty }))}
-        ${help(L("DATENTRAEGER.VonHand.Hinweis"))}</p>
-      ${row(L("DATENTRAEGER.VonHand.Charakter"), `<select name="actor">${optionen}</select>`)}
-      ${row(L("DATENTRAEGER.VonHand.Total"), `<input type="number" name="total" min="1" max="60" step="1" required autofocus>`)}
-      ${row(L("DATENTRAEGER.VonHand.Ausgang"), `
-        <select name="ausgang">
-          <option value="hope">${L("DATENTRAEGER.VonHand.MitHope")}</option>
-          <option value="fear">${L("DATENTRAEGER.VonHand.MitFear")}</option>
-          <option value="kritisch">${L("DATENTRAEGER.VonHand.Kritisch")}</option>
-        </select>`, { hint: L("DATENTRAEGER.VonHand.AusgangHinweis") })}
+      ${row(L("DATENTRAEGER.VonHand.Charakter"), wer,
+        { hint: L("DATENTRAEGER.VonHand.Hinweis"), classes: "stacked", fields: "mdcj-keys mdcj-who-keys" })}
+      <div class="mdcj-roll">
+        ${row(L("DATENTRAEGER.VonHand.Total"), `<input type="number" name="total" min="1" max="60" step="1" required autofocus>`,
+          { classes: "stacked mdcj-total" })}
+        ${row(L("DATENTRAEGER.VonHand.Ausgang"), wuerfel,
+          { hint: L("DATENTRAEGER.VonHand.AusgangHinweis"), classes: "stacked", fields: "mdcj-keys" })}
+      </div>
+      ${screen(page.system.art)}
       <div class="form-fields mb-choice">${pill("geteilt", L("DATENTRAEGER.VonHand.Teilen"))}</div>`);
 
+  const lies = f => ({
+    actorId: f.actor.value,
+    total: Math.round(Number(f.total.value)),
+    ausgang: f.ausgang.value,
+    geteilt: f.geteilt.checked
+  });
+  const gueltig = e => Number.isFinite(e.total) && e.total >= 1;
+  /** The screen says what this roll does – before anyone enters it. */
+  const anzeige = e => {
+    if (!gueltig(e)) return `<p>${escapeHtml(gegen)}</p><p class="mdcj-screen-big">${escapeHtml(L("DATENTRAEGER.VonHand.Warten"))}</p>`;
+    const actor = game.actors.get(e.actorId);
+    const { stufe, folge } = werteWurfAus({ total: e.total, difficulty, kritisch: e.ausgang === "kritisch", hope: e.ausgang !== "fear" });
+    const v = rechne?.({ stufe, total: e.total, actor });
+    const name = kurz[charaktere.indexOf(actor)] ?? "";
+    const text = key => L(`DATENTRAEGER.VonHand.Folge.${key}`);
+    const saetze = folge === "zerstoert" ? [text("zerstoert")] : [
+      v?.gesamt ? F("DATENTRAEGER.VonHand.Folge.liest", { name, lesbar: v.lesbar, gesamt: v.gesamt }) : "",
+      folge === "zerfallen" && v?.verliert ? text("zerfallen") : "",
+      folge === "zerfallen" && v?.hinweis ? F("DATENTRAEGER.VonHand.Folge.hinweis", { name }) : "",
+      folge === "preis" ? text("preis") : ""
+    ];
+    return `<p>${e.total} · ${escapeHtml(gegen)}</p><p class="mdcj-screen-big${folge === "zerstoert" ? " is-lost" : ""}">${escapeHtml(stufe)}</p><p>${escapeHtml(saetze.filter(Boolean).join(" "))}</p>`;
+  };
+
   const eingabe = await foundry.applications.api.DialogV2.wait({
-    window: { title: L("DATENTRAEGER.VonHand.Titel"), icon: "fa-solid fa-hand" },
-    position: { width: 440 },
+    window: { title: F("DATENTRAEGER.VonHand.Titel", { seite: page.name }), icon: "fa-solid fa-hand" },
+    position: { width: 480 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
+    render: (event, dialog) => {
+      const form = dialog.element.querySelector("form");
+      const ok = form?.querySelector("[data-action='ok']");
+      const schirm = form?.querySelector(".mdcj-screen .dt-text");
+      if (!ok || !schirm) return;
+      const zeichne = () => {
+        const e = lies(form.elements);
+        schirm.innerHTML = anzeige(e);
+        ok.disabled = !gueltig(e);
+      };
+      form.addEventListener("input", zeichne);
+      zeichne();
+    },
     buttons: [
       {
         action: "ok",
         label: L("DATENTRAEGER.VonHand.Ok"),
         icon: "fa-solid fa-check",
         default: true,
-        callback: (event, button) => {
-          const f = button.form.elements;
-          return {
-            actorId: f.actor.value,
-            total: Math.round(Number(f.total.value)),
-            ausgang: f.ausgang.value,
-            geteilt: f.geteilt.checked
-          };
-        }
+        callback: (event, button) => lies(button.form.elements)
       },
       cancelButton()
     ]

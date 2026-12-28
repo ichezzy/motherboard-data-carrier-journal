@@ -6,9 +6,9 @@
 import { STUFEN } from "./konstanten.mjs";
 import { stufeAusWurf } from "./wurf.mjs";
 import { escapeHtml } from "./syntax.mjs";
-import { stufeVon, setzeStufe } from "./seite.mjs";
+import { stufeVon, setzeStufe, gruppenTotalVon, vorhersage } from "./seite.mjs";
 import { fundeAktualisieren } from "./funde.mjs";
-import { DIALOG_CLASSES, cancelButton, dialogBody, pill, row } from "./ui.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, help, row } from "./ui.mjs";
 
 export { stufeVon, setzeStufe };
 
@@ -41,63 +41,73 @@ export function letzterDualityWurf(maxNachrichten = 50) {
   return null;
 }
 
-/** Auswahl der fünf Ergebnisse, bestes zuerst. */
-export function stufenOptionen(gewaehlt) {
-  return [
-    { wert: "", label: L("DATENTRAEGER.Stufe.Keins"), gewaehlt: !gewaehlt },
-    ...STUFEN.slice().reverse().map(s => ({ wert: s, label: s, gewaehlt: s === gewaehlt }))
-  ];
-}
-
 /**
- * Dialog „Seite zeigen“: Ergebnis wählen (vorgeschlagen aus dem letzten Duality-Wurf),
- * dann die Seite allen zeigen.
+ * Dialog „Show to Players“: a ladder of the five results, each with how much of the page it opens for
+ * everyone (the last Duality roll in the chat is preselected). Then show the page – or only set the result.
  */
 export async function zeigenDialog(page) {
   const vorschlag = letzterDualityWurf();
-  const gewaehlt = vorschlag?.stufe ?? stufeVon(page);
-  const optionen = stufenOptionen(gewaehlt)
-    .map(o => `<option value="${escapeHtml(o.wert)}" ${o.gewaehlt ? "selected" : ""}>${escapeHtml(o.label)}</option>`)
-    .join("");
-  const hinweis = vorschlag
-    ? F("DATENTRAEGER.Stufe.Vorschlag", { wer: escapeHtml(vorschlag.wer), stufe: vorschlag.stufe, total: vorschlag.total })
-      + (vorschlag.sicher ? "" : ` ${L("DATENTRAEGER.Stufe.OhneDifficulty")}`)
-    : L("DATENTRAEGER.Stufe.KeinWurf");
+  const gewaehlt = vorschlag?.stufe ?? stufeVon(page) ?? "";
+  const total = vorschlag ? vorschlag.total : gruppenTotalVon(page);
+  const rechne = await vorhersage(page);
+  const mitStellen = Boolean(rechne?.({ stufe: null }).gesamt);
+
+  const wurf = vorschlag
+    ? `<span class="mb-chip" data-tooltip="${escapeHtml(L("DATENTRAEGER.Stufe.LetzterWurf"))}"><i class="fa-solid fa-dice" inert></i> ${escapeHtml(vorschlag.wer)} · ${vorschlag.total}</span>`
+    : "";
+  // Best result first, as on a ladder; the lowest rung opens nothing.
+  const sprossen = [...STUFEN.slice().reverse(), ""].map(s => `
+    <label class="mdcj-rung" data-stufe="${escapeHtml(s)}">
+      <input type="radio" name="stufe" value="${escapeHtml(s)}"${s === gewaehlt ? " checked" : ""}>
+      <span class="mdcj-rung-name">${escapeHtml(s || L("DATENTRAEGER.Stufe.Keins"))}</span>
+      ${vorschlag?.stufe === s ? wurf : ""}
+      ${mitStellen ? `<span class="mdcj-cells" aria-hidden="true"><i></i></span><span class="mdcj-rung-count"></span>` : ""}
+    </label>`).join("");
 
   const content = dialogBody(`
-      <p class="mb-hint">${hinweis}</p>
-      ${row(L("DATENTRAEGER.Stufe.Label"), `<select name="stufe">${optionen}</select>`,
-        { hint: L("DATENTRAEGER.Stufe.ZeigenHinweis") })}
+      <div class="mdcj-ladder">
+        <div class="mdcj-ladder-head">
+          <span class="mb-fact-label">${escapeHtml(L("DATENTRAEGER.Stufe.Label"))} ${help(L("DATENTRAEGER.Stufe.ZeigenHinweis"))}</span>
+          ${mitStellen ? `<span class="mb-fact-label">${escapeHtml(L("DATENTRAEGER.Stufe.Oeffnet"))}</span>` : ""}
+        </div>
+        ${sprossen}
+      </div>
+      ${vorschlag && !vorschlag.sicher ? `<p class="mb-desc">${escapeHtml(L("DATENTRAEGER.Stufe.OhneDifficulty"))}</p>` : ""}
       ${row(L("DATENTRAEGER.Stufe.Total"),
-        `<input type="number" name="total" min="1" max="60" step="1" value="${vorschlag?.total ?? ""}">`,
-        { hint: L("DATENTRAEGER.Stufe.TotalHinweis") })}
-      <div class="form-fields mb-choice">${pill("anAlle", L("DATENTRAEGER.Stufe.AnAlle"), { checked: true })}</div>`);
+        `<input type="number" name="total" min="1" max="60" step="1" value="${total ?? ""}">`,
+        { hint: L("DATENTRAEGER.Stufe.TotalHinweis"), classes: "mdcj-short" })}`);
 
+  const lies = f => ({ stufe: f.stufe.value, total: f.total.value ? Math.round(Number(f.total.value)) : null });
   const ergebnis = await foundry.applications.api.DialogV2.wait({
-    window: { title: L("DATENTRAEGER.Stufe.ZeigenTitel"), icon: "fa-solid fa-eye" },
-    position: { width: 440 },
+    window: { title: F("DATENTRAEGER.Stufe.ZeigenTitel", { seite: page.name }), icon: "fa-solid fa-eye" },
+    position: { width: 480 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
-    // The button says what it does: show it to the players, or only set the result.
+    // How much each result opens follows the total.
     render: (event, dialog) => {
-      const haken = dialog.element.querySelector("[name='anAlle']");
-      const knopf = dialog.element.querySelector("[data-action='ok'] span") ?? dialog.element.querySelector("[data-action='ok']");
-      haken?.addEventListener("change", () => {
-        if (knopf) knopf.textContent = L(haken.checked ? "DATENTRAEGER.Stufe.Zeigen" : "DATENTRAEGER.Stufe.Setzen");
-      });
+      const form = dialog.element.querySelector("form");
+      const zeichne = () => {
+        const { total: t } = lies(form.elements);
+        for (const sprosse of form.querySelectorAll(".mdcj-rung")) {
+          const stufe = sprosse.dataset.stufe || null;
+          const { lesbar, gesamt } = rechne({ stufe, total: stufe ? t : null });
+          sprosse.querySelector(".mdcj-cells").style.setProperty("--part", `${(100 * lesbar) / gesamt}%`);
+          sprosse.querySelector(".mdcj-rung-count").textContent = `${lesbar}/${gesamt}`;
+        }
+      };
+      if (!mitStellen || !form) return;
+      form.elements.total.addEventListener("input", zeichne);
+      zeichne();
     },
     buttons: [
       {
-        action: "ok",
-        label: L("DATENTRAEGER.Stufe.Zeigen"),
-        icon: "fa-solid fa-eye",
-        default: true,
-        callback: (event, button) => ({
-          stufe: button.form.elements.stufe.value,
-          total: button.form.elements.total.value ? Math.round(Number(button.form.elements.total.value)) : null,
-          anAlle: button.form.elements.anAlle.checked
-        })
+        action: "ok", label: L("DATENTRAEGER.Stufe.Zeigen"), icon: "fa-solid fa-eye", default: true,
+        callback: (event, button) => ({ ...lies(button.form.elements), anAlle: true })
+      },
+      {
+        action: "setzen", label: L("DATENTRAEGER.Stufe.Setzen"), type: "button",
+        callback: (event, button) => ({ ...lies(button.form.elements), anAlle: false })
       },
       cancelButton()
     ]

@@ -19,22 +19,20 @@ export async function wertDialog(traeger, welt) {
   const liste = einfuegbareWerte(traeger, welt);
   const zeile = w => `
     <button type="button" class="mb-pick is-small mdcj-value-pick" data-wert="${escapeHtml(w.name)}">
-      <span class="mb-pick-text">
-        <span class="mb-name">#${escapeHtml(w.name)}</span>
-        <span class="mb-sub-line">${escapeHtml(w.wert) || "–"}</span>
-      </span>
-      ${w.eingebaut ? `<i class="fa-solid fa-lock" inert></i>` : ""}
+      <span class="mdcj-value-key">#${escapeHtml(w.name)}</span>
+      <span class="mdcj-value-shown">${escapeHtml(w.wert) || "–"}</span>
     </button>`;
-  const verwalten = game.user.isGM
-    ? `<button type="button" class="mb-btn is-ghost is-small mdcj-value-manage" data-dt-aktion="verwalten">
-         <i class="fa-solid fa-hashtag" inert></i> ${escapeHtml(L("DATENTRAEGER.Werte.Verwalten"))}</button>`
-    : "";
-  const content = dialogBody(`<div class="mdcj-value-picks">${liste.map(zeile).join("")}</div>${verwalten}`);
+  const gruppe = (titel, werte) => (werte.length
+    ? `<span class="mb-fact-label">${escapeHtml(L(titel))}</span>${werte.map(zeile).join("")}` : "");
+  const content = dialogBody(`<div class="mdcj-value-picks">
+      ${gruppe("DATENTRAEGER.Werte.VomTraeger", liste.filter(w => w.eingebaut))}
+      ${gruppe("DATENTRAEGER.Werte.AusDerWelt", liste.filter(w => !w.eingebaut))}
+    </div>`);
 
   let gewaehlt = null;
-  await foundry.applications.api.DialogV2.wait({
+  const antwort = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Werte.EinfuegenTitel"), icon: "fa-solid fa-hashtag" },
-    position: { width: 400 },
+    position: { width: 420 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,
@@ -45,16 +43,18 @@ export async function wertDialog(traeger, welt) {
           dialog.close();
         });
       }
-      dialog.element.querySelector("[data-dt-aktion='verwalten']")?.addEventListener("click", () => {
-        const offen = foundry.applications.instances.get("datentraeger-werte");
-        const menu = game.settings.menus.get(`${MODUL_ID}.werteFenster`);
-        if (offen) offen.render({ force: true });
-        else if (menu?.type) new menu.type().render({ force: true });
-        dialog.close();
-      });
     },
-    buttons: [cancelButton()]
+    buttons: [
+      ...(game.user.isGM ? [{ action: "verwalten", label: L("DATENTRAEGER.Werte.Verwalten"), type: "button" }] : []),
+      cancelButton()
+    ]
   });
+  if (antwort === "verwalten") {
+    const offen = foundry.applications.instances.get("datentraeger-werte");
+    const menu = game.settings.menus.get(`${MODUL_ID}.werteFenster`);
+    if (offen) offen.render({ force: true });
+    else if (menu?.type) new menu.type().render({ force: true });
+  }
   return gewaehlt;
 }
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stufeAusWurf } from "../scripts/wurf.mjs";
+import { stufeAusWurf, werteWurfAus } from "../scripts/wurf.mjs";
 import { baueSicht, kannLesen, gmLeser } from "../scripts/sicht.mjs";
 import { luecken } from "../scripts/syntax.mjs";
 import { STUFEN } from "../scripts/konstanten.mjs";
@@ -83,4 +83,14 @@ test("Sicht im Archiv: Cordex als Platzhalter ohne Wort und ohne SVG", () => {
   const { html } = baueSicht("<p>{{unübersetzt: Westhalde}}</p>", vanya, {}, { archiv: true });
   assert.ok(html.includes('data-cordex="'));
   assert.ok(!html.includes("<svg") && !html.includes("Westhalde"));
+});
+
+test("a roll on a data carrier: the result and what follows from it", () => {
+  const w = (total, o = {}) => werteWurfAus({ total, difficulty: 13, ...o });
+  assert.deepEqual(w(13), { stufe: "Success with Hope", folge: null });
+  assert.deepEqual(w(13, { hope: false }), { stufe: "Success with Fear", folge: "preis" });
+  assert.deepEqual(w(12), { stufe: "Failure with Hope", folge: "zerfallen" });
+  assert.deepEqual(w(12, { hope: false }), { stufe: "Failure with Fear", folge: "zerstoert" });
+  // A critical succeeds whatever the total.
+  assert.deepEqual(w(4, { kritisch: true, hope: false }), { stufe: "Critical Success", folge: null });
 });

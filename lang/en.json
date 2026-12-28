@@ -90,39 +90,36 @@
     },
     "Stufe": {
       "Label": "Result",
-      "Keins": "– no result –",
+      "Keins": "No result",
       "Zeigen": "Show to Players",
-      "ZeigenTitel": "Show Page",
-      "ZeigenHinweis": "Passages with a read level become readable for everyone from this result on.",
-      "Vorschlag": "Suggested from the last Duality roll ({wer}, {total}): {stufe}.",
+      "ZeigenTitel": "Show to Players: {seite}",
+      "ZeigenHinweis": "What everyone can read. The bars show how many passages each result opens – access cards, Cordex and characters can open more.",
       "OhneDifficulty": "The roll had no Difficulty – please choose Success or Failure yourself.",
-      "KeinWurf": "No Duality roll found in the chat.",
-      "AnAlle": "Then show it to all players",
       "Total": "Total",
       "TotalHinweis": "Passages with a DC open for everyone up to this total. Empty: on a success, the page Difficulty counts.",
       "ZeigenKnopf": "Show to Players…",
-      "Setzen": "Set Result",
-      "ZeigenTip": "Pick what everyone can read and open the page on their screens – no roll by the character needed"
+      "Setzen": "Only Set Result",
+      "ZeigenTip": "Pick what everyone can read and open the page on their screens – no roll by the character needed",
+      "Oeffnet": "Opens",
+      "LetzterWurf": "Last Duality roll in the chat"
     },
     "Markieren": {
       "Knopf": "Mark Gap",
       "Titel": "Mark Gap",
-      "Auswahl": "Selected",
       "ArtDerLuecke": "Category",
       "Ersatz": "Replacement Text",
       "KeineCharaktere": "No characters in this world.",
       "Stufe": "Readable from Result",
       "StufeKeine": "– no read level –",
-      "Ok": "Mark",
+      "Ok": "Mark Gap",
       "Abbrechen": "Cancel",
       "KeinEditor": "The editor isn't ready yet. Click into the text once and try again.",
       "NichtLeer": "Select some text first. Only “corrupted” works without – then everything after it is lost.",
       "EinAbsatz": "A marker has to stay within one paragraph.",
-      "Andere": "Other categories",
       "DC": "DC",
       "DCLeer": "page Difficulty",
       "Karte": "Access Card",
-      "KarteKeine": "– none, only by roll –",
+      "KarteKeine": "No card",
       "ErsatzLeer": "nothing – simply left out",
       "DCLeerPlus": "page Difficulty + 5",
       "Hinweis": {
@@ -133,7 +130,10 @@
         "untranslated": "Cordex above the disc's base level. Readable from this Cordex level; one level below can translate it by roll (page Difficulty + 5 – or your DC)."
       },
       "Leser": "Readable by",
-      "Cordex": "Cordex Level"
+      "Cordex": "Cordex Level",
+      "SpielerSehen": "Players see",
+      "OeffnetMit": "Opens with: {regeln}",
+      "OeffnetNie": "Nothing opens it."
     },
     "Ansicht": {
       "Als": "View as",
@@ -263,8 +263,7 @@
       "OffeneVerschluesseln": "Encrypt Open Pages",
       "Vergessen": "Forget Passphrase in This Browser",
       "Ausschalten": "Turn Off Secret Mode",
-      "AusschaltenTitel": "Turn off Secret Mode?",
-      "AusschaltenFrage": "All data carriers will be decrypted and stored as plain text in the world again.",
+      "AusschaltenFrage": "Store every data carrier as plain text again?",
       "ZuKurz": "The passphrase needs at least 8 characters.",
       "Ungleich": "The two entries don't match.",
       "WortFalsch": "Motherboard: Data Carrier Journal – the passphrase doesn't match.",
@@ -280,7 +279,8 @@
       "SeiteZu": "Encrypted",
       "SeiteOffen": "Not encrypted – readable through the developer console",
       "An": "On",
-      "Aus": "Off"
+      "Aus": "Off",
+      "AusschaltenFolge": "Players could then read all of it through the developer console."
     },
     "Anfrage": {
       "KeinGM": "The data carrier is silent – the GM is not online.",
@@ -308,9 +308,8 @@
       "StatusFremd": "{name} decrypted it – not shared yet.",
       "GmMeldung": "{name} decrypted “{seite}”: {stufe} ({total} vs. {difficulty}).",
       "Zuruecksetzen": "Reset",
-      "ZuruecksetzenTitel": "Reset data carrier?",
-      "ZuruecksetzenFrage": "Result, decryption attempt and all damage are removed – the data carrier is as good as new.",
-      "PreisTitel": "Success with Fear – the Cost",
+      "ZuruecksetzenFrage": "Reset {seite}?",
+      "PreisTitel": "The Cost: {seite}",
       "Verstanden": "Understood",
       "ZerfallenTip": "corrupted during decryption",
       "Preis": {
@@ -335,7 +334,13 @@
       "StatusVon": "Decrypted by {name}.",
       "NurDu": "Only you can see this.",
       "Freigegeben2": "Shared with everyone.",
-      "EinVersuch": "One try per data carrier. Only you see the result until you share it."
+      "EinVersuch": "One try per data carrier. Only you see the result until you share it.",
+      "PreisWer": "Rolled by",
+      "PreisWurf": "Roll",
+      "PreisGegen": "{total} vs. {difficulty}",
+      "PreisNurDu": "Only you see this.",
+      "ZuruecksetzenFolge": "Results and damage are wiped, and it can be decrypted again.",
+      "ZuruecksetzenWurf": "{name}'s {stufe} ({total}) is gone for good."
     },
     "Funde": {
       "Name": "Findings",
@@ -379,22 +384,30 @@
     "VonHand": {
       "Knopf": "Enter Result…",
       "Tip": "For dice rolled at the table: enter the decryption result by hand",
-      "Titel": "Enter Decryption Result",
+      "Titel": "Enter Result: {seite}",
       "Hinweis": "For dice rolled at the table. The module treats it like a decryption rolled in Foundry – with the same consequences, and only this character sees the result until their player shares it.",
-      "Wurf": "Roll: {trait} vs. Difficulty {difficulty}",
+      "Wurf": "{trait} vs. {difficulty}",
       "Charakter": "Character",
       "Total": "Total",
-      "Ausgang": "Result",
-      "MitHope": "with Hope",
-      "MitFear": "with Fear",
-      "Kritisch": "Critical Success",
-      "AusgangHinweis": "Which die rolled higher. Success or Failure follows from the total and the Difficulty.",
+      "Ausgang": "Higher Die",
+      "MitHope": "Hope",
+      "MitFear": "Fear",
+      "Kritisch": "Critical",
+      "AusgangHinweis": "Critical: both dice show the same number. Success or Failure follows from the total and the Difficulty.",
       "Teilen": "Share with everyone right away",
-      "Ok": "Enter",
+      "Ok": "Enter Result",
       "KeinTotal": "Please enter the total.",
       "SchonVersucht": "This data carrier already has a decryption attempt – reset it first.",
       "Marke": "entered by hand",
-      "Chat": "{name} – “{seite}”: {stufe} ({total} vs. {difficulty}), entered by the GM."
+      "Chat": "{name} – “{seite}”: {stufe} ({total} vs. {difficulty}), entered by the GM.",
+      "Warten": "Waiting for the total",
+      "Folge": {
+        "liest": "{name} reads {lesbar} of {gesamt} passages.",
+        "zerfallen": "One passage is lost for good.",
+        "hinweis": "{name} gets the hint.",
+        "preis": "The cost comes up next, only for you.",
+        "zerstoert": "The data carrier is destroyed. Nobody can read it any more."
+      }
     },
     "Freischalten": {
       "Gm": "{name} can now read “{seite}”.",
@@ -403,14 +416,14 @@
     "Karten": {
       "Knopf": "Access Card…",
       "Tip": "Create an access card for this module, or write the module onto a card the group already has. It opens locked passages up to its level without a roll.",
-      "Titel": "Create Access Card",
+      "Titel": "Access Card: {seite}",
       "Level": "Level",
       "LevelHinweis": "Preselected: the highest level a locked passage on this page asks for.",
       "NameFeld": "Name",
       "NameHinweis": "Leave empty for the name shown.",
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Opens locked passages up to Level {level} on the data carrier “{seite}”.",
-      "Ok": "Create",
+      "Ok": "Create Card",
       "BeschreibungSerial": "Opens locked passages up to Level {level} on the data carrier “{seite}”, serial number {serial}.",
       "Karte": "Card",
       "KarteNeu": "New card",
@@ -428,8 +441,8 @@
       "UmfangHinweis": "This module only, every module of its network – also ones you make later – or every module (a master card).",
       "UmfangHinweisOhneNetz": "This module only, or every module (a master card). For a network card, give the module a Network in the edit window.",
       "UmfangSeite": "This module",
-      "UmfangNetz": "Network “{netz}”",
-      "UmfangAlle": "Every module (master card)",
+      "UmfangNetz": "Its network",
+      "UmfangAlle": "Every module",
       "NameAlle": "Master Access Card Level {level}",
       "BeschreibungNetz": "Opens locked passages up to Level {level} on every module of the network “{netz}”.",
       "BeschreibungAlle": "Opens locked passages up to Level {level} on every module.",
@@ -457,7 +470,8 @@
         "AnzahlGesperrt": "{n} card(s) · {gesperrt} blocked",
         "Hinweis": "Every access card still in the world: who carries it and what it opens. A level or an access you change here changes at once, on every copy. New accesses come from Access Card in a module. A blocked card opens nothing until you unblock it – it stays with its holder and looks the same.",
         "Leer": "No access cards yet – make one with Access Card in a module."
-      }
+      },
+      "UmfangAlleZusatz": "Master card"
     },
     "Uebersetzen": {
       "Titel": "Translate",
@@ -475,7 +489,8 @@
         "lesbar": "Translated: {stufe}.",
         "preis": "Translated: {stufe}. The access did not go unnoticed."
       },
-      "StatusVon": "Translated by {name}."
+      "StatusVon": "Translated by {name}.",
+      "ZuruecksetzenFolge": "Results and damage are wiped, and it can be translated again."
     },
     "Werte": {
       "Titel": "Values",
@@ -501,7 +516,9 @@
       },
       "Einfuegen": "Insert Value",
       "EinfuegenTitel": "Insert Value",
-      "Verwalten": "Manage Values"
+      "Verwalten": "Manage Values",
+      "VomTraeger": "This data carrier",
+      "AusDerWelt": "World"
     },
     "Stand": {
       "Niemand": "Nobody has it yet",

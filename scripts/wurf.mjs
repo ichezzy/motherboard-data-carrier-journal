@@ -15,6 +15,20 @@ export function stufeAusWurf({ kritisch, erfolg, hope }) {
   return { stufe: `${erfolg ? "Success" : "Failure"} with ${mit}`, sicher: true };
 }
 
+/** What a result does to the carrier (a lost passage only if there is one left to lose – see zerfallStelle). */
+const FOLGE = { "Failure with Fear": "zerstoert", "Failure with Hope": "zerfallen", "Success with Fear": "preis" };
+
+/**
+ * A roll on a data carrier: its result and what follows from it. The same rule for entering a roll
+ * and for the "Enter Result" dialog, which shows it before anyone presses the button.
+ * @param {{total: number, difficulty: number, kritisch?: boolean, hope?: boolean}} wurf
+ * @returns {{stufe: string, folge: "zerstoert"|"zerfallen"|"preis"|null}}
+ */
+export function werteWurfAus({ total, difficulty, kritisch = false, hope = true }) {
+  const { stufe } = stufeAusWurf({ kritisch: Boolean(kritisch), erfolg: Boolean(kritisch) || total >= difficulty, hope: Boolean(hope) });
+  return { stufe, folge: FOLGE[stufe] ?? null };
+}
+
 /** Die bessere von zwei Stufen (null zählt als keine). */
 export function hoehereStufe(a, b) {
   const ia = STUFEN.indexOf(a);

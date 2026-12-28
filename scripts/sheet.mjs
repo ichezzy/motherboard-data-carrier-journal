@@ -1,5 +1,5 @@
 import { MODUL_ID, SEITEN_TYP, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
-import { luecken, htmlZuText, falte } from "./syntax.mjs";
+import { luecken, htmlZuText, escapeHtml, falte } from "./syntax.mjs";
 import { beschreibeLeser, grundstufe } from "./sicht.mjs";
 import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } from "./leser.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
@@ -24,7 +24,7 @@ import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./e
 import { beuteAnlegen, beuteVon } from "./beute.mjs";
 import { kartenDialog, bekannteNetze } from "./karten.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
-import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
+import { ask } from "./ui.mjs";
 import { gmStep, playerStep, shortNames } from "./next-step.mjs";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
@@ -436,7 +436,9 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       }
       const art = this.element.querySelector("[name='system.art']")?.value || this.document.system.art;
       const grund = grundstufe(Number(this.element.querySelector("[name='system.cordex']")?.value) || this.document.system.cordex);
-      markiereAuswahl(this.#editorView, art, grund);
+      const { difficulty } = wurfVon(this.document);
+      const feld = this.element.querySelector("[name='system.entschluesseln.difficulty']")?.value;
+      markiereAuswahl(this.#editorView, art, { grund, difficulty: feld ? Number(feld) : difficulty, werte: { ...weltwerte(), ...this._formularWerte() } });
     });
   }
 
@@ -472,15 +474,19 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
         ui.notifications.warn("DATENTRAEGER.Markieren.KeinEditor", { localize: true });
         return;
       }
-      const el = this.element;
-      const page = this.document;
-      const traeger = traegerWerte({
-        art: el.querySelector("[name='system.art']")?.value || page.system.art,
-        name: el.querySelector("input[name='name']")?.value || page.name,
-        id: page.id,
-        seriennummer: el.querySelector("[name='system.seriennummer']")?.value ?? page.system.seriennummer
-      });
-      fuegeWertEin(this.#editorView, { ...traeger, reader: L("DATENTRAEGER.Werte.Reader") }, weltwerte());
+      fuegeWertEin(this.#editorView, { ...this._formularWerte(), reader: L("DATENTRAEGER.Werte.Reader") }, weltwerte());
+    });
+  }
+
+  /** The carrier's own values as the form has them now, saved or not. */
+  _formularWerte() {
+    const el = this.element;
+    const page = this.document;
+    return traegerWerte({
+      art: el.querySelector("[name='system.art']")?.value || page.system.art,
+      name: el.querySelector("input[name='name']")?.value || page.name,
+      id: page.id,
+      seriennummer: el.querySelector("[name='system.seriennummer']")?.value ?? page.system.seriennummer
     });
   }
 
@@ -513,11 +519,17 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     });
     klick("karte", () => kartenDialog(page));
     klick("zuruecksetzen", async () => {
-      const ja = await foundry.applications.api.DialogV2.confirm({
-        window: { title: L("DATENTRAEGER.Entschluesseln.ZuruecksetzenTitel"), icon: "fa-solid fa-rotate-left" },
-        classes: DIALOG_CLASSES,
-        content: dialogBody(desc(L("DATENTRAEGER.Entschluesseln.ZuruecksetzenFrage"))),
-        rejectClose: false
+      const versuch = versuchVon(page);
+      const ja = await ask({
+        title: L("DATENTRAEGER.Entschluesseln.Zuruecksetzen"),
+        icon: "fa-rotate-left",
+        img: `modules/${MODUL_ID}/assets/icons/${page.system.art}.webp`,
+        question: F("DATENTRAEGER.Entschluesseln.ZuruecksetzenFrage", { seite: `<strong>${escapeHtml(page.name)}</strong>` }),
+        note: (versuch ? `${escapeHtml(F("DATENTRAEGER.Entschluesseln.ZuruecksetzenWurf", { name: versuch.actorName, stufe: versuch.stufe, total: versuch.total }))} ` : "")
+          + escapeHtml(L(wurfKey(page, "ZuruecksetzenFolge"))),
+        yes: L("DATENTRAEGER.Entschluesseln.Zuruecksetzen"),
+        yesIcon: "fa-rotate-left",
+        danger: true
       });
       if (ja) zuruecksetzen(page);
     });

@@ -3,9 +3,10 @@ import { kryptoVerfuegbar } from "./krypto.mjs";
 import {
   geheimmodusAn, schluesselBereit, geheimStand, einrichten, entsperren, offeneVerschluesseln, ausschalten, vergessen
 } from "./geheim.mjs";
-import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
+import { escapeHtml } from "./syntax.mjs";
+import { ask } from "./ui.mjs";
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
 
 /** Fenster „Geheimmodus“ (Einstellungen → Motherboard: Data Carrier Journal). */
@@ -59,11 +60,14 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     aktion("verschluesseln", () => offeneVerschluesseln());
     aktion("vergessen", () => vergessen());
     aktion("ausschalten", async () => {
-      const ja = await DialogV2.confirm({
-        window: { title: L("DATENTRAEGER.Geheim.AusschaltenTitel"), icon: "fa-solid fa-lock-open" },
-        classes: DIALOG_CLASSES,
-        content: dialogBody(desc(L("DATENTRAEGER.Geheim.AusschaltenFrage"))),
-        rejectClose: false
+      const ja = await ask({
+        title: L("DATENTRAEGER.Geheim.Name"),
+        icon: "fa-lock-open",
+        question: escapeHtml(L("DATENTRAEGER.Geheim.AusschaltenFrage")),
+        note: escapeHtml(L("DATENTRAEGER.Geheim.AusschaltenFolge")),
+        yes: L("DATENTRAEGER.Geheim.Ausschalten"),
+        yesIcon: "fa-lock-open",
+        danger: true
       });
       if (ja) await ausschalten();
     });

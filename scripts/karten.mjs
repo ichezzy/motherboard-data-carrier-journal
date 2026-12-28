@@ -15,7 +15,7 @@ import { escapeHtml, hoechstesLevel } from "./syntax.mjs";
 import { lootTyp } from "./beute.mjs";
 import { ordnerId } from "./ordner.mjs";
 import { oeffne } from "./geheim.mjs";
-import { DIALOG_CLASSES, cancelButton, dialogBody, row } from "./ui.mjs";
+import { DIALOG_CLASSES, cancelButton, dialogBody, keys, row } from "./ui.mjs";
 import { traegerWerte } from "./werte.mjs";
 import {
   KARTEN_LEVEL, istGesperrt, kartenRechte, mitRecht, mitSperre, netzName, oeffnetSeite, ohneRecht, rechteVonKarten, rechtSchluessel
@@ -294,9 +294,9 @@ export function oeffneKartenFenster() {
 /* -------------------------------------------- */
 
 /**
- * Dialog „Access Card“ for one data carrier: a new card or one the group already has, what it opens
- * (this module, its network, every CTC Module), the level (the page's highest preselected – or what the
- * chosen card already opens) and a name for a new card.
+ * Dialog „Access Card“ for one data carrier: the card itself, as it will be – and below it a new card or
+ * one the group already has, what it opens (this module, its network, every CTC Module), the level (the
+ * page's highest preselected – or what the chosen card already opens) and a name for a new card.
  */
 export async function kartenDialog(page) {
   if (!game.user.isGM || page?.type !== SEITEN_TYP) return;
@@ -324,28 +324,35 @@ export async function kartenDialog(page) {
     return `<option value="${escapeHtml(k.kennung)}">${escapeHtml(k.name)} (${escapeHtml(zusatz)})</option>`;
   }).join("");
   const umfaenge = istModul
-    ? [["seite", L("DATENTRAEGER.Karten.UmfangSeite")], ...(netz ? [["netz", F("DATENTRAEGER.Karten.UmfangNetz", { netz })]] : []),
-      ["alle", L("DATENTRAEGER.Karten.UmfangAlle")]]
+    ? [{ value: "seite", label: L("DATENTRAEGER.Karten.UmfangSeite"), sub: page.name, tip: page.name, icon: "fa-microchip", checked: true },
+      ...(netz ? [{ value: "netz", label: L("DATENTRAEGER.Karten.UmfangNetz"), sub: netz, tip: netz, icon: "fa-network-wired" }] : []),
+      { value: "alle", label: L("DATENTRAEGER.Karten.UmfangAlle"), sub: L("DATENTRAEGER.Karten.UmfangAlleZusatz"), icon: "fa-crown" }]
     : [];
   const feld = (name, html) => `<div class="dt-feld" data-feld="${name}">${html}</div>`;
   const content = dialogBody(`
+      <div class="mdcj-keycard" data-level="${vorschlag}">
+        <span class="mdcj-keycard-chip" aria-hidden="true"></span>
+        <div class="mb-grow" aria-live="polite">
+          <p class="mdcj-keycard-name"></p>
+          <p class="mdcj-keycard-opens"></p>
+          <p class="mdcj-keycard-holder"></p>
+        </div>
+        <span class="mb-stamp is-small" hidden>${escapeHtml(L("DATENTRAEGER.Karten.GesperrtKurz"))}</span>
+      </div>
       ${karten.length ? row(L("DATENTRAEGER.Karten.Karte"),
         `<select name="karte"><option value="">${escapeHtml(L("DATENTRAEGER.Karten.KarteNeu"))}</option>${kartenOptionen}</select>`,
         { classes: "stacked", hint: L("DATENTRAEGER.Karten.KarteHinweis") }) : ""}
-      ${umfaenge.length ? row(L("DATENTRAEGER.Karten.Umfang"),
-        `<select name="umfang">${umfaenge.map(([wert, text]) => `<option value="${wert}">${escapeHtml(text)}</option>`).join("")}</select>`,
-        { hint: L(netz ? "DATENTRAEGER.Karten.UmfangHinweis" : "DATENTRAEGER.Karten.UmfangHinweisOhneNetz") }) : ""}
+      ${umfaenge.length ? row(L("DATENTRAEGER.Karten.Umfang"), keys("umfang", umfaenge),
+        { classes: "stacked", fields: "mdcj-keys mdcj-scope-keys", hint: L(netz ? "DATENTRAEGER.Karten.UmfangHinweis" : "DATENTRAEGER.Karten.UmfangHinweisOhneNetz") }) : ""}
       ${row(L("DATENTRAEGER.Karten.Level"),
-        `<select name="level">${KARTEN_LEVEL.map(l => `<option value="${l}"${l === vorschlag ? " selected" : ""}>Level ${l}</option>`).join("")}</select>`,
-        { hint: L("DATENTRAEGER.Karten.LevelHinweis") })}
-      ${feld("name", row(L("DATENTRAEGER.Karten.NameFeld"),
-        `<input type="text" name="name" placeholder="${escapeHtml(kartenTitel([rechtFuer(page, "seite", vorschlag)]))}">`,
-        { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") }))}
-      ${karten.length ? `<button type="button" class="mb-btn is-ghost is-small mdcj-cards-manage" data-dt-aktion="verwalten">
-        <i class="fa-solid fa-id-card" inert></i> ${escapeHtml(L("DATENTRAEGER.Karten.Verwalten"))}</button>` : ""}`);
+        keys("level", KARTEN_LEVEL.map(l => ({ value: String(l), label: `Level ${l}`, checked: l === vorschlag }))),
+        { classes: "stacked", fields: "mdcj-keys", hint: L("DATENTRAEGER.Karten.LevelHinweis") })}
+      ${feld("name", row(L("DATENTRAEGER.Karten.NameFeld"), `<input type="text" name="name">`,
+        { classes: "stacked", hint: L("DATENTRAEGER.Karten.NameHinweis") }))}`);
 
+  const lies = f => ({ level: Number(f.level.value), name: f.name.value, karte: f.karte?.value || null, umfang: f.umfang?.value ?? "seite" });
   const eingabe = await foundry.applications.api.DialogV2.wait({
-    window: { title: L("DATENTRAEGER.Karten.Titel"), icon: "fa-solid fa-id-card" },
+    window: { title: F("DATENTRAEGER.Karten.Titel", { seite: page.name }), icon: "fa-solid fa-id-card" },
     position: { width: 480 },
     classes: DIALOG_CLASSES,
     content,
@@ -353,44 +360,48 @@ export async function kartenDialog(page) {
     render: (event, dialog) => {
       const el = dialog.element;
       const f = el.querySelector("form")?.elements;
-      if (!f) return;
-      const umfang = () => f.umfang?.value ?? "seite";
-      // The name placeholder follows scope and level; an existing card hides the name and changes the button.
+      const bild = el.querySelector(".mdcj-keycard");
+      if (!f || !bild) return;
+      // The card shows what the form says; an existing card hides the name field and changes the button.
       const anpassen = () => {
-        const vorhanden = Boolean(f.karte?.value);
-        el.querySelector("[data-feld='name']").hidden = vorhanden;
-        f.name.placeholder = kartenTitel([rechtFuer(page, umfang(), Number(f.level.value))]);
+        const e = lies(f);
+        const recht = rechtFuer(page, e.umfang, e.level);
+        const alt = karten.find(k => k.kennung === e.karte);
+        const auto = kartenTitel([recht]);
+        // A card is as strong as the highest right on it once this one is written.
+        bild.dataset.level = hoechstes(alt ? [...alt.rechte.filter(r => rechtSchluessel(r) !== rechtSchluessel(recht)), recht] : [recht]);
+        bild.classList.toggle("is-blocked", Boolean(alt?.gesperrt));
+        bild.querySelector(".mb-stamp").hidden = !alt?.gesperrt;
+        bild.querySelector(".mdcj-keycard-name").textContent = (alt?.name ?? (e.name.trim() || auto)).replace(/([A-Z])-(\d)/g, "$1\u2011$2");
+        bild.querySelector(".mdcj-keycard-opens").textContent = `${zielText(recht)} · ${F("DATENTRAEGER.Karten.BisLevel", { level: e.level })}`;
+        bild.querySelector(".mdcj-keycard-holder").textContent = alt ? alt.halter.join(", ") : "";
+        el.querySelector("[data-feld='name']").hidden = Boolean(alt);
+        f.name.placeholder = auto;
         const knopf = el.querySelector("[data-action='ok'] span") ?? el.querySelector("[data-action='ok']");
-        if (knopf) knopf.textContent = L(vorhanden ? "DATENTRAEGER.Karten.OkSchreiben" : "DATENTRAEGER.Karten.Ok");
+        if (knopf) knopf.textContent = L(alt ? "DATENTRAEGER.Karten.OkSchreiben" : "DATENTRAEGER.Karten.Ok");
       };
-      // The level the chosen card already has for the chosen scope – else the page's suggestion.
-      const levelVorwaehlen = () => {
-        f.level.value = String((f.karte?.value && levelFuer(f.karte.value, umfang())) || vorschlag);
+      // Another card or scope: the level that card already has for it – else the page's suggestion.
+      el.querySelector("form").addEventListener("input", event => {
+        if (["karte", "umfang"].includes(event.target.name)) {
+          f.level.value = String((f.karte?.value && levelFuer(f.karte.value, lies(f).umfang)) || vorschlag);
+        }
         anpassen();
-      };
-      el.querySelector("[data-dt-aktion='verwalten']")?.addEventListener("click", () => {
-        oeffneKartenFenster();
-        dialog.close();
       });
-      f.level.addEventListener("change", anpassen);
-      f.karte?.addEventListener("change", levelVorwaehlen);
-      f.umfang?.addEventListener("change", levelVorwaehlen);
       anpassen();
     },
     buttons: [
       {
         action: "ok",
         label: L("DATENTRAEGER.Karten.Ok"),
-        icon: "fa-solid fa-check",
+        icon: "fa-solid fa-id-card",
         default: true,
-        callback: (event, button) => {
-          const f = button.form.elements;
-          return { level: Number(f.level.value), name: f.name.value, karte: f.karte?.value || null, umfang: f.umfang?.value ?? "seite" };
-        }
+        callback: (event, button) => lies(button.form.elements)
       },
+      ...(karten.length ? [{ action: "verwalten", label: L("DATENTRAEGER.Karten.Verwalten"), type: "button" }] : []),
       cancelButton()
     ]
   });
+  if (eingabe === "verwalten") return oeffneKartenFenster();
   if (!eingabe || typeof eingabe !== "object") return;
   if (!eingabe.karte) return zugangskarteAnlegen(page, eingabe);
   const items = await zugangHinzufuegen(eingabe.karte, page, eingabe.level, eingabe.umfang);

@@ -90,39 +90,36 @@
     },
     "Stufe": {
       "Label": "Ergebnis",
-      "Keins": "– kein Ergebnis –",
+      "Keins": "Kein Ergebnis",
       "Zeigen": "Spielern zeigen",
-      "ZeigenTitel": "Seite zeigen",
-      "ZeigenHinweis": "Stellen mit Lesestufe werden ab diesem Ergebnis für alle lesbar.",
-      "Vorschlag": "Vorschlag aus dem letzten Duality-Wurf ({wer}, {total}): {stufe}.",
+      "ZeigenTitel": "Spielern zeigen: {seite}",
+      "ZeigenHinweis": "Was alle lesen können. Die Balken zeigen, wie viele Stellen jedes Ergebnis öffnet – Zugangskarten, Cordex und Charaktere können mehr öffnen.",
       "OhneDifficulty": "Der Wurf hatte keine Difficulty – Success oder Failure bitte selbst wählen.",
-      "KeinWurf": "Kein Duality-Wurf im Chat gefunden.",
-      "AnAlle": "Danach allen Spielern zeigen",
       "Total": "Gesamtwert",
       "TotalHinweis": "Stellen mit DC öffnen sich für alle bis zu diesem Gesamtwert. Leer: Bei einem Erfolg zählt die Difficulty der Seite.",
       "ZeigenKnopf": "Spielern zeigen…",
-      "Setzen": "Ergebnis setzen",
-      "ZeigenTip": "Wähle, was alle lesen können, und öffne die Seite auf ihren Bildschirmen – ohne Wurf des Charakters"
+      "Setzen": "Nur Ergebnis setzen",
+      "ZeigenTip": "Wähle, was alle lesen können, und öffne die Seite auf ihren Bildschirmen – ohne Wurf des Charakters",
+      "Oeffnet": "Öffnet",
+      "LetzterWurf": "Letzter Duality-Wurf im Chat"
     },
     "Markieren": {
       "Knopf": "Lücke markieren",
       "Titel": "Lücke markieren",
-      "Auswahl": "Ausgewählt",
       "ArtDerLuecke": "Kategorie",
       "Ersatz": "Ersatztext",
       "KeineCharaktere": "Keine Charaktere in dieser Welt.",
       "Stufe": "Lesbar ab Ergebnis",
       "StufeKeine": "– keine Lesestufe –",
-      "Ok": "Markieren",
+      "Ok": "Lücke markieren",
       "Abbrechen": "Abbrechen",
       "KeinEditor": "Der Editor ist noch nicht bereit. Klick einmal in den Text und versuch es noch mal.",
       "NichtLeer": "Markiere zuerst ein Stück Text. Nur „corrupted“ geht ohne – dann ist ab hier alles verloren.",
       "EinAbsatz": "Eine Markierung muss innerhalb eines Absatzes bleiben.",
-      "Andere": "Andere Kategorien",
       "DC": "DC",
       "DCLeer": "Difficulty der Seite",
       "Karte": "Zugangskarte",
-      "KarteKeine": "– keine, nur per Wurf –",
+      "KarteKeine": "Keine Karte",
       "ErsatzLeer": "nichts – einfach ausgelassen",
       "DCLeerPlus": "Difficulty der Seite + 5",
       "Hinweis": {
@@ -133,7 +130,10 @@
         "untranslated": "Cordex über der Grundstufe der Disc. Lesbar ab diesem Cordex-Level; eine Stufe darunter kann per Wurf übersetzen (Difficulty der Seite + 5 – oder dein DC)."
       },
       "Leser": "Lesbar für",
-      "Cordex": "Cordex-Level"
+      "Cordex": "Cordex-Level",
+      "SpielerSehen": "Spieler sehen",
+      "OeffnetMit": "Öffnet sich mit: {regeln}",
+      "OeffnetNie": "Lässt sich nicht öffnen."
     },
     "Ansicht": {
       "Als": "Ansicht",
@@ -263,8 +263,7 @@
       "OffeneVerschluesseln": "Offene Seiten verschlüsseln",
       "Vergessen": "Geheimwort in diesem Browser vergessen",
       "Ausschalten": "Geheimmodus ausschalten",
-      "AusschaltenTitel": "Geheimmodus ausschalten?",
-      "AusschaltenFrage": "Alle Datenträger werden entschlüsselt und liegen danach wieder im Klartext in der Welt.",
+      "AusschaltenFrage": "Alle Datenträger wieder als Klartext speichern?",
       "ZuKurz": "Das Geheimwort braucht mindestens 8 Zeichen.",
       "Ungleich": "Die beiden Eingaben stimmen nicht überein.",
       "WortFalsch": "Motherboard: Data Carrier Journal: Das Geheimwort passt nicht.",
@@ -280,7 +279,8 @@
       "SeiteZu": "Verschlüsselt",
       "SeiteOffen": "Nicht verschlüsselt – über die Entwicklerkonsole lesbar",
       "An": "An",
-      "Aus": "Aus"
+      "Aus": "Aus",
+      "AusschaltenFolge": "Spieler könnten dann alles über die Entwicklerkonsole lesen."
     },
     "Anfrage": {
       "KeinGM": "Der Datenträger schweigt – der GM ist nicht online.",
@@ -308,9 +308,8 @@
       "StatusFremd": "{name} hat entschlüsselt – noch nicht freigegeben.",
       "GmMeldung": "{name} hat „{seite}“ entschlüsselt: {stufe} ({total} gegen {difficulty}).",
       "Zuruecksetzen": "Zurücksetzen",
-      "ZuruecksetzenTitel": "Datenträger zurücksetzen?",
-      "ZuruecksetzenFrage": "Ergebnis, Entschlüsseln-Versuch und alle Schäden werden entfernt – der Datenträger ist wieder wie neu.",
-      "PreisTitel": "Success with Fear – der Preis",
+      "ZuruecksetzenFrage": "{seite} zurücksetzen?",
+      "PreisTitel": "Der Preis: {seite}",
       "Verstanden": "Verstanden",
       "ZerfallenTip": "beim Entschlüsseln korrumpiert",
       "Preis": {
@@ -335,7 +334,13 @@
       "StatusVon": "Entschlüsselt von {name}.",
       "NurDu": "Nur du siehst das.",
       "Freigegeben2": "Für alle freigegeben.",
-      "EinVersuch": "Ein Versuch pro Datenträger. Das Ergebnis siehst nur du, bis du es freigibst."
+      "EinVersuch": "Ein Versuch pro Datenträger. Das Ergebnis siehst nur du, bis du es freigibst.",
+      "PreisWer": "Gewürfelt von",
+      "PreisWurf": "Wurf",
+      "PreisGegen": "{total} gegen {difficulty}",
+      "PreisNurDu": "Das siehst nur du.",
+      "ZuruecksetzenFolge": "Ergebnisse und Schäden werden gelöscht, und der Datenträger kann wieder entschlüsselt werden.",
+      "ZuruecksetzenWurf": "{stufe} von {name} ({total}) ist dann endgültig weg."
     },
     "Funde": {
       "Name": "Funde",
@@ -379,22 +384,30 @@
     "VonHand": {
       "Knopf": "Ergebnis eintragen…",
       "Tip": "Für Würfel am Tisch: das Ergebnis des Entschlüsselns von Hand eintragen",
-      "Titel": "Ergebnis eintragen",
+      "Titel": "Ergebnis eintragen: {seite}",
       "Hinweis": "Für Würfel am Tisch. Das Modul behandelt es wie einen Entschlüsseln-Wurf in Foundry – mit denselben Folgen, und nur dieser Charakter sieht das Ergebnis, bis sein Spieler es freigibt.",
-      "Wurf": "Wurf: {trait} gegen Difficulty {difficulty}",
+      "Wurf": "{trait} gegen {difficulty}",
       "Charakter": "Charakter",
       "Total": "Gesamtwert",
-      "Ausgang": "Ergebnis",
-      "MitHope": "with Hope",
-      "MitFear": "with Fear",
-      "Kritisch": "Critical Success",
-      "AusgangHinweis": "Welcher Würfel höher war. Success oder Failure ergibt sich aus Gesamtwert und Difficulty.",
+      "Ausgang": "Höherer Würfel",
+      "MitHope": "Hope",
+      "MitFear": "Fear",
+      "Kritisch": "Critical",
+      "AusgangHinweis": "Critical: Beide Würfel zeigen dieselbe Zahl. Success oder Failure ergibt sich aus Gesamtwert und Difficulty.",
       "Teilen": "Gleich für alle freigeben",
-      "Ok": "Eintragen",
+      "Ok": "Ergebnis eintragen",
       "KeinTotal": "Bitte den Gesamtwert eintragen.",
       "SchonVersucht": "An diesem Datenträger gibt es schon einen Versuch – erst zurücksetzen.",
       "Marke": "von Hand eingetragen",
-      "Chat": "{name} – „{seite}“: {stufe} ({total} gegen {difficulty}), vom GM eingetragen."
+      "Chat": "{name} – „{seite}“: {stufe} ({total} gegen {difficulty}), vom GM eingetragen.",
+      "Warten": "Warte auf Gesamtwert",
+      "Folge": {
+        "liest": "{name} liest {lesbar} von {gesamt} Stellen.",
+        "zerfallen": "Eine Stelle ist für immer verloren.",
+        "hinweis": "{name} bekommt den Hinweis.",
+        "preis": "Gleich danach kommt der Preis, nur für dich.",
+        "zerstoert": "Der Datenträger ist zerstört. Niemand kann ihn mehr lesen."
+      }
     },
     "Freischalten": {
       "Gm": "{name} kann jetzt „{seite}“ lesen.",
@@ -403,14 +416,14 @@
     "Karten": {
       "Knopf": "Zugangskarte…",
       "Tip": "Eine Zugangskarte für dieses Modul anlegen oder das Modul auf eine Karte schreiben, die die Gruppe schon hat. Sie öffnet gesperrte Stellen bis zu ihrem Level ohne Wurf.",
-      "Titel": "Zugangskarte anlegen",
+      "Titel": "Zugangskarte: {seite}",
       "Level": "Level",
       "LevelHinweis": "Vorgewählt ist das höchste Level, das eine gesperrte Stelle auf dieser Seite verlangt.",
       "NameFeld": "Name",
       "NameHinweis": "Leer lassen für den angezeigten Namen.",
       "Name": "{seite} – Access Card Level {level}",
       "Beschreibung": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“.",
-      "Ok": "Anlegen",
+      "Ok": "Karte anlegen",
       "BeschreibungSerial": "Öffnet gesperrte Stellen bis Level {level} auf dem Datenträger „{seite}“, Seriennummer {serial}.",
       "Karte": "Karte",
       "KarteNeu": "Neue Karte",
@@ -428,8 +441,8 @@
       "UmfangHinweis": "Nur dieses Modul, jedes Modul seines Netzes – auch später angelegte – oder jedes Modul (eine Master Card).",
       "UmfangHinweisOhneNetz": "Nur dieses Modul oder jedes Modul (eine Master Card). Für eine Netzkarte gib dem Modul im Bearbeiten-Fenster ein Netz.",
       "UmfangSeite": "Dieses Modul",
-      "UmfangNetz": "Netz „{netz}“",
-      "UmfangAlle": "Jedes Modul (Master Card)",
+      "UmfangNetz": "Sein Netz",
+      "UmfangAlle": "Jedes Modul",
       "NameAlle": "Master Access Card Level {level}",
       "BeschreibungNetz": "Öffnet gesperrte Stellen bis Level {level} auf jedem Modul des Netzes „{netz}“.",
       "BeschreibungAlle": "Öffnet gesperrte Stellen bis Level {level} auf jedem Modul.",
@@ -457,7 +470,8 @@
         "AnzahlGesperrt": "{n} Karte(n) · {gesperrt} gesperrt",
         "Hinweis": "Jede Zugangskarte, die es in der Welt noch gibt: wer sie trägt und was sie öffnet. Ein Level oder einen Zugang, den du hier änderst, ändert sich sofort auf jeder Kopie. Neue Zugänge kommen über Zugangskarte in einem Modul dazu. Eine gesperrte Karte öffnet nichts, bis du sie entsperrst – sie bleibt beim Träger und sieht gleich aus.",
         "Leer": "Noch keine Zugangskarten – lege eine über Zugangskarte in einem Modul an."
-      }
+      },
+      "UmfangAlleZusatz": "Master Card"
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",
@@ -475,7 +489,8 @@
         "lesbar": "Übersetzt: {stufe}.",
         "preis": "Übersetzt: {stufe}. Der Zugriff ist nicht unbemerkt geblieben."
       },
-      "StatusVon": "Übersetzt von {name}."
+      "StatusVon": "Übersetzt von {name}.",
+      "ZuruecksetzenFolge": "Ergebnisse und Schäden werden gelöscht, und die Disc kann wieder übersetzt werden."
     },
     "Werte": {
       "Titel": "Werte",
@@ -501,7 +516,9 @@
       },
       "Einfuegen": "Wert einfügen",
       "EinfuegenTitel": "Wert einfügen",
-      "Verwalten": "Werte verwalten"
+      "Verwalten": "Werte verwalten",
+      "VomTraeger": "Dieser Datenträger",
+      "AusDerWelt": "Welt"
     },
     "Stand": {
       "Niemand": "Noch bei niemandem",
