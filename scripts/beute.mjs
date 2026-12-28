@@ -195,7 +195,7 @@ export function registriereBeute() {
     leiste.className = "mdcj-ui dt-beute-lesen";
     const knopf = document.createElement("button");
     knopf.type = "button";
-    knopf.className = "mb-btn is-small";
+    knopf.className = "mb-btn is-wide";
     knopf.innerHTML = `<i class="fa-solid fa-compact-disc" inert></i> ${escapeHtml(L("DATENTRAEGER.Beute.Lesen"))}`;
     leiste.append(knopf);
     knopf.addEventListener("click", async event => {
@@ -204,7 +204,9 @@ export function registriereBeute() {
       if (!page) return ui.notifications.warn("DATENTRAEGER.Beute.Fehlt", { localize: true });
       await seiteOeffnen(page, { name: QUERY.lesenBeute, daten: { uuid } });
     });
-    const ziel = element.querySelector(".window-content") ?? element;
-    ziel.prepend(leiste);
+    // Below picture and name: Daggerheart's window buttons float over the top of the sheet.
+    const kopf = element.querySelector(".item-sheet-header");
+    if (kopf) kopf.after(leiste);
+    else (element.querySelector(".window-content") ?? element).prepend(leiste);
   });
 }

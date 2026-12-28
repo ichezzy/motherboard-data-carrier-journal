@@ -6,8 +6,9 @@
  *  Finden     – Ein Spieler doppelklickt das aufgedeckte Tile. Er muss es sehen können und sein
  *               Token muss in Reichweite Very Close stehen (Daggerheart-Einstellung der Szene).
  *  Lesen      – nur Datenträger: Der GM schaltet dem Spieler die Seite frei, dann öffnet sie sich.
- *  Einstecken – fragt den GM; dessen Browser prüft alles selbst nach, legt das Item beim
+ *  Einstecken – (der gefüllte Knopf) fragt den GM; dessen Browser prüft alles selbst nach, legt das Item beim
  *               Charakter an, schaltet die Seite frei und nimmt das Tile von der Karte.
+ *               Danach bietet ein zweites Fenster gleich das Lesen an.
  */
 import { MODUL_ID, SEITEN_TYP, QUERY } from "./konstanten.mjs";
 import { istFund } from "./geheim.mjs";
@@ -15,7 +16,7 @@ import { escapeHtml } from "./syntax.mjs";
 import { symbolFuer, beuteDaten, freischalten, warneOhneGeheimmodus, seiteOeffnen } from "./beute.mjs";
 import { tileRechteck, tokenRechteck, enthaelt, inReichweite } from "./karte-logik.mjs";
 import { charakterVon } from "./leser.mjs";
-import { DIALOG_CLASSES, desc, dialogBody } from "./ui.mjs";
+import { DIALOG_CLASSES, desc, dialogBody, spotlight } from "./ui.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -233,43 +234,78 @@ async function beimDoppelklick(punkt) {
 
   // Gegenstand: nur einstecken.
   if (gegenstandUuid(tile)) {
-    const wahl = await foundry.applications.api.DialogV2.wait({
-      window: { title: L("DATENTRAEGER.Karte.GefundenGegenstand"), icon: "fa-solid fa-id-card" },
-      classes: DIALOG_CLASSES,
-      content: dialogBody(desc(`<strong>${escapeHtml(tile.name ?? "")}</strong>`)),
-      buttons: [{ action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", default: true }],
-      rejectClose: false
+    const wahl = await fundDialog({
+      title: L("DATENTRAEGER.Karte.GefundenGegenstand"),
+      icon: "fa-id-card",
+      img: tile.texture?.src,
+      text: `<strong>${escapeHtml(tile.name ?? "").replace(/-(?=\d)/g, "\u2011")}</strong>`,   // a serial number stays in one piece
+      buttons: [{ action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", default: true }]
     });
-    if (wahl === "einstecken") await einstecken(tile, token);
+    if (wahl !== "einstecken") return;
+    const antwort = await einstecken(tile, token);
+    if (antwort) ui.notifications.info(F("DATENTRAEGER.Karte.Eingesteckt", antwort));
     return;
   }
 
   const page = await fromUuid(traegerUuid(tile));
   if (!istTraegerSeite(page)) return ui.notifications.warn("DATENTRAEGER.Beute.Fehlt", { localize: true });
 
-  const wahl = await foundry.applications.api.DialogV2.wait({
-    window: { title: L("DATENTRAEGER.Karte.Gefunden"), icon: "fa-solid fa-compact-disc" },
-    classes: DIALOG_CLASSES,
-    content: dialogBody(desc(escapeHtml(L(`DATENTRAEGER.Beute.Beschreibung.${page.system.art}`)))),
+  const bild = tile.texture?.src || symbolFuer(page.system.art);
+  const wahl = await fundDialog({
+    title: L("DATENTRAEGER.Karte.Gefunden"),
+    icon: "fa-compact-disc",
+    img: bild,
+    text: escapeHtml(L(`DATENTRAEGER.Beute.Beschreibung.${page.system.art}`)),
     buttons: [
-      { action: "lesen", label: L("DATENTRAEGER.Karte.Lesen"), icon: "fa-solid fa-eye", default: true },
-      { action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", type: "button" }
-    ],
-    rejectClose: false
+      { action: "einstecken", label: L("DATENTRAEGER.Karte.Einstecken"), icon: "fa-solid fa-hand", default: true },
+      { action: "lesen", label: L("DATENTRAEGER.Karte.LesenHier"), icon: "fa-solid fa-eye", type: "button" }
+    ]
   });
   if (wahl === "lesen") {
     await seiteOeffnen(page, { name: QUERY.lesenKarte, daten: { tileUuid: tile.uuid, tokenUuid: token.document.uuid } });
-  } else if (wahl === "einstecken") await einstecken(tile, token);
+    return;
+  }
+  if (wahl !== "einstecken") return;
+  const antwort = await einstecken(tile, token);
+  if (!antwort) return;
+  const danach = await fundDialog({
+    title: antwort.name,
+    icon: "fa-compact-disc",
+    img: bild,
+    stamp: L("DATENTRAEGER.Karte.EingestecktStempel"),
+    text: escapeHtml(F("DATENTRAEGER.Karte.ImInventar", antwort)),
+    buttons: [
+      { action: "lesen", label: L("DATENTRAEGER.Beute.Lesen"), icon: "fa-solid fa-eye", default: true },
+      { action: "spaeter", label: L("DATENTRAEGER.Karte.Spaeter"), type: "button" }
+    ]
+  });
+  if (danach === "lesen") await seiteOeffnen(page, { name: QUERY.lesenBeute, daten: { uuid: page.uuid } });
 }
 
+/** What lies there, in the beam of a flashlight, and one big key. */
+function fundDialog({ title, icon, img, stamp = "", text, buttons }) {
+  return foundry.applications.api.DialogV2.wait({
+    window: { title, icon: `fa-solid ${icon}` },
+    classes: [...DIALOG_CLASSES, "mdcj-found"],
+    position: { width: 400 },
+    content: spotlight(img, stamp) + dialogBody(desc(text)),
+    buttons,
+    rejectClose: false
+  });
+}
+
+/** Asks the GM's client to hand it over. @returns {Promise<{name: string, actor: string}|null>} */
 async function einstecken(tile, token) {
   const gm = game.users.activeGM;
-  if (!gm) return ui.notifications.warn("DATENTRAEGER.Anfrage.KeinGM", { localize: true });
+  if (!gm) {
+    ui.notifications.warn("DATENTRAEGER.Anfrage.KeinGM", { localize: true });
+    return null;
+  }
   try {
-    const antwort = await gm.query(QUERY.einstecken, { tileUuid: tile.uuid, tokenUuid: token.document.uuid }, { timeout: 20000 });
-    ui.notifications.info(F("DATENTRAEGER.Karte.Eingesteckt", antwort));
+    return await gm.query(QUERY.einstecken, { tileUuid: tile.uuid, tokenUuid: token.document.uuid }, { timeout: 20000 });
   } catch (err) {
     ui.notifications.error(err.message);
+    return null;
   }
 }
 

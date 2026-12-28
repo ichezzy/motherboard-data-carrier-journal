@@ -360,14 +360,17 @@
       "HingelegtVersteckt": "“{name}” lies hidden on the map. Right-click the icon, then the eye – and players can find it.",
       "Hingelegt": "“{name}” lies on the map.",
       "Gefunden": "Data Carrier Found",
-      "Lesen": "Read",
       "Einstecken": "Pick Up",
       "KeinToken": "You need your own token on this map for that.",
       "ZuWeit": "Too far away – get closer (Very Close).",
       "Weg": "The data carrier is gone.",
       "Eingesteckt": "{actor} picked up “{name}”.",
       "GmEingesteckt": "{actor} picked up “{name}” from the map.",
-      "GefundenGegenstand": "Item Found"
+      "GefundenGegenstand": "Item Found",
+      "LesenHier": "Read It Here",
+      "EingestecktStempel": "Picked up",
+      "ImInventar": "It is in {actor}'s inventory now. You can read it there again at any time.",
+      "Spaeter": "Later"
     },
     "Umzug": {
       "Fertig": "Motherboard: Data Carrier Journal – took over {seiten} page(s) and {haekchen} checkmark(s) from the old “datentraeger” module.",

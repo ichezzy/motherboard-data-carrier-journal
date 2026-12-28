@@ -43,6 +43,14 @@ export function desc(html) {
   return `<p class="mb-desc">${html}</p>`;
 }
 
+/** A thing on the ground in the beam of a flashlight, with a stamp across it once it is taken. */
+export function spotlight(img, stamp = "") {
+  return `<div class="mdcj-spotlight">
+    ${img ? `<img src="${escapeHtml(img)}" alt="">` : ""}
+    ${stamp ? `<span class="mb-stamp">${escapeHtml(stamp)}</span>` : ""}
+  </div>`;
+}
+
 /** The cancel button of a dialog: a plain button, not the filled main one. */
 export function cancelButton(label = game.i18n.localize("DATENTRAEGER.Markieren.Abbrechen")) {
   return { action: "abbrechen", label, icon: "fa-solid fa-xmark", type: "button" };
