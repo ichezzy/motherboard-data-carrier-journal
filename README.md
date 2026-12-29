@@ -20,9 +20,9 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 ## Using it
 
-**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, written in Cordex, can carry audio) or **Data Carrier (modern)** – a module, no audio – then write the text and set image, audio and noise bed. An Anthanen Disc also gets a **Cordex Level** (1–3, default 1). Pages of the old type *Signal* load as Anthanen Discs.
+**Create a page:** In a journal, *Add Page* → type **Data Carrier**. Choose the type – **Anthanen Disc** (ancient, written in Cordex, can carry audio) or **Data Carrier (modern)** – a module, no audio – then write. In the edit window the text lies on the left, on the carrier's own screen; *Cost*, *Hint* and *GM Note* are papers behind it (a lit lamp on the tab: something is written there). The settings are on the right: type, roll, serial number, network, header, image – or audio and noise bed. An Anthanen Disc also gets a **Cordex Level** (1–3, default 1). Pages of the old type *Signal* load as Anthanen Discs.
 
-**Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, Cordex level, readers) and, on a strip of the carrier's screen, what players will see in that sentence and what opens it. The module writes the marker as plain text around the selection. After saving, a checklist under the editor warns about typos and categories that don't fit the type.
+**Mark a gap:** Select text → **Mark Gap** → pick the category; the dialog shows only the fields it needs (DC, replacement, access level, Cordex level, readers) and, on a strip of the carrier's screen, what players will see in that sentence and what opens it. The module writes the marker as plain text around the selection. In the editor every gap has its category's colour, the same as in the GM's view. The list under the text follows while you write: what each gap hides, what opens it, and warnings about typos and categories that don't fit the type. A click on a row selects that gap in the text.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a tag above the screen. It says where things stand (who can open the page, what the roll did, its cost or hint) and has one filled button for the next click: **Create Loot Item** while nobody can open the page, then **Enter Result…** for a roll at the table. Below it: *View as* a player (an open eye can open the page), **Show to Players…** (a ladder of the five results with how many passages each opens, suggested from the last Duality roll in chat; **Only Set Result** changes the result without opening the page), **Access Card…** on modules, **Readers** on Anthanen Discs, **Reset**.
 
@@ -76,9 +76,9 @@ Placeholders the device fills in itself – one text fits many data carriers, ea
 - `{{#reader}}` – the reading character's name (a player without a character: the player's name). The GM sees *Reader*.
 - **World values** – your own, the same in every data carrier: *Configure Settings → Values*, e.g. `cyware` = `2.179` for `{{#cyware}}`. Change one there and every open data carrier shows the new one at once. Names are letters, digits, `-` and `_`; `serial` and `name` are taken.
 - **Insert Value** next to *Mark Gap* lists every value with what it shows right now; a click puts the marker where the cursor is.
-- **Header:** a module shows `Serial Number: {{#serial}}` and `Cyware: Cyware {{#cyware}}` at the top of its screen. *Header* in the edit window takes your own lines (values work, e.g. a cracked `Cyware: NullWare 0.3`); *Show Header* turns it off.
+- **Header:** a module shows `Serial Number: {{#serial}}` and `Cyware: Cyware {{#cyware}}` at the top of its screen. *Header* in the edit window takes your own lines (values work, e.g. a cracked `Cyware: NullWare 0.3`); the *Show* switch beside it turns it off.
 - On a module a value shows in hotter phosphor; on an Anthanen Disc it looks like the text around it (Cordex included). It works inside a gap too: `{{redacted | DC 15: Serial {{#serial}}}}`.
-- The checklist under the editor lists what each value shows and flags unknown names. Players see nothing for an unknown value, the GM sees its name in red.
+- The list under the text shows what each value stands for and flags unknown names. Players see nothing for an unknown value, the GM sees its name in red.
 
 ## Decrypting
 

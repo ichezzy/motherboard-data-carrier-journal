@@ -7,120 +7,118 @@
 {{/inline}}
 {{!-- A form row with the hint behind "?" instead of under the field. --}}
 {{#*inline "row"}}
-<div class="form-group {{classes}}">
+<div class="form-group">
   <label>{{field.label}} {{> help text=field.hint}}</label>
   <div class="form-fields">{{formInput field value=value localize=localize}}</div>
 </div>
 {{/inline}}
-{{#*inline "editor"}}
-<div class="mdcj-editor-group">
-  <label class="mb-caps">{{field.label}} {{> help text=field.hint}}</label>
-  <prose-mirror name="{{name}}" value="{{value}}" class="mdcj-editor is-small"></prose-mirror>
-</div>
-{{/inline}}
 <div class="mb-gm-main mdcj-edit">
-  {{#if geheimFehlt}}
-  <p class="mb-warning"><i class="fa-solid fa-key" inert></i> {{geheimFehlt}} {{localize "DATENTRAEGER.Geheim.FehltHinweis"}}</p>
-  {{else if geheimAn}}
-  <p class="mb-hint mdcj-secret-line"><i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.BeimSpeichern"}}</p>
-  {{/if}}
 
-  <section class="mdcj-edit-section">
-    {{> head title=(localize "DATENTRAEGER.Bearbeiten.Traeger")}}
-    {{> row field=systemFields.art value=source.system.art localize=true}}
-    {{#if istModul}}
-    <div class="form-group">
-      <label>{{systemFields.seriennummer.label}} {{> help text=systemFields.seriennummer.hint}}</label>
-      <div class="form-fields">
-        {{formInput systemFields.seriennummer value=source.system.seriennummer placeholder=autoSeriennummer}}
-        <button type="button" class="mb-btn is-icon is-ghost mdcj-serial-roll" data-dt-aktion="seriennummer"
-                data-tooltip="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}" aria-label="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}">
-          <i class="fa-solid fa-dice" inert></i></button>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>{{systemFields.netz.label}} {{> help text=systemFields.netz.hint}}</label>
-      <div class="form-fields">
-        <input type="text" name="system.netz" value="{{source.system.netz}}" list="mdcj-netze-{{document.id}}" autocomplete="off">
-        <datalist id="mdcj-netze-{{document.id}}">{{#each netze}}<option value="{{this}}"></option>{{/each}}</datalist>
-      </div>
-    </div>
-    {{> row field=systemFields.kopfAn value=source.system.kopfAn}}
-    <div class="form-group stacked">
-      <label>{{systemFields.kopf.label}} {{> help text=systemFields.kopf.hint}}</label>
-      <div class="form-fields"><textarea name="system.kopf" rows="2" placeholder="{{kopfStandard}}">{{source.system.kopf}}</textarea></div>
-    </div>
-    {{/if}}
-    {{#if mitAudio}}
-    {{> row field=systemFields.cordex value=source.system.cordex}}
-    {{> row field=systemFields.audio value=source.system.audio}}
-    {{> row field=systemFields.rauschen value=source.system.rauschen}}
-    {{/if}}
-    {{> row field=systemFields.bild value=source.system.bild}}
-  </section>
-
-  {{#unless geheimFehlt}}
-  <section class="mdcj-edit-section">
-    {{> head title=systemFields.text.label help=(localize "DATENTRAEGER.Bearbeiten.Syntax")}}
-    <div class="mdcj-tools">
-      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="markieren">
-        <i class="fa-solid fa-highlighter" inert></i> {{localize "DATENTRAEGER.Markieren.Knopf"}}
-      </button>
-      <button type="button" class="mb-btn is-ghost is-small" data-dt-aktion="wert">
-        <i class="fa-solid fa-hashtag" inert></i> {{localize "DATENTRAEGER.Werte.Einfuegen"}}
-      </button>
-      <span class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.LueckenDieserArt"}}: {{lueckenHilfe}}</span>
-    </div>
-    <prose-mirror name="system.text" value="{{edit.text}}" data-document-uuid="{{document.uuid}}"
-                  class="mdcj-editor"></prose-mirror>
-
-    <div class="dt-markierungen">
-      <div class="mb-caps">{{localize "DATENTRAEGER.Bearbeiten.Markierungen"}}
-        {{> help text=(localize "DATENTRAEGER.Bearbeiten.NachSpeichern")}}</div>
-      {{#if markierungen.length}}
-      <ol>
-        {{#each markierungen}}
-        <li class="{{#unless gueltig}}dt-ungueltig{{/unless}}">
-          <span class="dt-m-art" data-art="{{art}}">{{wort}}</span>
-          <span class="dt-m-leser"><i class="fa-solid fa-glasses" inert></i> {{leser}}</span>
-          <span class="dt-m-text">“{{text}}”{{#if ersatz}} → “{{ersatz}}”{{/if}}</span>
-          {{#each warnungen}}
-          <span class="dt-m-warnung"><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</span>
-          {{/each}}
-        </li>
-        {{/each}}
-      </ol>
-      {{else}}
-      <p class="mb-hint">{{localize "DATENTRAEGER.Bearbeiten.KeineMarkierungen"}}</p>
+  {{!-- Left: the writing. The text lies on the carrier's screen, everything only the GM reads on paper. --}}
+  <div class="mdcj-write">
+    {{#if geheimFehlt}}
+    <p class="mb-warning"><i class="fa-solid fa-key" inert></i> {{geheimFehlt}} {{localize "DATENTRAEGER.Geheim.FehltHinweis"}}</p>
+    {{else}}
+    <nav class="mb-subtabs mdcj-sheets" role="tablist">
+      <button type="button" class="mb-subtab {{#if textOben}}is-active{{/if}}" role="tab" data-dt-sheet="text" aria-selected="{{#if textOben}}true{{else}}false{{/if}}">
+        <i class="fa-solid fa-terminal" inert></i> {{systemFields.text.label}}</button>
+      {{#each papiere}}
+      <button type="button" class="mb-subtab {{#if oben}}is-active{{/if}} {{#if voll}}has-text{{/if}}" role="tab" data-dt-sheet="{{id}}" aria-selected="{{#if oben}}true{{else}}false{{/if}}">
+        <i class="fa-solid {{icon}}" inert></i> {{titel}}</button>
+      {{/each}}
+      {{#if geheimAn}}
+      <span class="mdcj-sealed" data-tooltip="{{localize "DATENTRAEGER.Geheim.BeimSpeichern"}}" aria-label="{{localize "DATENTRAEGER.Geheim.BeimSpeichern"}}"><i class="fa-solid fa-lock" inert></i></span>
       {{/if}}
-      {{#if werte.length}}
-      <ul class="dt-werte-liste">
-        {{#each werte}}
-        <li class="{{#if warnung}}dt-ungueltig{{/if}}">
-          <span class="dt-m-art" data-art="wert">{{name}}</span>
-          {{#if warnung}}
-          <span class="dt-m-warnung"><i class="fa-solid fa-triangle-exclamation" inert></i> {{warnung}}</span>
-          {{else}}
-          <span class="dt-m-text">{{wert}}</span>
-          {{/if}}
-        </li>
-        {{/each}}
-      </ul>
+    </nav>
+
+    <section class="mdcj-sheet" role="tabpanel" data-dt-sheet-body="text" {{#unless textOben}}hidden{{/unless}}>
+      <div class="mdcj-tools">
+        <button type="button" class="mb-btn is-ghost" data-dt-aktion="markieren">
+          <i class="fa-solid fa-highlighter" inert></i> {{localize "DATENTRAEGER.Markieren.Knopf"}}
+        </button>
+        <button type="button" class="mb-btn is-ghost" data-dt-aktion="wert">
+          <i class="fa-solid fa-hashtag" inert></i> {{localize "DATENTRAEGER.Werte.Einfuegen"}}
+        </button>
+        {{> help text=(localize "DATENTRAEGER.Bearbeiten.Syntax")}}
+      </div>
+      <div class="mdcj-device" data-art="{{source.system.art}}">
+        <prose-mirror name="system.text" value="{{edit.text}}" data-document-uuid="{{document.uuid}}" class="mdcj-editor"></prose-mirror>
+      </div>
+      <div class="mdcj-gaps">{{{liste}}}</div>
+    </section>
+
+    {{#each papiere}}
+    <section class="mdcj-sheet" role="tabpanel" data-dt-sheet-body="{{id}}" {{#unless oben}}hidden{{/unless}}>
+      <div class="mdcj-clipboard">
+        <p class="mdcj-paper-head"><span class="mb-stamp">{{stempel}}</span> {{> help text=hilfe}}</p>
+        <prose-mirror name="{{name}}" value="{{wert}}" class="mdcj-editor"></prose-mirror>
+        {{#if notiz}}<p class="mdcj-paper-note">{{notiz}}</p>{{/if}}
+      </div>
+    </section>
+    {{/each}}
+    {{/if}}
+  </div>
+
+  {{!-- Right: the settings, in the order they matter. --}}
+  <aside class="mdcj-side">
+    <section class="mdcj-edit-section">
+      <div class="form-group">
+        <label>{{systemFields.art.label}} {{> help text=systemFields.art.hint}}</label>
+        <div class="form-fields mdcj-keys mdcj-type-keys">{{{artTasten}}}</div>
+      </div>
+    </section>
+
+    <section class="mdcj-edit-section">
+      {{> head title=wurfTitel help=wurfErklaerung}}
+      {{#unless istModul}}
+      <div class="form-group">
+        <label>{{systemFields.cordex.label}} {{> help text=systemFields.cordex.hint}}</label>
+        <div class="form-fields mdcj-keys mdcj-cordex-keys">{{{cordexTasten}}}</div>
+      </div>
+      {{/unless}}
+      <div class="mdcj-pair">
+        <div class="form-group">
+          <label>{{systemFields.entschluesseln.fields.trait.label}} {{> help text=systemFields.entschluesseln.fields.trait.hint}}</label>
+          <div class="form-fields"><select name="system.entschluesseln.trait">
+            {{#each traits}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select></div>
+        </div>
+        {{> row field=systemFields.entschluesseln.fields.difficulty value=source.system.entschluesseln.difficulty}}
+      </div>
+    </section>
+
+    <section class="mdcj-edit-section">
+      {{> head title=(localize "DATENTRAEGER.Bearbeiten.Traeger")}}
+      {{#if istModul}}
+      <div class="form-group">
+        <label>{{systemFields.seriennummer.label}} {{> help text=systemFields.seriennummer.hint}}</label>
+        <div class="form-fields">
+          {{formInput systemFields.seriennummer value=source.system.seriennummer placeholder=autoSeriennummer}}
+          <button type="button" class="mb-btn is-icon is-ghost mdcj-serial-roll" data-dt-aktion="seriennummer"
+                  data-tooltip="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}" aria-label="{{localize "DATENTRAEGER.Bearbeiten.SerialWuerfeln"}}">
+            <i class="fa-solid fa-dice" inert></i></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{systemFields.netz.label}} {{> help text=systemFields.netz.hint}}</label>
+        <div class="form-fields">
+          <input type="text" name="system.netz" value="{{source.system.netz}}" list="mdcj-netze-{{document.id}}" autocomplete="off">
+          <datalist id="mdcj-netze-{{document.id}}">{{#each netze}}<option value="{{this}}"></option>{{/each}}</datalist>
+        </div>
+      </div>
+      <div class="form-group mdcj-header">
+        <label>{{systemFields.kopf.label}} {{> help text=systemFields.kopf.hint}}</label>
+        <span class="mb-choice"><label data-tooltip="{{systemFields.kopfAn.hint}}">{{formInput systemFields.kopfAn value=source.system.kopfAn}} {{localize "DATENTRAEGER.Bearbeiten.Zeigen"}}</label></span>
+        {{#if source.system.kopfAn}}
+        <div class="form-fields"><textarea name="system.kopf" rows="3" placeholder="{{kopfStandard}}" aria-label="{{systemFields.kopf.label}}">{{source.system.kopf}}</textarea></div>
+        {{/if}}
+      </div>
       {{/if}}
-    </div>
-  </section>
-
-  <section class="mdcj-edit-section">
-    {{> head title=wurfTitel help=wurfErklaerung}}
-    {{> row field=systemFields.entschluesseln.fields.trait value=source.system.entschluesseln.trait localize=true}}
-    {{> row field=systemFields.entschluesseln.fields.difficulty value=source.system.entschluesseln.difficulty}}
-    {{> editor field=systemFields.preis name="system.preis" value=edit.preis}}
-    {{> editor field=systemFields.hinweis name="system.hinweis" value=edit.hinweis}}
-  </section>
-
-  <section class="mdcj-edit-section">
-    {{> head title=systemFields.gmNotiz.label help=systemFields.gmNotiz.hint}}
-    <prose-mirror name="system.gmNotiz" value="{{edit.gmNotiz}}" class="mdcj-editor is-small"></prose-mirror>
-  </section>
-  {{/unless}}
+      {{#if mitAudio}}
+      {{> row field=systemFields.audio value=source.system.audio}}
+      {{> row field=systemFields.rauschen value=source.system.rauschen}}
+      {{/if}}
+      {{> row field=systemFields.bild value=source.system.bild}}
+    </section>
+  </aside>
 </div>

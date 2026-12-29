@@ -79,14 +79,19 @@
       }
     },
     "Bearbeiten": {
-      "LueckenDieserArt": "Categories for this type",
-      "Markierungen": "Markers",
-      "KeineMarkierungen": "No markers yet.",
-      "NachSpeichern": "As of the last save.",
+      "Markierungen": "Gaps",
+      "KeineMarkierungen": "No gaps yet: everyone reads everything. Select words in the text, then press Mark Gap.",
       "Niemand": "GM only",
       "Syntax": "Syntax: {{category | readers: text >> replacement}} – categories: corrupted, overwritten, redacted, locked (modules), untranslated (Anthanen). Readers: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} without text: everything after it is lost. Values: {{#serial}} (modules), {{#name}}, {{#reader}}.",
       "Traeger": "Data Carrier",
-      "SerialWuerfeln": "Roll a serial number no other module has"
+      "SerialWuerfeln": "Roll a serial number no other module has",
+      "OeffnetMit": "Opens with",
+      "Nichts": "nothing",
+      "AbHier": "everything after this is lost",
+      "Hinspringen": "Show in the text",
+      "TraitStandard": "{trait} (default)",
+      "LeerHeisst": "Left empty, you get: “{text}”",
+      "Zeigen": "Show"
     },
     "Stufe": {
       "Label": "Result",

@@ -79,14 +79,19 @@
       }
     },
     "Bearbeiten": {
-      "LueckenDieserArt": "Kategorien dieser Art",
-      "Markierungen": "Markierungen",
-      "KeineMarkierungen": "Noch keine Markierungen.",
-      "NachSpeichern": "Stand nach dem letzten Speichern.",
+      "Markierungen": "Lücken",
+      "KeineMarkierungen": "Noch keine Lücken: Alle lesen alles. Markiere Wörter im Text, dann drück Lücke markieren.",
       "Niemand": "nur GM",
       "Syntax": "Syntax: {{Kategorie | Leser: Text >> Ersatz}} – Kategorien: corrupted, overwritten, redacted, locked (Module), untranslated (Anthanen). Leser: Cordex 2, @Name, DC 18, Level 2, Success with Hope. {{corrupted}} ohne Text: ab hier ist alles verloren. Werte: {{#serial}} (Module), {{#name}}, {{#reader}}.",
       "Traeger": "Datenträger",
-      "SerialWuerfeln": "Seriennummer würfeln, die kein anderes Modul hat"
+      "SerialWuerfeln": "Seriennummer würfeln, die kein anderes Modul hat",
+      "OeffnetMit": "Öffnet sich mit",
+      "Nichts": "nichts",
+      "AbHier": "alles danach ist verloren",
+      "Hinspringen": "Im Text zeigen",
+      "TraitStandard": "{trait} (Standard)",
+      "LeerHeisst": "Leer bekommst du: „{text}“",
+      "Zeigen": "Zeigen"
     },
     "Stufe": {
       "Label": "Ergebnis",

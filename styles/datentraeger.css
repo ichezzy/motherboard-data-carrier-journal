@@ -124,23 +124,19 @@
 .datentraeger-ansicht .dt-text .dt-wert.dt-wert-fehlt { color: #e06c5f; font-weight: inherit; outline: 1px dashed currentColor; text-shadow: none; }
 
 .datentraeger-ansicht .dt-gm {
-  --dt-farbe: #9ab;
   background: color-mix(in srgb, var(--dt-farbe) 18%, transparent);
   border-bottom: 2px solid var(--dt-farbe);
   border-radius: 2px;
   padding: 0 0.1em;
 }
-.datentraeger-ansicht .dt-gm[data-art="unübersetzt"],
-.datentraeger-ansicht .dt-gm[data-art="fremd"] { --dt-farbe: #5fc9b0; }
-.datentraeger-ansicht .dt-gm[data-art="zerfallen"] { --dt-farbe: #8a8f94; }
-.datentraeger-ansicht .dt-gm[data-art="befallen"] { --dt-farbe: #4f8cff; }
-.datentraeger-ansicht .dt-gm[data-art="verrauscht"] { --dt-farbe: #a0a8b0; }
-.datentraeger-ansicht .dt-gm[data-art="übersprochen"] { --dt-farbe: #e0b44f; }
-.datentraeger-ansicht .dt-gm[data-art="abgerissen"] { --dt-farbe: #e06c5f; }
-.datentraeger-ansicht .dt-gm[data-art="gesperrt"] { --dt-farbe: #d9a441; }
-.datentraeger-ansicht .dt-gm[data-art="geschwärzt"] { --dt-farbe: #c8c8c8; }
-.datentraeger-ansicht .dt-gm[data-art="überschrieben"] { --dt-farbe: #c97fd6; }
-.datentraeger-ansicht .dt-gm[data-art="beschädigt"] { --dt-farbe: #e08a4f; }
+/* One colour per category – here, in the edit window's text (::highlight) and in the list under it */
+:is(.dt-gm, .mdcj-gap) { --dt-farbe: #99aabb; }
+:is(.dt-gm, .mdcj-gap):is([data-art="locked"], [data-art="untranslated"]) { --dt-farbe: #74b0ff; }
+:is(.dt-gm, .mdcj-gap)[data-art="redacted"] { --dt-farbe: #d2d2d2; }
+:is(.dt-gm, .mdcj-gap)[data-art="overwritten"] { --dt-farbe: #d596e2; }
+:is(.dt-gm, .mdcj-gap)[data-art="corrupted"] { --dt-farbe: #ff7a6b; }
+.mdcj-gap[data-art="value"] { --dt-farbe: var(--mb-accent-soft); }
+.mdcj-gap[data-art="unknown"] { --dt-farbe: var(--mb-danger); }
 .datentraeger-ansicht .dt-gm.dt-gm-fehler {
   --dt-farbe: #ff4d4d;
   border-bottom-style: dashed;
@@ -585,7 +581,7 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-dialog .mb-desc { margin: 0; }
 /* The main button leads: wider than its neighbours; with two of them it takes the first line */
 .dialog.mdcj-ui .form-footer { align-items: stretch; }
-.dialog.mdcj-ui .form-footer button[type="submit"]:not(#mb):not(#mb) {
+:is(.dialog, .mb-page-sheet).mdcj-ui .form-footer button[type="submit"]:not(#mb):not(#mb) {
   flex: 2 1 0;
   min-height: 48px;
   border: none;
@@ -749,38 +745,155 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-ask-question { margin: 0 0 var(--mb-space-4); font: 600 17px/1.35 var(--mb-font-body); color: var(--mb-white); overflow-wrap: anywhere; }
 .mdcj-ui .mdcj-ask-question strong { color: var(--mb-accent-soft); }
 
-/* ---------- Edit window (the kit's page sheet; its sections are ours) ---------- */
+/* ---------- Edit window (the kit's page sheet) ---------- */
+/* Left the writing, as large as the window allows; right a narrow column with the settings. */
 
-.mdcj-ui .mdcj-edit-section { display: flex; flex-direction: column; gap: var(--mb-space-10); margin: 0; }
-.mdcj-ui.mb-gm .mdcj-edit-section > .mb-section-head { margin: 0 0 var(--mb-space-4); }
-.mdcj-ui .mdcj-secret-line i { color: var(--mb-accent); margin-right: var(--mb-space-4); }
-.mdcj-ui .mdcj-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8) var(--mb-space-12); }
-.mdcj-ui .mdcj-editor-group { display: flex; flex-direction: column; gap: var(--mb-space-6); }
-
-/* Text editors: fixed height (the kit draws the frame and keeps the sections from shrinking),
-   the text scrolls inside, the form in the window. */
-.mdcj-ui.mb-gm prose-mirror.mdcj-editor { height: 440px; min-height: 440px; }
-.mdcj-ui.mb-gm prose-mirror.mdcj-editor.is-small { height: 170px; min-height: 170px; }
-
-/* Markers found in the text (as of the last save) */
-.mdcj-ui .dt-markierungen { display: flex; flex-direction: column; gap: var(--mb-space-6); }
-.mdcj-ui .dt-markierungen :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
-.mdcj-ui .dt-markierungen li {
+.application.mdcj-ui.mb-page-sheet { container: mdcj-edit / inline-size; }
+.mdcj-ui.mb-page-sheet .mb-gm-main.mdcj-edit { gap: 0; padding: 0; }
+.mdcj-ui .mdcj-write { display: flex; flex-direction: column; min-height: 0; padding: var(--mb-space-8) 18px 0; }
+.mdcj-ui .mdcj-side {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--mb-space-4) var(--mb-space-12);
-  padding: var(--mb-space-8) var(--mb-space-10);
-  border-bottom: 1px solid var(--mb-line);
-  font: 400 13px/1.4 var(--mb-font-body);
-  color: var(--mb-text-2);
+  flex-direction: column;
+  gap: var(--mb-space-20);
+  min-height: 0;
+  padding: var(--mb-space-16) 18px var(--mb-space-18);
+  border-left: 1px solid var(--mb-seam);
+  background: var(--mb-head);
+  overflow-y: auto;
 }
-.mdcj-ui .dt-markierungen .dt-m-art { font: 700 13px var(--mb-font-mono); color: var(--mb-accent-soft); }
-.mdcj-ui .dt-markierungen .dt-m-leser { color: var(--mb-muted); }
-.mdcj-ui .dt-markierungen .dt-m-text { color: var(--mb-text); }
-.mdcj-ui .dt-markierungen .dt-m-warnung { flex-basis: 100%; color: var(--mb-text-2); }
-.mdcj-ui .dt-markierungen .dt-m-warnung i,
-.mdcj-ui .dt-markierungen .dt-ungueltig .dt-m-art { color: var(--mb-danger); }
+.mdcj-ui .mdcj-side > * { flex: none; }
+
+/* Foundry's page header in one line; Save Changes sits under the settings, so the writing keeps the full height */
+@container mdcj-edit (min-width: 881px) {
+  .application.mdcj-ui.mb-page-sheet .window-content { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 360px; }
+  .mdcj-ui.mb-page-sheet .journal-header { grid-column: 1 / -1; }
+  .mdcj-ui.mb-page-sheet .journal-header input.title { flex: 1 1 260px; width: auto; }
+  .mdcj-ui.mb-page-sheet .journal-header .page-metadata { flex: none; width: auto; }
+  .mdcj-ui.mb-page-sheet .journal-header .page-metadata > div { flex: none; flex-wrap: nowrap; align-items: center; width: auto; max-width: none; }
+  .mdcj-ui.mb-page-sheet .journal-header .page-metadata select { width: auto; min-width: 104px; }
+  .mdcj-ui.mb-page-sheet .mb-gm-main.mdcj-edit { display: contents; }
+  .mdcj-ui .mdcj-write { grid-area: 2 / 1 / 4 / 2; }
+  .mdcj-ui .mdcj-side { grid-area: 2 / 2; }
+  .mdcj-ui.mb-page-sheet .form-footer { grid-area: 3 / 2; border-left: 1px solid var(--mb-seam); }
+}
+/* A narrow window: the settings go below the writing, everything scrolls together */
+@container mdcj-edit (max-width: 880px) {
+  .mdcj-ui.mb-page-sheet .mb-gm-main.mdcj-edit { margin-inline: 0; overflow-x: hidden; }
+  .mdcj-ui .mdcj-write { flex: none; height: 540px; box-sizing: border-box; }
+  .mdcj-ui .mdcj-side { flex: none; border-left: none; border-top: 1px solid var(--mb-seam); overflow: visible; }
+}
+
+/* The sheets: the text, and three papers for the GM. A lit lamp: something is written there. */
+.mdcj-ui .mdcj-sheets { flex: none; align-items: center; margin-bottom: var(--mb-space-10); }
+.mdcj-ui .mdcj-sheets .mb-subtab.has-text::after { content: ""; width: 7px; height: 7px; margin-left: var(--mb-space-2); border-radius: 50%; background: var(--mb-accent); box-shadow: 0 0 6px var(--mb-accent); }
+.mdcj-ui .mdcj-sealed { margin-left: auto; padding: 0 var(--mb-space-6); color: var(--mb-accent); cursor: help; }
+.mdcj-ui .mdcj-sheet { flex: 1; display: flex; flex-direction: column; gap: var(--mb-space-10); min-height: 0; margin: 0; }
+.mdcj-ui .mdcj-sheet[hidden] { display: none; }
+.mdcj-ui .mdcj-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-tools .mb-btn i { color: var(--mb-accent); }
+
+/* The text is written on the carrier's own screen */
+.mdcj-ui .mdcj-device { flex: 1 1 260px; min-height: 180px; box-sizing: border-box; overflow: hidden; }
+.mdcj-ui .mdcj-device[data-art="modul"] { border: 9px solid #2b2b2b; border-radius: 12px; background: radial-gradient(120% 120% at 50% 50%, #1b1306, #0d0903); box-shadow: 0 0 0 1px #000, inset 0 0 24px rgb(255 160 40 / 0.18); }
+.mdcj-ui .mdcj-device[data-art="anthanen"] {
+  border: 1px solid rgb(205 255 230 / 0.35);
+  border-radius: 2px;
+  background: radial-gradient(120% 90% at 50% 100%, rgb(205 255 230 / 0.1), transparent 70%), linear-gradient(180deg, rgb(10 38 30 / 0.9), rgb(5 22 17 / 0.94));
+  box-shadow: 0 0 14px rgb(120 255 200 / 0.18), inset 0 0 32px rgb(120 255 200 / 0.08);
+}
+.mdcj-ui.mb-gm :is(.mdcj-device, .mdcj-clipboard) prose-mirror.mdcj-editor {
+  --menu-background: transparent;
+  gap: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.mdcj-ui.mb-gm .mdcj-device prose-mirror.mdcj-editor { height: 100%; min-height: 0; }
+.mdcj-ui.mb-gm .mdcj-device[data-art="modul"] prose-mirror.mdcj-editor { color: #ffb547; font-family: var(--font-monospace, "Courier New", monospace); caret-color: #ffe6bf; }
+.mdcj-ui.mb-gm .mdcj-device[data-art="anthanen"] prose-mirror.mdcj-editor { color: rgb(205 255 230); caret-color: #fff; }
+.mdcj-ui prose-mirror.mdcj-editor .menu-container { color: var(--mb-text-2); }
+.mdcj-ui prose-mirror.mdcj-editor .editor-content { padding: var(--mb-space-10) var(--mb-space-14) var(--mb-space-14); }
+.mdcj-ui .mdcj-device[data-art="modul"] .menu-container { background: #2b2b2b; }
+.mdcj-ui .mdcj-device[data-art="anthanen"] .menu-container { background: rgb(205 255 230 / 0.08); border-bottom: 1px solid rgb(205 255 230 / 0.2); }
+
+/* Markers in the text (marker-colors.mjs): the hidden passage in its category's colour, braces and rules dimmed */
+.mdcj-device .ProseMirror::highlight(mdcj-locked), .mdcj-device .ProseMirror *::highlight(mdcj-locked),
+.mdcj-device .ProseMirror::highlight(mdcj-untranslated), .mdcj-device .ProseMirror *::highlight(mdcj-untranslated) { background-color: rgb(116 176 255 / 0.22); color: #cfe3ff; text-decoration: underline 2px #74b0ff; }
+.mdcj-device .ProseMirror::highlight(mdcj-redacted), .mdcj-device .ProseMirror *::highlight(mdcj-redacted) { background-color: #000; color: #f0f0f0; text-decoration: underline 2px #d2d2d2; }
+.mdcj-device .ProseMirror::highlight(mdcj-overwritten), .mdcj-device .ProseMirror *::highlight(mdcj-overwritten) { background-color: rgb(213 150 226 / 0.22); color: #f3d6f9; text-decoration: underline 2px #d596e2; }
+.mdcj-device .ProseMirror::highlight(mdcj-corrupted), .mdcj-device .ProseMirror *::highlight(mdcj-corrupted) { background-color: rgb(255 122 107 / 0.2); color: #ffc9c2; text-decoration: underline 2px #ff7a6b; }
+.mdcj-device .ProseMirror::highlight(mdcj-unknown), .mdcj-device .ProseMirror *::highlight(mdcj-unknown) { background-color: rgb(255 77 77 / 0.25); text-decoration: underline wavy 2px #ff4d4d; }
+.mdcj-device .ProseMirror::highlight(mdcj-value), .mdcj-device .ProseMirror *::highlight(mdcj-value) { color: #9ff0c4; text-decoration: underline dotted 2px #8fd1a8; }
+.mdcj-device .ProseMirror::highlight(mdcj-syntax), .mdcj-device .ProseMirror *::highlight(mdcj-syntax) { color: #a89a86; }
+.mdcj-device[data-art="anthanen"] .ProseMirror::highlight(mdcj-syntax), .mdcj-device[data-art="anthanen"] .ProseMirror *::highlight(mdcj-syntax) { color: #7fa595; }
+
+/* The list under the text: what is hidden, and what opens it. A row jumps to its marker. */
+/* It fades out at the bottom where more follows. */
+.mdcj-ui .mdcj-gaps { flex: 0 1 auto; box-sizing: border-box; max-height: 38%; min-height: 0; padding-bottom: 14px; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.mdcj-ui .mdcj-gaps .mb-hint { margin: 0; }
+.mdcj-ui .mdcj-gaps-head { display: flex; justify-content: space-between; gap: var(--mb-space-12); padding: 0 var(--mb-space-10) var(--mb-space-4) 0; }
+.mdcj-ui .mdcj-gaps ol { margin: 0; padding: 0; list-style: none; }
+.mdcj-ui .mdcj-gap { margin: 0 0 var(--mb-space-4); border-left: 4px solid var(--dt-farbe); border-radius: var(--mb-radius); background: var(--mb-card); }
+.mdcj-ui .mdcj-gap-row:not(#mb):not(#mb) {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-space-12);
+  width: 100%;
+  height: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: var(--mb-space-6) var(--mb-space-10);
+  border: none;
+  border-radius: var(--mb-radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--mb-text-2);
+  font: 400 14px/1.35 var(--mb-font-body);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  cursor: pointer;
+}
+.mdcj-ui .mdcj-gap-row:not(#mb):not(#mb):hover { background: var(--mb-card-2); color: var(--mb-white); }
+.mdcj-ui .mdcj-gap-row:not(#mb):not(#mb):focus-visible { outline: 2px solid var(--mb-accent-soft); outline-offset: -2px; }
+.mdcj-ui .mdcj-gap-word { font: 700 13px var(--mb-font-mono); color: var(--dt-farbe); overflow-wrap: anywhere; }
+.mdcj-ui .mdcj-gap-text { overflow-wrap: anywhere; color: var(--mb-text); }
+.mdcj-ui .mdcj-gap-text em { font-style: normal; color: var(--mb-muted); }
+.mdcj-ui .mdcj-gap-opens { max-width: 240px; text-align: right; color: var(--mb-text-2); }
+.mdcj-ui .mdcj-gap-warning { display: block; padding: 0 var(--mb-space-10) var(--mb-space-8); font: 400 13px/1.4 var(--mb-font-body); color: var(--mb-text); }
+.mdcj-ui .mdcj-gap-warning i { color: var(--mb-danger); }
+
+/* The GM's papers on a clipboard: the editor's tools are its metal bar, the stamp says when the paper counts */
+.mdcj-ui .mdcj-clipboard { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; margin-bottom: var(--mb-space-14); background: var(--mb-paper); color: var(--mb-ink); border-radius: var(--mb-radius); overflow: hidden; }
+.mdcj-ui .mdcj-clipboard .menu-container { background: #2b2b2b; border-bottom: 3px solid #17181b; }
+.mdcj-ui .mdcj-paper-head { position: absolute; z-index: 1; left: var(--mb-space-16); top: 58px; display: flex; align-items: center; gap: var(--mb-space-10); margin: 0; }
+.mdcj-ui .mdcj-clipboard:has(.editing-source) .mdcj-paper-head { display: none; }
+.mdcj-ui .mdcj-paper-head .mb-stamp { font-size: 16px; letter-spacing: 2px; transform: rotate(-2deg); color: var(--mb-ink-warn); }
+.mdcj-ui .mdcj-paper-head .mb-help { border-color: var(--mb-ink-line); color: var(--mb-ink-soft); }
+.mdcj-ui.mb-gm .mdcj-clipboard prose-mirror.mdcj-editor { flex: 1; height: auto; min-height: 0; color: var(--mb-ink); font: 400 16px/1.5 var(--mb-font-body); caret-color: var(--mb-ink); }
+.mdcj-ui .mdcj-clipboard prose-mirror.mdcj-editor .editor-content { padding: 52px var(--mb-space-16) var(--mb-space-14); }
+.mdcj-ui .mdcj-paper-note { flex: none; margin: 0 var(--mb-space-16); padding: var(--mb-space-10) 0 var(--mb-space-12); border-top: 1px dashed var(--mb-perforation); font: 400 14px/1.4 var(--mb-font-body); color: var(--mb-ink-soft); }
+
+/* Settings: the label above its field, two short ones side by side */
+.mdcj-ui .mdcj-edit-section { display: flex; flex-direction: column; gap: var(--mb-space-12); margin: 0; }
+.mdcj-ui.mb-gm .mdcj-edit-section > .mb-section-head { margin: 0; }
+.mdcj-ui.mb-gm .mdcj-side .form-group:not(#mb):not(#mb) { flex-direction: column; align-items: stretch; gap: var(--mb-space-4); min-width: 0; }
+.mdcj-ui.mb-gm .mdcj-side .form-group:not(#mb):not(#mb) > label { flex: none; max-width: none; line-height: 1.6; }
+.mdcj-ui.mb-gm .mdcj-side .form-group > .form-fields:not(.mdcj-keys) { flex: none; width: 100%; }
+.mdcj-ui .mdcj-pair { display: grid; grid-template-columns: minmax(0, 1fr) 126px; gap: var(--mb-space-10); align-items: end; }
+.mdcj-ui.mb-gm .mdcj-pair select { font-size: 13px; }
+.mdcj-ui .mdcj-type-keys { --mdcj-key-width: 130px; }
+.mdcj-ui .mdcj-type-keys label { min-height: 56px; }
+.mdcj-ui .mdcj-type-keys label:is(label, :has(input:checked)) > img { width: 36px; height: 36px; border-radius: 0; object-fit: contain; box-shadow: none; }
+.mdcj-ui .mdcj-cordex-keys { --mdcj-key-width: 80px; }
+/* The header's label with its switch at the end of the line */
+.mdcj-ui.mb-gm .mdcj-side .mdcj-header { position: relative; }
+.mdcj-ui.mb-gm .mdcj-side .mdcj-header > .mb-choice { position: absolute; right: 0; top: -5px; }
+.mdcj-ui.mb-gm .mdcj-side .mdcj-header > .mb-choice label { padding-block: 0; }
+.mdcj-ui.mb-gm .mdcj-side .mdcj-header > .form-fields { margin-top: var(--mb-space-6); }
 
 /* ---------- Secret Mode, Readers and Values windows ---------- */
 

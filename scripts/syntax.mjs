@@ -233,6 +233,34 @@ export function luecken(html) {
   return zerlege(html).filter(s => s.typ === "luecke");
 }
 
+/**
+ * Where the markers stand in one paragraph of the editor (plain text, not HTML) – for colouring them
+ * while the GM writes. from–to is the whole marker, textFrom–textTo the passage it hides.
+ * @param {string} text
+ * @returns {{kind: "gap"|"value", art: string|null, text: string, from: number, to: number, textFrom: number, textTo: number}[]}
+ */
+export function markerSpans(text) {
+  const spans = [];
+  let pos = 0;
+  for (const s of zerlege(text)) {
+    const from = pos;
+    pos += s.typ === "text" ? s.html.length : s.roh.length;
+    if (s.typ === "text") continue;
+    if (s.typ === "wert") {
+      spans.push({ kind: "value", art: null, text: s.roh, from, to: pos, textFrom: from, textTo: pos });
+      continue;
+    }
+    const colon = s.roh.indexOf(":");
+    const arrow = s.art && MIT_ERSATZ.has(s.art) && colon >= 0 ? s.roh.indexOf(">>", colon) : -1;
+    let textFrom = colon < 0 ? pos - 2 : from + colon + 1;
+    let textTo = arrow < 0 ? pos - 2 : from + arrow;
+    while (textFrom < textTo && /\s/.test(text[textFrom])) textFrom++;
+    while (textTo > textFrom && /\s/.test(text[textTo - 1])) textTo--;
+    spans.push({ kind: "gap", art: s.art, text: s.roh, from, to: pos, textFrom, textTo });
+  }
+  return spans;
+}
+
 /** The highest access card level a passage in this text asks for – 0 if none does (0.6.2). */
 export function hoechstesLevel(html) {
   return Math.max(0, ...luecken(html ?? "").flatMap(l => l.leser.filter(r => r.art === "zugang").map(r => r.level)));

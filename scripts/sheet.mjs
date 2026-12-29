@@ -1,9 +1,11 @@
-import { MODUL_ID, SEITEN_TYP, KATEGORIEN_JE_ART, NUR_FUER_ART, OHNE_LESER, OHNE_TEXT, STANDARD_ANCESTRY, lueckenWort } from "./konstanten.mjs";
-import { luecken, htmlZuText, escapeHtml, falte } from "./syntax.mjs";
-import { beschreibeLeser, grundstufe } from "./sicht.mjs";
+import { MODUL_ID, SEITEN_TYP, ARTEN, STANDARD_ANCESTRY, STANDARD_TRAIT, TRAITS } from "./konstanten.mjs";
+import { escapeHtml, falte } from "./syntax.mjs";
+import { grundstufe } from "./sicht.mjs";
 import { spielerCharaktere, erkannteAncestries, meinCharakter, charakterVon } from "./leser.mjs";
 import { LeserFenster } from "./leser-fenster.mjs";
 import { markiereAuswahl } from "./markieren.mjs";
+import { checklist, checklistHtml } from "./checklist.mjs";
+import { MarkerColors, markersIn } from "./marker-colors.mjs";
 import { fuerAlleAbspielen, fuerAlleStoppen, laeuftFuerAlle, markierePlayer } from "./audio.mjs";
 import { zeigenDialog } from "./zeigen.mjs";
 import {
@@ -11,7 +13,7 @@ import {
   grundstufeVon, istUebersetzen, wurfKey, werteVon
 } from "./seite.mjs";
 import {
-  automatischeSeriennummer, belegteSeriennummern, kopfZeilen, pruefeWerte, traegerWerte, zufaelligeSeriennummer, STANDARD_KOPF
+  automatischeSeriennummer, belegteSeriennummern, kopfZeilen, traegerWerte, zufaelligeSeriennummer, STANDARD_KOPF
 } from "./werte.mjs";
 import { weltwerte } from "./weltwerte.mjs";
 import { fuegeWertEin } from "./wert-einfuegen.mjs";
@@ -24,7 +26,7 @@ import { entschluesseln, entschluesselnSperre, freigeben, sichtVomGM } from "./e
 import { beuteAnlegen, beuteVon } from "./beute.mjs";
 import { kartenDialog, bekannteNetze } from "./karten.mjs";
 import { vonHandDialog } from "./vonhand.mjs";
-import { ask } from "./ui.mjs";
+import { ask, keys } from "./ui.mjs";
 import { gmStep, playerStep, shortNames } from "./next-step.mjs";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
@@ -35,11 +37,6 @@ const F = (key, data) => game.i18n.format(key, data);
 /** Text mit Foundry-Verweisen (@UUID, [[/r]] …) anreichern. */
 function anreichern(html, document, secrets) {
   return foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { relativeTo: document, secrets });
-}
-
-function kurz(text, max = 70) {
-  const t = text.replace(/\s+/g, " ").trim();
-  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
 }
 
 /** Öffnet das Fenster „Leser“ (nur eins gleichzeitig). */
@@ -64,7 +61,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
   static DEFAULT_OPTIONS = {
     classes: ["datentraeger"],
     window: { icon: "fa-solid fa-compact-disc" },
-    position: { width: 700, height: 780 }
+    position: { width: 1080, height: 840 }
   };
 
   static EDIT_PARTS = {
@@ -73,7 +70,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       template: `modules/${MODUL_ID}/templates/bearbeiten.hbs`,
       // „scrollable“ als Klasse: Foundry schneidet den Inhalt von Seitensheets sonst ab
       classes: ["standard-form", "scrollable"],
-      scrollable: [""]
+      scrollable: ["", ".mdcj-side", ".mdcj-gaps"]
     },
     footer: super.EDIT_PARTS.footer
   };
@@ -104,6 +101,15 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
 
   /** Der ProseMirror-Editor des Haupttexts (nur im Bearbeiten-Modus). */
   #editorView = null;
+
+  /** Edit window: which sheet lies on top – the text or one of the GM's papers. */
+  #sheet = "text";
+
+  /** Edit window: the markers' colours in the main text. */
+  #colors = new MarkerColors();
+
+  /** Edit window: where the main text was scrolled to (a changed setting redraws the form). */
+  #textScroll = 0;
 
   /** Stand beim letzten Aufbau – nur bei Änderung neu animieren. */
   #aufbauSchluessel = null;
@@ -294,7 +300,6 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     }
     context.edit = daten;
     context.geheimAn = geheimmodusAn();
-    context.lueckenHilfe = (KATEGORIEN_JE_ART[system.art] ?? []).map(lueckenWort).join(" · ");
     context.istModul = system.art === "modul";
     context.autoSeriennummer = automatischeSeriennummer(page.id);
     context.netze = context.istModul ? bekannteNetze() : [];
@@ -302,51 +307,50 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
     context.wurfTitel = L(wurfKey(page, "Titel"));
     context.wurfErklaerung = L(wurfKey(page, "Erklaerung"));
 
-    const { difficulty } = wurfVon(page);
-    const grund = grundstufeVon(page) || grundstufe(null);
-    const charaktere = spielerCharaktere();
-    const namen = new Set(charaktere.flatMap(a => {
-      const f = falte(a.name);
-      return [f, f.split(" ")[0]];
+    // Everything that decides something is a row of keys; the picture says which type it is.
+    context.artTasten = keys("system.art", ARTEN.map(art => ({
+      value: art, label: L(`DATENTRAEGER.Art.${art}`), img: `modules/${MODUL_ID}/assets/icons/${art}.webp`, checked: art === system.art
+    })));
+    context.cordexTasten = context.istModul ? "" : keys("system.cordex", [1, 2, 3].map(n => ({
+      value: String(n), label: String(n), checked: n === system.cordex
+    })));
+    const standardTrait = L(`DATENTRAEGER.Trait.${STANDARD_TRAIT[system.art]}`);
+    context.traits = ["", ...TRAITS].map(t => ({
+      wert: t,
+      name: t ? L(`DATENTRAEGER.Trait.${t}`) : F("DATENTRAEGER.Bearbeiten.TraitStandard", { trait: standardTrait }),
+      gewaehlt: t === system.entschluesseln.trait
     }));
-    const ancestries = new Set([falte(STANDARD_ANCESTRY), ...charaktere.flatMap(a => [...erkannteAncestries(a)])]);
 
-    context.markierungen = luecken(daten.text).map(l => ({
-      nr: l.nr + 1,
-      art: l.art ?? l.artRoh,
-      wort: l.art ? lueckenWort(l.art) : l.artRoh,
-      gueltig: l.gueltig,
-      leser: OHNE_LESER.has(l.art) ? "–" : (beschreibeLeser(l, difficulty, grund).join(", ") || L("DATENTRAEGER.Bearbeiten.Niemand")),
-      text: kurz(htmlZuText(l.inhalt)),
-      ersatz: l.ersatz ? kurz(htmlZuText(l.ersatz)) : null,
-      warnungen: this._pruefe(l, system.art, namen, ancestries)
-    }));
-    // Values (0.8.0): what each {{#name}} shows – or why it shows nothing.
-    const leserText = L("DATENTRAEGER.Werte.Reader");
-    context.werte = pruefeWerte(daten.text, { ...werteVon(page), reader: leserText }, system.art).map(w => ({
-      name: `#${w.name}`,
-      wert: w.wert,
-      warnung: w.warnung === "nurModul" ? L("DATENTRAEGER.Warnung.WertNurModul")
-        : w.warnung === "unbekannt" ? F("DATENTRAEGER.Warnung.UnbekannterWert", { name: w.name }) : null
-    }));
+    // The sheets on the left: the text on the carrier's screen, everything only the GM reads on paper.
+    const voll = html => Boolean(html?.replace(/<[^>]*>/g, "").trim());
+    const felder = system.schema.fields;
+    context.papiere = [
+      { id: "preis", icon: "fa-skull", titel: L("DATENTRAEGER.Stand.Preis"), stempel: "Success with Fear", hilfe: felder.preis.hint,
+        notiz: F("DATENTRAEGER.Bearbeiten.LeerHeisst", { text: L(`DATENTRAEGER.Entschluesseln.Preis.${system.art}`) }) },
+      { id: "hinweis", icon: "fa-lightbulb", titel: L("DATENTRAEGER.Stand.Hinweis"), stempel: "Failure with Hope", hilfe: felder.hinweis.hint },
+      { id: "gmNotiz", icon: "fa-user-secret", titel: felder.gmNotiz.label, stempel: L("DATENTRAEGER.Bearbeiten.Niemand"), hilfe: felder.gmNotiz.hint }
+    ].map(p => ({ ...p, name: `system.${p.id}`, wert: daten[p.id], voll: voll(daten[p.id]), oben: this.#sheet === p.id }));
+    context.textOben = this.#sheet === "text";
+    context.liste = checklistHtml(this._pruefliste(daten.text, { saved: true }));
   }
 
-  /** Hinweise zu einer Markierung – Tippfehler fallen so vor dem Spielabend auf. */
-  _pruefe(l, seitenArt, namen, ancestries) {
-    const w = [];
-    if (!l.gueltig) w.push(F("DATENTRAEGER.Warnung.UnbekannteArt", { art: l.artRoh }));
-    if (l.ueberBlock) w.push(L("DATENTRAEGER.Warnung.UeberAbsatz"));
-    if (l.gueltig && !l.inhalt && !OHNE_TEXT.has(l.art)) w.push(L("DATENTRAEGER.Warnung.LeerText"));
-    if (OHNE_LESER.has(l.art) && l.leser.length) w.push(L("DATENTRAEGER.Warnung.ZerfallenOhneLeser"));
-    if (l.gueltig && NUR_FUER_ART[l.art] && NUR_FUER_ART[l.art] !== seitenArt) {
-      w.push(F("DATENTRAEGER.Warnung.FalscheArt", { kategorie: l.art, art: L(`DATENTRAEGER.Art.${NUR_FUER_ART[l.art]}`) }));
-    }
-    for (const regel of l.leser) {
-      if (regel.art === "charakter" && !namen.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannterCharakter", { name: regel.name }));
-      if (regel.art === "ancestry" && !ancestries.has(falte(regel.name))) w.push(F("DATENTRAEGER.Warnung.UnbekannteAncestry", { name: regel.name }));
-      if (regel.art === "cordex" && l.art !== "untranslated") w.push(F("DATENTRAEGER.Warnung.CordexNurUntranslated", { level: regel.level }));
-    }
-    return w;
+  /** The list of gaps and values for a text, by the settings as the form has them now – or as saved. */
+  _pruefliste(html, { saved = false } = {}) {
+    const page = this.document;
+    const { difficulty } = wurfVon(page);
+    const field = name => (saved ? null : this._feldwert(name));
+    const characters = spielerCharaktere();
+    return checklist(html, {
+      art: field("system.art") || page.system.art,
+      difficulty: Number(field("system.entschluesseln.difficulty")) || difficulty,
+      base: Number(field("system.cordex")) || grundstufeVon(page) || grundstufe(null),
+      names: new Set(characters.flatMap(a => {
+        const f = falte(a.name);
+        return [f, f.split(" ")[0]];
+      })),
+      ancestries: new Set([falte(STANDARD_ANCESTRY), ...characters.flatMap(a => [...erkannteAncestries(a)])]),
+      values: { ...werteVon(page), ...(saved ? {} : this._formularWerte()), reader: L("DATENTRAEGER.Werte.Reader") }
+    });
   }
 
   /* -------------------------------------------- */
@@ -401,27 +405,104 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
   }
 
   /**
-   * Ein kleines Plugin merkt sich den Editor des Haupttexts,
-   * damit der Knopf „Lücke markieren“ an die Auswahl kommt.
+   * Ein kleines Plugin merkt sich den Editor des Haupttexts, damit die Knöpfe an die Auswahl kommen,
+   * färbt die Markierungen und hält die Liste darunter aktuell.
    * @param {Event & {plugins: Record<string, object>}} event
    */
   _editorPlugins(event) {
     const name = event.target?.getAttribute?.("name") ?? event.target?.name;
-    if (name !== "system.text" || !event.plugins) return;
+    if (!event.plugins || !name?.startsWith("system.")) return;
     const { Plugin } = foundry.prosemirror ?? globalThis.ProseMirror;
+    if (name !== "system.text") {
+      // A paper with something on it shows a lit lamp on its tab.
+      const lamp = view => this.element?.querySelector(`[data-dt-sheet='${name.slice(7)}']`)
+        ?.classList.toggle("has-text", Boolean(view.state.doc.textContent.trim()));
+      event.plugins.datentraegerEditor = new Plugin({ view: () => ({ update: lamp }) });
+      return;
+    }
+    const refresh = foundry.utils.debounce(() => this._zeigePruefliste(), 200);
     event.plugins.datentraegerEditor = new Plugin({
       view: editorView => {
         this.#editorView = editorView;
+        const { dom } = editorView;
+        requestAnimationFrame(() => {
+          if (editorView.isDestroyed || this.#editorView !== editorView) return;
+          dom.scrollTop = this.#textScroll;
+          dom.addEventListener("scroll", () => (this.#textScroll = dom.scrollTop), { passive: true });
+          this.#colors.paint(editorView);
+        });
         return {
+          update: (view, before) => {
+            if (before.doc.eq(view.state.doc)) return;
+            this.#colors.paint(view);
+            refresh();
+          },
           destroy: () => {
-            if (this.#editorView === editorView) this.#editorView = null;
+            if (this.#editorView !== editorView) return;
+            this.#editorView = null;
+            this.#colors.clear();
           }
         };
       }
     });
   }
 
+  /** Draw the list of gaps again from the text as it is in the editor now. */
+  _zeigePruefliste() {
+    const list = this.element?.querySelector(".mdcj-gaps");
+    const text = this.element?.querySelector("prose-mirror[name='system.text']");
+    if (list && text) list.innerHTML = checklistHtml(this._pruefliste(text.value));
+  }
+
+  /** A press on a row of the list: select that marker in the text. */
+  _springeZu(row) {
+    const view = this.#editorView;
+    if (!view || view.isDestroyed) return;
+    const markers = markersIn(view.state.doc);
+    let marker;
+    if (row.dataset.dtValue) {
+      marker = markers.find(m => m.kind === "value" && m.text.toLowerCase().includes(row.dataset.dtValue));
+    } else {
+      // The same marker can stand in the text twice: count along.
+      const flat = s => s.replace(/\s+/g, " ");
+      const { gaps } = this._pruefliste(this.element.querySelector("prose-mirror[name='system.text']").value);
+      const n = Number(row.dataset.dtGap);
+      const raw = gaps[n] && flat(gaps[n].raw);
+      const nth = gaps.slice(0, n).filter(g => flat(g.raw) === raw).length;
+      marker = markers.filter(m => m.kind === "gap" && flat(m.text) === raw)[nth];
+    }
+    if (marker) {
+      const { TextSelection } = foundry.prosemirror ?? globalThis.ProseMirror;
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, marker.from, marker.to)).scrollIntoView());
+    }
+    view.focus();
+  }
+
+  /** A form field's value as it is now; of radio keys the pressed one. */
+  _feldwert(name) {
+    const el = this.element;
+    return (el?.querySelector(`input[name='${name}']:checked`) ?? el?.querySelector(`[name='${name}']:not([type='radio'])`))?.value;
+  }
+
+  /** Lay one of the sheets on top: the text or a paper. */
+  _zeigeBlatt(id) {
+    this.#sheet = id;
+    for (const tab of this.element.querySelectorAll("[data-dt-sheet]")) {
+      const active = tab.dataset.dtSheet === id;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    }
+    for (const sheet of this.element.querySelectorAll("[data-dt-sheet-body]")) sheet.hidden = sheet.dataset.dtSheetBody !== id;
+  }
+
   _aktiviereBearbeiten() {
+    for (const tab of this.element.querySelectorAll("[data-dt-sheet]")) {
+      tab.addEventListener("click", () => this._zeigeBlatt(tab.dataset.dtSheet));
+    }
+    this.element.querySelector(".mdcj-gaps")?.addEventListener("click", event => {
+      const row = event.target.closest(".mdcj-gap-row");
+      if (row) this._springeZu(row);
+    });
     this._aktiviereWertKnopf();
     this._aktiviereSerialWuerfel();
     const knopf = this.element.querySelector("[data-dt-aktion='markieren']");
@@ -434,8 +515,8 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
         ui.notifications.warn("DATENTRAEGER.Markieren.KeinEditor", { localize: true });
         return;
       }
-      const art = this.element.querySelector("[name='system.art']")?.value || this.document.system.art;
-      const grund = grundstufe(Number(this.element.querySelector("[name='system.cordex']")?.value) || this.document.system.cordex);
+      const art = this._feldwert("system.art") || this.document.system.art;
+      const grund = grundstufe(Number(this._feldwert("system.cordex")) || this.document.system.cordex);
       const { difficulty } = wurfVon(this.document);
       const feld = this.element.querySelector("[name='system.entschluesseln.difficulty']")?.value;
       markiereAuswahl(this.#editorView, art, { grund, difficulty: feld ? Number(feld) : difficulty, werte: { ...weltwerte(), ...this._formularWerte() } });
@@ -480,13 +561,12 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
 
   /** The carrier's own values as the form has them now, saved or not. */
   _formularWerte() {
-    const el = this.element;
     const page = this.document;
     return traegerWerte({
-      art: el.querySelector("[name='system.art']")?.value || page.system.art,
-      name: el.querySelector("input[name='name']")?.value || page.name,
+      art: this._feldwert("system.art") || page.system.art,
+      name: this._feldwert("name") || page.name,
       id: page.id,
-      seriennummer: el.querySelector("[name='system.seriennummer']")?.value ?? page.system.seriennummer
+      seriennummer: this._feldwert("system.seriennummer") ?? page.system.seriennummer
     });
   }
 
