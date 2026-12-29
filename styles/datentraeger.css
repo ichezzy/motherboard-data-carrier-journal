@@ -515,8 +515,10 @@
   align-items: center;
   gap: var(--mb-space-8);
   margin: 0;
-  padding: 0 26px var(--mb-head-line);
+  padding: 0 26px;
   border-left: 1px solid #0b0b0b;
+  /* The cable runs over this strip; as a border it keeps the rivets above it */
+  border-bottom: var(--mb-head-line) solid transparent;
   background: var(--mb-mount);
   box-shadow: inset 1px 0 0 rgb(255 255 255 / 14%), inset 0 1px 0 rgb(255 255 255 / 10%), -3px 0 6px rgb(0 0 0 / 45%);
 }
@@ -840,7 +842,7 @@ body.dt-bewegung-aus .mdcj-holo > .window-content::after { animation: none !impo
 .mdcj-ui .mdcj-keys label:has(input:disabled) { opacity: 0.4; cursor: default; }
 .mdcj-ui :is(.mdcj-keys, .mdcj-ladder) input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .mdcj-ui .mdcj-keys label > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.mdcj-ui .mdcj-keys small { display: block; margin-top: 1px; font: 400 12px/1.2 var(--mb-font-body); color: var(--mb-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdcj-ui .mdcj-keys small { display: block; margin-top: 1px; font: 400 12px/1.2 var(--mb-font-body); color: var(--mb-text-2); overflow-wrap: anywhere; }
 .mdcj-ui .mdcj-keys label > i { width: 16px; text-align: center; color: var(--mb-muted); }
 .mdcj-ui .mdcj-keys label:has(input:checked) > i { color: var(--mb-accent-soft); text-shadow: 0 0 8px var(--mb-accent); }
 .mdcj-ui .mdcj-keys img { flex: none; width: 28px; height: 28px; border: none; border-radius: 50%; object-fit: cover; object-position: top; }
