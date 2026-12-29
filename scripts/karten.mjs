@@ -146,7 +146,8 @@ function kartenItems(kennung) {
 
 /**
  * The cards the GM can write onto: issued, and still somewhere as an item.
- * @returns {{kennung: string, name: string, halter: string[], rechte: {seite: string, level: number}[]}[]}
+ * @returns {{kennung: string, name: string, halter: string[], traeger: {name: string, img: string}[],
+ *            rechte: {seite: string, level: number}[]}[]}  halter = where it lies, traeger = the characters who carry it
  */
 export function ausgestellteKarten() {
   const alle = register();
@@ -157,8 +158,11 @@ export function ausgestellteKarten() {
     if (!je.has(kennung)) je.set(kennung, []);
     je.get(kennung).push(item);
   }
+  const traeger = items => [...new Map(items.filter(i => i.parent?.documentName === "Actor")
+    .map(i => [i.parent.id, { name: i.parent.name, img: i.parent.img }])).values()];
   return [...je].map(([kennung, items]) => ({
     kennung,
+    traeger: traeger(items),
     name: items[0].name,
     bild: items[0].img,
     gesperrt: istGesperrt(alle[kennung]),
@@ -273,10 +277,15 @@ function rechtAnzeige(r) {
   return { text: name, zusatz: serial ?? "", icon: "fa-microchip" };
 }
 
-/** The Access Cards window's cards: every card still somewhere as an item, what each right opens in words. */
+/**
+ * The Access Cards window's cards: every card still somewhere as an item, what each right opens in words.
+ * The ones somebody carries come first – those can turn up at a door.
+ */
 export function kartenUebersicht() {
-  return ausgestellteKarten().map(k => ({
+  const karten = ausgestellteKarten().sort((a, b) => Boolean(b.traeger.length) - Boolean(a.traeger.length));
+  return karten.map(k => ({
     ...k,
+    level: hoechstes(k.rechte),
     rechte: k.rechte.map(r => ({ level: r.level, schluessel: rechtSchluessel(r), ...rechtAnzeige(r) }))
   }));
 }

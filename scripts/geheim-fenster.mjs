@@ -8,8 +8,12 @@ import { ask } from "./ui.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
+const F = (key, data) => game.i18n.format(key, data);
 
-/** Fenster „Geheimmodus“ (Einstellungen → Motherboard: Data Carrier Journal). */
+/**
+ * Fenster „Geheimmodus“ (Einstellungen → Motherboard: Data Carrier Journal): a key switch that says whether
+ * the mode is on and what that means right now, below it the one thing to do next.
+ */
 export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "datentraeger-geheim",
@@ -26,11 +30,19 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const an = geheimmodusAn();
+    const bereit = an && (await schluesselBereit());
+    const stand = geheimStand();
+    // aus = everything lies open; zu = this browser lacks the passphrase; offen = some pages slipped through
+    const lage = !an ? "aus" : !bereit ? "zu" : stand.offen ? "offen" : "an";
     Object.assign(context, {
       krypto: kryptoVerfuegbar(),
       an,
-      bereit: an && (await schluesselBereit()),
-      stand: geheimStand()
+      bereit,
+      stand,
+      lage,
+      titel: L(an ? "DATENTRAEGER.Geheim.An" : "DATENTRAEGER.Geheim.Aus"),
+      text: F(`DATENTRAEGER.Geheim.Lage.${lage}`, stand),
+      anteil: stand.gesamt ? Math.round((stand.verschluesselt / stand.gesamt) * 100) : 0
     });
     return context;
   }
@@ -45,10 +57,23 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       try {
         await fn();
       } catch (err) {
-        ui.notifications.error(err.message);
+        // Below the fields, which keep what was typed – or as a notification where there are none.
+        const meldung = el.querySelector("[data-dt-fehler]");
+        if (!meldung) return ui.notifications.error(err.message);
+        meldung.textContent = err.message;
+        meldung.hidden = false;
+        return;
       }
       this.render();
     });
+    // Enter in a passphrase field presses the main button.
+    for (const input of el.querySelectorAll("input[type='password']")) {
+      input.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        el.querySelector(".mdcj-main-btn")?.click();
+      });
+    }
 
     aktion("einrichten", async () => {
       const wort = wert("wort");
@@ -58,7 +83,18 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     aktion("entsperren", () => entsperren(wert("wort")));
     aktion("verschluesseln", () => offeneVerschluesseln());
-    aktion("vergessen", () => vergessen());
+    aktion("vergessen", async () => {
+      const ja = await ask({
+        title: L("DATENTRAEGER.Geheim.Name"),
+        icon: "fa-eraser",
+        question: escapeHtml(L("DATENTRAEGER.Geheim.VergessenFrage")),
+        note: escapeHtml(L("DATENTRAEGER.Geheim.VergessenFolge")),
+        yes: L("DATENTRAEGER.Geheim.VergessenKnopf"),
+        yesIcon: "fa-eraser",
+        danger: true
+      });
+      if (ja) await vergessen();
+    });
     aktion("ausschalten", async () => {
       const ja = await ask({
         title: L("DATENTRAEGER.Geheim.Name"),

@@ -67,9 +67,10 @@ export function screen(art, html = "") {
 /**
  * A question: what will happen in large type, the consequence below it, a main button that names the action.
  * question, note: HTML – escape names before. danger (something is lost): Enter leaves things as they are.
- * @returns {Promise<boolean>}  true only for the main button
+ * no: another word for "Cancel", when the second button does something of its own.
+ * @returns {Promise<boolean|null>}  true for the main button, false for the other, null when closed without either
  */
-export async function ask({ title, icon, img = "", question, note = "", yes, yesIcon = "fa-check", danger = false }) {
+export async function ask({ title, icon, img = "", question, note = "", yes, yesIcon = "fa-check", no = "", danger = false }) {
   const antwort = await foundry.applications.api.DialogV2.confirm({
     window: { title, icon: `fa-solid ${icon}` },
     classes: DIALOG_CLASSES,
@@ -79,10 +80,15 @@ export async function ask({ title, icon, img = "", question, note = "", yes, yes
       <div><p class="mdcj-ask-question">${question}</p>${note ? `<p class="mb-desc">${note}</p>` : ""}</div>
     </div>`),
     yes: { label: yes, icon: `fa-solid ${yesIcon}`, default: !danger },
-    no: { label: game.i18n.localize("DATENTRAEGER.Markieren.Abbrechen"), default: danger },
+    no: { label: no || game.i18n.localize("DATENTRAEGER.Markieren.Abbrechen"), default: danger },
     rejectClose: false
   });
-  return antwort === true;
+  return typeof antwort === "boolean" ? antwort : null;
+}
+
+/** "1 card" or "3 cards": the text `key`, or `keyEins` for exactly one. */
+export function count(key, n, data = {}) {
+  return game.i18n.format(n === 1 ? `${key}Eins` : key, { n, ...data });
 }
 
 /** A thing on the ground in the beam of a flashlight, with a stamp across it once it is taken. */

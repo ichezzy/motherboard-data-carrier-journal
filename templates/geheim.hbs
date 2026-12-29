@@ -1,69 +1,68 @@
 <div class="mb-gm-body mdcj-secret">
   <header class="mb-head is-compact">
-    <div>
-      <h2 class="mb-title">{{localize "DATENTRAEGER.Geheim.Name"}}</h2>
-      <div class="mb-sub">{{stand.verschluesselt}} / {{stand.gesamt}} {{localize "DATENTRAEGER.Geheim.Verschluesselt2"}}</div>
-    </div>
+    <h2 class="mb-title">{{localize "DATENTRAEGER.Geheim.Name"}}</h2>
     <div class="mb-head-side">
-      {{#if an}}
-      <span class="mb-chip is-ready" data-tooltip="{{localize "DATENTRAEGER.Geheim.StandAn"}}" aria-label="{{localize "DATENTRAEGER.Geheim.StandAn"}}">
-        <i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.An"}}</span>
-      {{else}}
-      <span class="mb-chip" data-tooltip="{{localize "DATENTRAEGER.Geheim.StandAus"}}" aria-label="{{localize "DATENTRAEGER.Geheim.StandAus"}}">
-        <i class="fa-solid fa-lock-open" inert></i> {{localize "DATENTRAEGER.Geheim.Aus"}}</span>
-      {{/if}}
       <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Geheim.Erklaerung"}}" aria-label="{{localize "DATENTRAEGER.Geheim.Erklaerung"}}">?</span>
       <span class="mb-brand">MOTHERBOARD</span>
     </div>
   </header>
 
   <div class="mb-gm-main standard-form">
+    {{!-- The key switch: on or off, and what that means right now --}}
+    <div class="mdcj-switch" data-lage="{{lage}}">
+      <span class="mdcj-switch-lock" aria-hidden="true"></span>
+      <div class="mb-grow">
+        <p class="mdcj-switch-state">{{titel}}</p>
+        <p class="mdcj-switch-text">{{text}}</p>
+        {{#if an}}<div class="mdcj-cells" aria-hidden="true"><i style="--part: {{anteil}}%"></i></div>{{/if}}
+      </div>
+    </div>
+
     {{#unless krypto}}
     <p class="mb-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "DATENTRAEGER.Geheim.KeinKrypto"}}</p>
     {{else}}
 
     {{#unless an}}
-    <div class="mb-section-head">
-      <span class="mb-pill">{{localize "DATENTRAEGER.Geheim.Einrichten"}}</span>
-      <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Geheim.WortHinweis"}}" aria-label="{{localize "DATENTRAEGER.Geheim.WortHinweis"}}">?</span>
-    </div>
-    <div class="form-group">
-      <label>{{localize "DATENTRAEGER.Geheim.Wort"}}</label>
+    <div class="form-group stacked">
+      <label>{{localize "DATENTRAEGER.Geheim.Wort"}} <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Geheim.WortHinweis"}}" aria-label="{{localize "DATENTRAEGER.Geheim.WortHinweis"}}">?</span></label>
       <div class="form-fields"><input type="password" name="wort" autocomplete="new-password"></div>
     </div>
-    <div class="form-group">
+    <div class="form-group stacked">
       <label>{{localize "DATENTRAEGER.Geheim.Wiederholung"}}</label>
       <div class="form-fields"><input type="password" name="wiederholung" autocomplete="new-password"></div>
     </div>
-    <button type="button" class="mb-btn is-wide" data-dt-aktion="einrichten">
-      <i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.EinrichtenKnopf"}}</button>
+    <p class="mdcj-alert" data-dt-fehler role="alert" hidden></p>
+    <p class="mdcj-slip"><i class="fa-solid fa-pen" inert></i> {{localize "DATENTRAEGER.Geheim.Aufschreiben"}}</p>
     {{/unless}}
 
-    {{#if an}}
-    {{#unless bereit}}
-    <div class="mb-section-head">
-      <span class="mb-pill">{{localize "DATENTRAEGER.Geheim.Entsperren"}}</span>
-      <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Geheim.EntsperrenHinweis"}}" aria-label="{{localize "DATENTRAEGER.Geheim.EntsperrenHinweis"}}">?</span>
-    </div>
-    <div class="form-group">
+    {{#if an}}{{#unless bereit}}
+    <div class="form-group stacked">
       <label>{{localize "DATENTRAEGER.Geheim.Wort"}}</label>
       <div class="form-fields"><input type="password" name="wort" autocomplete="current-password"></div>
     </div>
-    <button type="button" class="mb-btn is-wide" data-dt-aktion="entsperren">
-      <i class="fa-solid fa-key" inert></i> {{localize "DATENTRAEGER.Geheim.EntsperrenKnopf"}}</button>
-    {{else}}
-    <div class="mdcj-secret-buttons">
-      {{#if stand.offen}}
-      <button type="button" class="mb-btn" data-dt-aktion="verschluesseln">
-        <i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.OffeneVerschluesseln"}} ({{stand.offen}})</button>
-      {{/if}}
-      <button type="button" class="mb-btn is-ghost" data-dt-aktion="vergessen">
-        <i class="fa-solid fa-eraser" inert></i> {{localize "DATENTRAEGER.Geheim.Vergessen"}}</button>
-      <button type="button" class="mb-btn is-ghost is-danger" data-dt-aktion="ausschalten">
-        <i class="fa-solid fa-lock-open" inert></i> {{localize "DATENTRAEGER.Geheim.Ausschalten"}}</button>
-    </div>
-    {{/unless}}
-    {{/if}}
+    <p class="mdcj-alert" data-dt-fehler role="alert" hidden></p>
+    {{/unless}}{{/if}}
     {{/unless}}
   </div>
+
+  {{#if krypto}}
+  <footer class="mdcj-foot">
+    {{#unless an}}
+    <button type="button" class="mb-btn mdcj-main-btn" data-dt-aktion="einrichten">
+      <i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.EinrichtenKnopf"}}</button>
+    {{else}}{{#unless bereit}}
+    <button type="button" class="mb-btn mdcj-main-btn" data-dt-aktion="entsperren">
+      <i class="fa-solid fa-key" inert></i> {{localize "DATENTRAEGER.Geheim.EntsperrenKnopf"}}</button>
+    {{else}}
+    {{#if stand.offen}}
+    <button type="button" class="mb-btn mdcj-main-btn" data-dt-aktion="verschluesseln">
+      <i class="fa-solid fa-lock" inert></i> {{localize "DATENTRAEGER.Geheim.OffeneVerschluesseln"}} ({{stand.offen}})</button>
+    {{/if}}
+    <button type="button" class="mb-btn is-ghost" data-dt-aktion="vergessen">
+      <i class="fa-solid fa-eraser" inert></i> {{localize "DATENTRAEGER.Geheim.VergessenKnopf"}}</button>
+    <button type="button" class="mb-btn is-ghost is-danger" data-dt-aktion="ausschalten">
+      <i class="fa-solid fa-lock-open" inert></i> {{localize "DATENTRAEGER.Geheim.Ausschalten"}}</button>
+    {{/unless}}{{/unless}}
+  </footer>
+  {{/if}}
 </div>

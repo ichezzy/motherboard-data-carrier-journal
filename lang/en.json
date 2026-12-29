@@ -176,16 +176,19 @@
     },
     "Leser": {
       "Titel": "Readers",
-      "Hinweis": "Cordex level per character, 0–3. Automatic: Clanks read Cordex 1, everyone else 0. Only you can change it.",
+      "Hinweis": "Cordex level per character, 0–3. Auto: Clanks read Cordex 1, everyone else 0. The three words show what the character reads without a roll: one of each level. Only you can change it.",
       "Charakter": "Character",
-      "Spieler": "Player",
-      "Ancestry": "Ancestry",
-      "Erkannt": "Clank",
-      "Cordex": "Cordex",
-      "Auto": "Automatic ({n})",
-      "Keiner": "0 – none",
+      "Erkannt": "A Clank reads Cordex 1 without a level of its own.",
+      "Cordex": "Cordex Level",
+      "Auto": "Auto",
+      "Keiner": "No Cordex",
       "Keine": "No player characters in this world.",
-      "Anzahl": "{n} player character(s)"
+      "Anzahl": "{n} player characters",
+      "AnzahlEins": "1 player character",
+      "Sieht": "Sees",
+      "Wort1": "One",
+      "Wort2": "Two",
+      "Wort3": "Three"
     },
     "Einstellung": {
       "Bewegung": {
@@ -254,19 +257,12 @@
       "Label": "Set Up Secret Mode",
       "Hint": "Text, GM note, cost and hint are stored only in encrypted form. Players receive from the GM only what they may see (the GM has to be online).",
       "Erklaerung": "Foundry sends every player all journals – hidden ones included. In Secret Mode, texts are therefore stored only in encrypted form. The key comes from your passphrase; it stays in your browser and never reaches the server. Players ask your client and receive only their own view.",
-      "StandAn": "Secret Mode on",
-      "StandAus": "Secret Mode off",
-      "Verschluesselt2": "pages encrypted",
-      "Einrichten": "Set Passphrase",
       "Wort": "Passphrase",
       "Wiederholung": "Repeat",
       "WortHinweis": "At least 8 characters. Write it down – without the passphrase, encrypted pages can't be opened again. Afterwards all data carriers are encrypted.",
       "EinrichtenKnopf": "Set Up and Encrypt All Pages",
-      "Entsperren": "Unlock on This Device",
-      "EntsperrenHinweis": "Secret Mode is on, but this browser doesn't know the passphrase yet.",
       "EntsperrenKnopf": "Unlock",
       "OffeneVerschluesseln": "Encrypt Open Pages",
-      "Vergessen": "Forget Passphrase in This Browser",
       "Ausschalten": "Turn Off Secret Mode",
       "AusschaltenFrage": "Store every data carrier as plain text again?",
       "ZuKurz": "The passphrase needs at least 8 characters.",
@@ -285,7 +281,18 @@
       "SeiteOffen": "Not encrypted – readable through the developer console",
       "An": "On",
       "Aus": "Off",
-      "AusschaltenFolge": "Players could then read all of it through the developer console."
+      "AusschaltenFolge": "Players could then read all of it through the developer console.",
+      "Aufschreiben": "Write it down. Without it, encrypted pages can't be opened again.",
+      "WortPasstNicht": "That is not the passphrase.",
+      "VergessenFrage": "Forget the passphrase in this browser?",
+      "VergessenFolge": "You need it again to open a data carrier here. Do you have it written down?",
+      "VergessenKnopf": "Forget Passphrase",
+      "Lage": {
+        "aus": "Players can read every data carrier through the developer console.",
+        "an": "Every data carrier is encrypted ({gesamt}).",
+        "offen": "{verschluesselt} of {gesamt} data carriers are encrypted. The rest is readable through the developer console.",
+        "zu": "This browser doesn't know the passphrase yet. Until then it can't open any data carrier."
+      }
     },
     "Anfrage": {
       "KeinGM": "The data carrier is silent – the GM is not online.",
@@ -461,8 +468,8 @@
       "GesperrtKurz": "Blocked",
       "GesperrtMeldung": "“{karte}” is blocked – it opens nothing now.",
       "EntsperrtMeldung": "“{karte}” works again.",
-      "Sperren": "Block",
-      "Entsperren": "Unblock",
+      "Sperren": "Block Card",
+      "Entsperren": "Unblock Card",
       "Entfernen": "Take this access off the card",
       "BisLevel": "up to Level {level}",
       "ArtNetz": "network",
@@ -471,12 +478,18 @@
       "Verwalten": "Manage Cards",
       "Uebersicht": {
         "Titel": "Access Cards",
-        "Anzahl": "{n} card(s)",
-        "AnzahlGesperrt": "{n} card(s) · {gesperrt} blocked",
+        "Anzahl": "{n} cards",
         "Hinweis": "Every access card still in the world: who carries it and what it opens. A level or an access you change here changes at once, on every copy. New accesses come from Access Card in a module. A blocked card opens nothing until you unblock it – it stays with its holder and looks the same.",
-        "Leer": "No access cards yet – make one with Access Card in a module."
+        "Leer": "No access cards yet – make one with Access Card in a module.",
+        "AnzahlEins": "1 card",
+        "Gesperrt": "{n} blocked",
+        "Traeger": "Carried by",
+        "Niemand": "Nobody has it yet – it lies in the Items tab."
       },
-      "UmfangAlleZusatz": "Master card"
+      "UmfangAlleZusatz": "Master card",
+      "EntfernenFrage": "Take {ziel} off this card?",
+      "EntfernenFolge": "“{karte}” then no longer opens it.",
+      "EntfernenKnopf": "Take Off"
     },
     "Uebersetzen": {
       "Titel": "Translate",
@@ -499,7 +512,7 @@
     },
     "Werte": {
       "Titel": "Values",
-      "Anzahl": "{n} world value(s)",
+      "Anzahl": "{n} world values",
       "Hinweis": "Values for {{#name}} in the text of every data carrier. Change one here and every module shows the new one at once. #serial and #name come from each data carrier itself.",
       "Spalte": {
         "Name": "Name",
@@ -523,7 +536,12 @@
       "EinfuegenTitel": "Insert Value",
       "Verwalten": "Manage Values",
       "VomTraeger": "This data carrier",
-      "AusDerWelt": "World"
+      "AusDerWelt": "World",
+      "AnzahlEins": "1 world value",
+      "Eingebaut": "Always there",
+      "SchliessenFrage": "Save your changes first?",
+      "SchliessenFolge": "Every data carrier shows saved values at once.",
+      "Verwerfen": "Discard"
     },
     "Stand": {
       "Niemand": "Nobody has it yet",

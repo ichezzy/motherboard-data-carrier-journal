@@ -155,7 +155,7 @@ export async function einrichten(wort) {
 export async function entsperren(wort) {
   const k = await schluesselAus(wort, game.settings.get(MODUL_ID, "geheimSalz"));
   if (!(await probeBestanden(k, game.settings.get(MODUL_ID, "geheimProbe")))) {
-    throw new Error(L("DATENTRAEGER.Geheim.WortFalsch"));
+    throw new Error(L("DATENTRAEGER.Geheim.WortPasstNicht"));
   }
   await game.settings.set(MODUL_ID, "geheimWort", wort);
   schluessel = k;

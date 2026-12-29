@@ -895,29 +895,121 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui.mb-gm .mdcj-side .mdcj-header > .mb-choice label { padding-block: 0; }
 .mdcj-ui.mb-gm .mdcj-side .mdcj-header > .form-fields { margin-top: var(--mb-space-6); }
 
-/* ---------- Secret Mode, Readers and Values windows ---------- */
+/* ---------- The GM's windows: Access Cards, Readers, Values, Secret Mode ---------- */
 
-.mdcj-ui :is(.mdcj-secret, .mdcj-readers, .mdcj-values) .mb-head-side { align-items: center; }
-.mdcj-ui :is(.mdcj-secret, .mdcj-readers, .mdcj-values) .mb-gm-main { padding-bottom: 18px; }
-.mdcj-ui .mdcj-secret-buttons { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
-.mdcj-ui .mdcj-secret-buttons .mb-btn { flex: 1 1 auto; }
+.mdcj-ui :is(.mdcj-cards, .mdcj-readers, .mdcj-values, .mdcj-secret) .mb-head-side { align-items: center; }
+/* Head and main button stay in place, only the list between them scrolls */
+.mdcj-ui.mb-gm .mb-gm-body:is(.mdcj-cards, .mdcj-readers, .mdcj-values, .mdcj-secret) { flex: 1 1 auto; }
+.mdcj-ui.mb-gm :is(.mdcj-cards, .mdcj-readers, .mdcj-values, .mdcj-secret) > .mb-gm-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; container: mdcj-list / inline-size; padding-bottom: 18px; }
+.mdcj-ui.mb-gm :is(.mdcj-cards, .mdcj-readers, .mdcj-values, .mdcj-secret) > .mb-head { flex: none; }
+/* The window's one main button, on the ground line like in the dialogs */
+.mdcj-ui .mdcj-foot { flex: none; display: flex; flex-wrap: wrap; gap: var(--mb-space-8); padding: var(--mb-space-12) 18px var(--mb-space-14); border-top: 1px solid var(--mb-seam); background: var(--mb-head); }
+.mdcj-ui .mdcj-foot .mb-btn { flex: 1 1 auto; }
+.mdcj-ui .mdcj-main-btn:not(#mb):not(#mb) { flex: 1 1 100%; min-height: 48px; border: none; border-bottom: 4px solid color-mix(in srgb, var(--mb-accent-dark) 58%, #000); font-size: 16px; }
+.mdcj-ui .mdcj-main-btn:not(#mb):not(#mb):disabled { background: var(--mb-card); border-bottom-color: var(--mb-line); color: var(--mb-muted); opacity: 1; }
+/* Levels as small keys: the number is the key */
+.mdcj-ui .mdcj-level-keys { display: flex; flex: none; gap: var(--mb-space-4); }
+.mdcj-ui .mdcj-level-keys label { justify-content: center; min-width: 38px; min-height: 38px; padding: 0 var(--mb-space-6); font: 700 16px/1 var(--mb-font-head); text-align: center; }
+.mdcj-ui .mdcj-level-keys label::before { display: none; }
+.mdcj-ui .mdcj-level-keys input[type="radio"] { left: 0; top: 0; }
+.mdcj-ui .mdcj-level-keys label.is-auto { flex: 1; padding-inline: var(--mb-space-10); font-size: 14px; white-space: nowrap; }
+.mdcj-ui .mdcj-level-keys label.is-auto b { margin-left: var(--mb-space-4); font-size: 16px; color: var(--mb-muted); }
+.mdcj-ui .mdcj-level-keys label.is-auto:has(input:checked) b { color: var(--mb-accent-soft); }
 
-/* Readers: the kit's table, with a check for recognised Clanks and the Cordex select */
-.mdcj-ui .mdcj-readers .fa-check { color: var(--mb-accent); }
-.mdcj-ui .mdcj-reads { display: flex; align-items: center; gap: var(--mb-space-8); }
-.mdcj-ui .mdcj-reads select { width: auto; min-width: 7.5rem; }
-.mdcj-ui .mdcj-reads i { color: var(--mb-accent); }
+/* Access Cards: the card as the players hold it, beside it who has it and what it opens */
+.mdcj-ui .mdcj-cards .mb-gm-main { gap: var(--mb-space-16); }
+.mdcj-ui .mdcj-pass { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: var(--mb-space-8) var(--mb-space-18); align-items: start; padding-bottom: var(--mb-space-16); border-bottom: 1px solid var(--mb-seam); }
+.mdcj-ui .mdcj-pass:last-child { padding-bottom: 0; border-bottom: none; }
+.mdcj-ui .mdcj-keycard.is-small { min-height: 140px; padding: 42px 14px 30px; gap: var(--mb-space-12); }
+.mdcj-ui .mdcj-keycard.is-small .mdcj-keycard-name { font-size: 15px; }
+.mdcj-ui .mdcj-keycard.is-blocked { filter: saturate(0.25) brightness(0.8); }
+.mdcj-ui .mdcj-keycard.is-small .mb-stamp { position: absolute; right: 10px; bottom: 4px; background: var(--mb-paper); }
+.mdcj-ui .mdcj-keycard.is-outline { border: 2px dashed var(--mb-line-3); background: none; }
+.mdcj-ui .mdcj-pass.is-empty { align-items: center; }
+.mdcj-ui .mdcj-pass-side { display: flex; flex-direction: column; gap: var(--mb-space-10); min-width: 0; min-height: 140px; }
+.mdcj-ui .mdcj-pass-side > .mb-btn { align-self: flex-start; margin-top: auto; }
+.mdcj-ui .mdcj-pass-holders { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-6) var(--mb-space-10); min-height: 28px; }
+.mdcj-ui .mdcj-pass-holder { display: inline-flex; align-items: center; gap: var(--mb-space-6); font: 700 16px/1.2 var(--mb-font-head); color: var(--mb-white); }
+.mdcj-ui .mdcj-pass-holder img { width: 28px; height: 28px; border: none; border-radius: 50%; object-fit: cover; object-position: top; }
+.mdcj-ui .mdcj-pass-nobody { margin: 0; font: 400 14px/1.35 var(--mb-font-body); color: var(--mb-muted); }
+.mdcj-ui .mdcj-pass-nobody i { margin-right: var(--mb-space-4); }
+.mdcj-ui .mdcj-access { display: flex; align-items: center; gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-access > i { flex: none; width: 18px; text-align: center; color: var(--mb-accent-soft); }
+.mdcj-ui .mdcj-access .mb-grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mdcj-ui .mdcj-access strong { display: block; font: 700 15px/1.25 var(--mb-font-body); color: var(--mb-white); }
+.mdcj-ui .mdcj-access small { display: block; font: 400 12px/1.3 var(--mb-font-mono); color: var(--mb-muted); }
+/* A blocked card opens nothing: what it would open steps back, the stamp and the button say why */
+.mdcj-ui .mdcj-pass.is-blocked .mdcj-access { opacity: 0.5; }
 
-/* Values (0.8.0): the kit's table with fields; built-in values read-only on top */
-.mdcj-ui .mdcj-values .mb-table td { vertical-align: top; }
-.mdcj-ui .mdcj-values .mb-table td:last-child { width: 40px; }
-.mdcj-ui .mdcj-value-builtin td { color: var(--mb-muted); }
-.mdcj-ui .mdcj-value-builtin .fa-lock { color: var(--mb-muted); line-height: 30px; }
-.mdcj-ui .mdcj-value-name { display: flex; align-items: center; gap: var(--mb-space-4); }
-.mdcj-ui .mdcj-value-name > span { font: 700 14px var(--mb-font-mono); color: var(--mb-accent-soft); }
-.mdcj-ui .mdcj-value-name input { flex: 1; min-width: 0; font-family: var(--mb-font-mono); }
-.mdcj-ui .mdcj-value-error { margin-top: var(--mb-space-4); font-size: 12px; }
-.mdcj-ui .mdcj-values-actions { display: flex; justify-content: space-between; gap: var(--mb-space-8); margin-top: var(--mb-space-12); }
+/* Readers: who reads which level – and three words the way they see them on a disc */
+.mdcj-ui .mdcj-readers .mb-gm-main { gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-reader { display: grid; grid-template-columns: minmax(0, 1fr) 176px 266px; gap: var(--mb-space-8) var(--mb-space-14); align-items: center; min-height: var(--mb-row-height); }
+.mdcj-ui .mdcj-reader.is-head { min-height: 0; }
+.mdcj-ui .mdcj-reader:not(.is-head) { border-top: 1px solid var(--mb-seam); padding-top: var(--mb-space-8); }
+.mdcj-ui .mdcj-reader-who { display: flex; align-items: center; gap: var(--mb-space-10); min-width: 0; }
+.mdcj-ui .mdcj-reader-who img { flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; object-fit: cover; object-position: top; }
+.mdcj-ui .mdcj-reader-who .mb-grow { min-width: 0; }
+.mdcj-ui .mdcj-reader-name { font: 700 17px/1.2 var(--mb-font-head); color: var(--mb-white); overflow-wrap: anywhere; }
+.mdcj-ui .mdcj-reader-sub { margin-top: 2px; font: 400 13px/1.3 var(--mb-font-body); color: var(--mb-muted); }
+.mdcj-ui .mdcj-reader-sub .is-clank { color: var(--mb-accent-soft); }
+.mdcj-ui .mdcj-reader-sees .dt-schirm { padding: var(--mb-space-6) var(--mb-space-10); }
+.mdcj-ui .mdcj-reader-sees .dt-text { min-height: 38px; font-size: 15px; }
+.mdcj-ui .mdcj-reader-sees p { display: flex; justify-content: space-between; align-items: center; gap: var(--mb-space-6); }
+.mdcj-ui .mdcj-reader-sees .is-read { font-weight: 700; }
+.mdcj-ui .mdcj-reader-sees .dt-cordex { opacity: 0.62; }
+
+/* Values: a punched label, and the display it feeds */
+.mdcj-ui .mdcj-values .mb-gm-main { gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-value { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 32px; gap: var(--mb-space-4) var(--mb-space-10); align-items: center; }
+.mdcj-ui .mdcj-value .mdcj-alert { grid-column: 1 / -1; margin: 0 0 var(--mb-space-4); font: 600 13px/1.3 var(--mb-font-body); }
+.mdcj-ui .mdcj-tape { display: flex; align-items: center; min-width: 0; height: 40px; padding-left: var(--mb-space-12); border-radius: 2px; background: linear-gradient(#2c5a40, #234a34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.3), 0 2px 4px rgb(0 0 0 / 0.4); color: #eef6f0; font: 700 17px/1 var(--mb-font-mono); letter-spacing: 1px; }
+.mdcj-ui .mdcj-tape > span { opacity: 0.7; }
+.mdcj-ui.mb-gm .mdcj-tape input:not(#mb):not(#mb) { flex: 1; min-width: 0; height: 40px; padding: 0 var(--mb-space-8) 0 2px; border: none; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: 0 1px 0 rgb(0 0 0 / 0.5); }
+.mdcj-ui .mdcj-readout { min-width: 0; height: 40px; box-sizing: border-box; border: 3px solid #2b2b2b; border-radius: 6px; background: radial-gradient(ellipse at center, #2a1700, #140b00); box-shadow: 0 0 0 1px #000, inset 0 0 12px rgb(255 160 40 / 0.22); }
+.mdcj-ui.mb-gm .mdcj-readout input:not(#mb):not(#mb) { width: 100%; height: 34px; padding: 0 var(--mb-space-10); border: none; background: none; box-shadow: none; color: #ffb347; font: 700 17px/1 var(--mb-font-mono); text-shadow: 0 0 7px rgb(255 160 40 / 0.55); }
+.mdcj-ui.mb-gm .mdcj-readout input:not(#mb):not(#mb)::placeholder { color: #ffb347; opacity: 0.35; }
+.mdcj-ui.mb-gm .mdcj-tape input:not(#mb):not(#mb)::placeholder { color: inherit; opacity: 0.45; }
+.mdcj-ui :is(.mdcj-tape, .mdcj-readout):focus-within { outline: 2px solid var(--mb-accent-soft); outline-offset: 1px; }
+.mdcj-ui .mdcj-value.has-error .mdcj-tape { background: linear-gradient(#7d3323, #652718); }
+.mdcj-ui .mdcj-value-add { align-self: flex-start; }
+.mdcj-ui .mdcj-values-fixed { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-8); padding-top: var(--mb-space-12); border-top: 1px solid var(--mb-seam); font: 400 14px/1.35 var(--mb-font-body); color: var(--mb-muted); }
+.mdcj-ui .mdcj-values-fixed > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--mb-space-8); }
+.mdcj-ui .mdcj-values-fixed code { padding: 0; border: none; background: none; font: 700 14px/1.35 var(--mb-font-mono); color: var(--mb-text-2); }
+
+/* Secret Mode: a key switch on a steel plate */
+.mdcj-ui .mdcj-switch { --lamp: var(--mb-accent); display: flex; align-items: center; gap: var(--mb-space-18); padding: var(--mb-space-16) var(--mb-space-18); border: 1px solid #000; border-radius: var(--mb-radius); background: linear-gradient(160deg, #4b5058, #34383f 55%, #2c3036); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 3px 8px rgb(0 0 0 / 0.4); }
+.mdcj-ui .mdcj-switch[data-lage="aus"] { --lamp: var(--mb-danger); }
+.mdcj-ui .mdcj-switch:is([data-lage="zu"], [data-lage="offen"]) { --lamp: var(--mb-amber); }
+.mdcj-ui .mdcj-switch-lock {
+  position: relative;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, #d7dbe0, #8d939b 22%, #e6e9ec 40%, #8a9098 62%, #cfd3d8 80%, #d7dbe0);
+  box-shadow: 0 0 0 5px #1b1d20, 0 0 0 7px var(--lamp), 0 0 16px 4px color-mix(in srgb, var(--lamp) 45%, transparent);
+}
+.mdcj-ui .mdcj-switch-lock::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c3c8ce, #7e848c); box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.35); }
+.mdcj-ui .mdcj-switch-lock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 34px; border-radius: 4px; background: #0d0e10; transform: translate(-50%, -50%) rotate(-45deg); }
+.mdcj-ui .mdcj-switch:not([data-lage="aus"]) .mdcj-switch-lock::after { transform: translate(-50%, -50%) rotate(45deg); }
+.mdcj-ui .mdcj-switch .mb-grow { flex: 1; min-width: 0; }
+.mdcj-ui .mdcj-switch p { margin: 0; }
+.mdcj-ui .mdcj-switch-state { font: 800 30px/1 var(--mb-font-title); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mb-white); }
+.mdcj-ui .mdcj-switch .mdcj-switch-text { margin-top: var(--mb-space-6); font: 400 15px/1.4 var(--mb-font-body); color: var(--mb-text); }
+.mdcj-ui .mdcj-switch .mdcj-cells { width: 100%; margin-top: var(--mb-space-10); background: #15171a; }
+.mdcj-ui .mdcj-switch .mdcj-cells i { background: var(--lamp); }
+/* The one thing nobody may miss, on a slip of paper */
+.mdcj-ui.mb-gm .mb-gm-main > .mdcj-slip { margin: var(--mb-space-4) 0 0; padding: var(--mb-space-10) var(--mb-space-14); border-radius: 1px; background: var(--mb-paper); box-shadow: 0 2px 5px rgb(0 0 0 / 0.4); color: var(--mb-ink); font: 600 14px/1.4 var(--mb-font-body); }
+.mdcj-ui .mdcj-slip i { margin-right: var(--mb-space-6); color: var(--mb-ink-warn); }
+.mdcj-ui .mdcj-secret [hidden] { display: none !important; }
+
+@container mdcj-list (max-width: 600px) {
+  .mdcj-ui .mdcj-pass { grid-template-columns: minmax(0, 1fr); }
+  .mdcj-ui .mdcj-pass-side { min-height: 0; }
+  .mdcj-ui .mdcj-reader { grid-template-columns: minmax(0, 176px) minmax(0, 266px); justify-content: space-between; }
+  .mdcj-ui .mdcj-reader.is-head { display: none; }
+  .mdcj-ui .mdcj-reader-who { grid-column: 1 / -1; }
+}
 
 /* ---------- The view: the GM's tag, the key under the screen ---------- */
 
@@ -1089,23 +1181,6 @@ body.dt-bewegung-aus .mdcj-holo::after { animation: none !important; }
 .mdcj-ui .mdcj-value-pick:not(#mb):not(#mb) { flex: none; min-height: 44px; }
 .mdcj-ui .mdcj-value-key { flex: none; font: 700 15px var(--mb-font-mono); color: var(--mb-accent-soft); }
 .mdcj-ui .mdcj-value-shown { flex: 1; min-width: 0; font: 600 15px/1.3 var(--mb-font-body); color: var(--mb-white); text-align: right; overflow-wrap: anywhere; }
-
-/* Access Cards (0.9.0): every card as the kit's card – art, name, holders, block – its accesses as the kit's table */
-.mdcj-ui .mdcj-cards .mb-gm-main { padding-bottom: 18px; }
-.mdcj-ui .mdcj-card-head { display: flex; align-items: center; gap: var(--mb-space-12); }
-.mdcj-ui .mdcj-card-holders { margin-top: var(--mb-space-4); font: 400 13px var(--mb-font-body); color: var(--mb-text-2); }
-.mdcj-ui .mdcj-card-holders i { color: var(--mb-muted); margin-right: var(--mb-space-4); }
-.mdcj-ui .mdcj-card-rights tr:last-child td { border-bottom: none; }
-.mdcj-ui .mdcj-card-rights td { padding: var(--mb-space-6) var(--mb-space-8); vertical-align: middle; }
-.mdcj-ui .mdcj-right { display: flex; align-items: center; gap: var(--mb-space-8); }
-.mdcj-ui .mdcj-right > i { width: 16px; text-align: center; color: var(--mb-accent-soft); }
-.mdcj-ui .mdcj-right-extra { margin-left: var(--mb-space-4); font: 400 12px var(--mb-font-mono); color: var(--mb-muted); }
-.mdcj-ui .mdcj-right-level { width: 9.5rem; }
-.mdcj-ui .mdcj-right-level select { width: 100%; }
-.mdcj-ui .mdcj-card-rights td:last-child { width: 40px; }
-/* A blocked card: its art and accesses fade – the chip and the button say why */
-.mdcj-ui .mdcj-card.is-blocked .mdcj-card-head img { filter: grayscale(1); opacity: 0.6; }
-.mdcj-ui .mdcj-card.is-blocked .mdcj-card-rights { opacity: 0.55; }
 
 /* Text areas keep the kit's colours next to Carolingian UI (the kit guards buttons and form rows, not these) */
 .mdcj-ui.mb-gm textarea:not(#mb):not(#mb) { background: var(--mb-card); color: var(--mb-text); }

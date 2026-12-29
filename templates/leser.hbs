@@ -2,7 +2,7 @@
   <header class="mb-head is-compact">
     <div>
       <h2 class="mb-title">{{localize "DATENTRAEGER.Leser.Titel"}}</h2>
-      <div class="mb-sub">{{localize "DATENTRAEGER.Leser.Anzahl" n=zeilen.length}}</div>
+      <div class="mb-sub">{{anzahl}}</div>
     </div>
     <div class="mb-head-side">
       <span class="mb-help" data-tooltip="{{localize "DATENTRAEGER.Leser.Hinweis"}}" aria-label="{{localize "DATENTRAEGER.Leser.Hinweis"}}">?</span>
@@ -12,37 +12,30 @@
 
   <div class="mb-gm-main">
     {{#if zeilen.length}}
-    <table class="mb-table">
-      <thead>
-        <tr>
-          <th>{{localize "DATENTRAEGER.Leser.Charakter"}}</th>
-          <th>{{localize "DATENTRAEGER.Leser.Spieler"}}</th>
-          <th>{{localize "DATENTRAEGER.Leser.Ancestry"}}</th>
-          <th class="is-center">{{localize "DATENTRAEGER.Leser.Erkannt"}}</th>
-          <th>{{localize "DATENTRAEGER.Leser.Cordex"}}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{#each zeilen}}
-        <tr>
-          <td><strong>{{name}}</strong></td>
-          <td>{{spieler}}</td>
-          <td>{{ancestry}}</td>
-          <td class="is-center">{{#if erkannt}}<i class="fa-solid fa-check" inert></i>{{else}}–{{/if}}</td>
-          <td>
-            <div class="mdcj-reads">
-              <select data-actor-id="{{id}}">
-                {{#each optionen}}<option value="{{wert}}" {{#if gewaehlt}}selected{{/if}}>{{label}}</option>{{/each}}
-              </select>
-              {{#if cordex}}<i class="fa-solid fa-glasses" inert></i>{{/if}}
-            </div>
-          </td>
-        </tr>
-        {{/each}}
-      </tbody>
-    </table>
+    <div class="mdcj-reader is-head" aria-hidden="true">
+      <span class="mb-fact-label">{{localize "DATENTRAEGER.Leser.Charakter"}}</span>
+      <span class="mb-fact-label">{{localize "DATENTRAEGER.Leser.Sieht"}}</span>
+      <span class="mb-fact-label">{{localize "DATENTRAEGER.Leser.Cordex"}}</span>
+    </div>
+    {{#each zeilen}}
+    <div class="mdcj-reader">
+      <div class="mdcj-reader-who">
+        <img src="{{img}}" alt="">
+        <div class="mb-grow">
+          <div class="mdcj-reader-name">{{name}}</div>
+          <div class="mdcj-reader-sub">{{#if spieler}}{{spieler}}{{/if}}{{#if ancestry}}{{#if spieler}} · {{/if}}<span{{#if erkannt}} class="is-clank" data-tooltip="{{localize "DATENTRAEGER.Leser.Erkannt"}}"{{/if}}>{{ancestry}}</span>{{/if}}</div>
+        </div>
+      </div>
+      <div class="datentraeger-ansicht mdcj-screen mdcj-reader-sees" data-art="anthanen">
+        <div class="dt-schirm"><div class="dt-text"><p>{{#each probe}}<span class="{{#if lesbar}}is-read{{else}}dt-cordex{{/if}}">{{{html}}}</span> {{/each}}</p></div></div>
+      </div>
+      <div class="mdcj-keys mdcj-level-keys" role="radiogroup" aria-label="{{localize "DATENTRAEGER.Leser.Cordex"}}: {{name}}" data-actor-id="{{id}}">
+        {{#each optionen}}<label{{#if tip}} data-tooltip="{{tip}}"{{else}} class="is-auto"{{/if}}><input type="radio" id="mdcj-cordex-{{../id}}-{{wert}}" name="mdcj-cordex-{{../id}}" value="{{wert}}"{{#if gewaehlt}} checked{{/if}}{{#if tip}} aria-label="{{tip}}"{{/if}}><span>{{label}}{{#unless tip}} <b>{{zusatz}}</b>{{/unless}}</span></label>{{/each}}
+      </div>
+    </div>
+    {{/each}}
     {{else}}
-    <p class="mb-hint">{{localize "DATENTRAEGER.Leser.Keine"}}</p>
+    <p class="mb-desc">{{localize "DATENTRAEGER.Leser.Keine"}}</p>
     {{/if}}
   </div>
 </div>

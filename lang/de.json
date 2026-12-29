@@ -176,16 +176,19 @@
     },
     "Leser": {
       "Titel": "Leser",
-      "Hinweis": "Cordex-Level je Charakter, 0–3. Automatisch: Clanks lesen Cordex 1, alle anderen 0. Ändern kannst nur du.",
+      "Hinweis": "Cordex-Level je Charakter, 0–3. Auto: Clanks lesen Cordex 1, alle anderen 0. Die drei Wörter zeigen, was der Charakter ohne Wurf liest: eins je Level. Ändern kannst nur du.",
       "Charakter": "Charakter",
-      "Spieler": "Spieler",
-      "Ancestry": "Ancestry",
-      "Erkannt": "Clank",
-      "Cordex": "Cordex",
-      "Auto": "Automatisch ({n})",
-      "Keiner": "0 – keins",
+      "Erkannt": "Ein Clank liest Cordex 1 auch ohne eigenes Level.",
+      "Cordex": "Cordex-Level",
+      "Auto": "Auto",
+      "Keiner": "Kein Cordex",
       "Keine": "Keine Spielercharaktere in dieser Welt.",
-      "Anzahl": "{n} Spielercharakter(e)"
+      "Anzahl": "{n} Spielercharaktere",
+      "AnzahlEins": "1 Spielercharakter",
+      "Sieht": "Sieht",
+      "Wort1": "Eins",
+      "Wort2": "Zwei",
+      "Wort3": "Drei"
     },
     "Einstellung": {
       "Bewegung": {
@@ -254,19 +257,12 @@
       "Label": "Geheimmodus einrichten",
       "Hint": "Text, GM-Notiz, Preis und Hinweis liegen nur verschlüsselt in der Welt. Spieler bekommen vom GM nur, was sie sehen dürfen (der GM muss online sein).",
       "Erklaerung": "Foundry schickt jedem Spieler alle Journale – auch versteckte. Im Geheimmodus stehen Texte darum nur verschlüsselt in der Welt. Den Schlüssel bildet dein Geheimwort; es bleibt in deinem Browser und erreicht nie den Server. Spieler fragen deinen Client und bekommen nur ihre eigene Sicht.",
-      "StandAn": "Geheimmodus an",
-      "StandAus": "Geheimmodus aus",
-      "Verschluesselt2": "Seiten verschlüsselt",
-      "Einrichten": "Geheimwort festlegen",
       "Wort": "Geheimwort",
       "Wiederholung": "Wiederholen",
       "WortHinweis": "Mindestens 8 Zeichen. Schreib es dir auf – ohne Geheimwort lassen sich verschlüsselte Seiten nicht mehr öffnen. Danach werden alle Datenträger verschlüsselt.",
       "EinrichtenKnopf": "Einrichten und alle Seiten verschlüsseln",
-      "Entsperren": "Auf diesem Gerät entsperren",
-      "EntsperrenHinweis": "Der Geheimmodus ist an, aber dieser Browser kennt das Geheimwort noch nicht.",
       "EntsperrenKnopf": "Entsperren",
       "OffeneVerschluesseln": "Offene Seiten verschlüsseln",
-      "Vergessen": "Geheimwort in diesem Browser vergessen",
       "Ausschalten": "Geheimmodus ausschalten",
       "AusschaltenFrage": "Alle Datenträger wieder als Klartext speichern?",
       "ZuKurz": "Das Geheimwort braucht mindestens 8 Zeichen.",
@@ -285,7 +281,18 @@
       "SeiteOffen": "Nicht verschlüsselt – über die Entwicklerkonsole lesbar",
       "An": "An",
       "Aus": "Aus",
-      "AusschaltenFolge": "Spieler könnten dann alles über die Entwicklerkonsole lesen."
+      "AusschaltenFolge": "Spieler könnten dann alles über die Entwicklerkonsole lesen.",
+      "Aufschreiben": "Schreib es dir auf. Ohne Geheimwort lassen sich verschlüsselte Seiten nicht mehr öffnen.",
+      "WortPasstNicht": "Das ist nicht das Geheimwort.",
+      "VergessenFrage": "Das Geheimwort in diesem Browser vergessen?",
+      "VergessenFolge": "Du brauchst es wieder, um hier einen Datenträger zu öffnen. Hast du es dir aufgeschrieben?",
+      "VergessenKnopf": "Geheimwort vergessen",
+      "Lage": {
+        "aus": "Spieler können jeden Datenträger über die Entwicklerkonsole lesen.",
+        "an": "Jeder Datenträger ist verschlüsselt ({gesamt}).",
+        "offen": "{verschluesselt} von {gesamt} Datenträgern sind verschlüsselt. Der Rest ist über die Entwicklerkonsole lesbar.",
+        "zu": "Dieser Browser kennt das Geheimwort noch nicht. Bis dahin kann er keinen Datenträger öffnen."
+      }
     },
     "Anfrage": {
       "KeinGM": "Der Datenträger schweigt – der GM ist nicht online.",
@@ -461,8 +468,8 @@
       "GesperrtKurz": "Gesperrt",
       "GesperrtMeldung": "„{karte}“ ist gesperrt und öffnet nichts mehr.",
       "EntsperrtMeldung": "„{karte}“ geht wieder.",
-      "Sperren": "Sperren",
-      "Entsperren": "Entsperren",
+      "Sperren": "Karte sperren",
+      "Entsperren": "Karte entsperren",
       "Entfernen": "Diesen Zugang von der Karte nehmen",
       "BisLevel": "bis Level {level}",
       "ArtNetz": "Netz",
@@ -471,12 +478,18 @@
       "Verwalten": "Karten verwalten",
       "Uebersicht": {
         "Titel": "Zugangskarten",
-        "Anzahl": "{n} Karte(n)",
-        "AnzahlGesperrt": "{n} Karte(n) · {gesperrt} gesperrt",
+        "Anzahl": "{n} Karten",
         "Hinweis": "Jede Zugangskarte, die es in der Welt noch gibt: wer sie trägt und was sie öffnet. Ein Level oder einen Zugang, den du hier änderst, ändert sich sofort auf jeder Kopie. Neue Zugänge kommen über Zugangskarte in einem Modul dazu. Eine gesperrte Karte öffnet nichts, bis du sie entsperrst – sie bleibt beim Träger und sieht gleich aus.",
-        "Leer": "Noch keine Zugangskarten – lege eine über Zugangskarte in einem Modul an."
+        "Leer": "Noch keine Zugangskarten – lege eine über Zugangskarte in einem Modul an.",
+        "AnzahlEins": "1 Karte",
+        "Gesperrt": "{n} gesperrt",
+        "Traeger": "Trägt",
+        "Niemand": "Hat noch niemand – sie liegt im Reiter Items."
       },
-      "UmfangAlleZusatz": "Master Card"
+      "UmfangAlleZusatz": "Master Card",
+      "EntfernenFrage": "{ziel} von dieser Karte nehmen?",
+      "EntfernenFolge": "„{karte}“ öffnet das dann nicht mehr.",
+      "EntfernenKnopf": "Herunternehmen"
     },
     "Uebersetzen": {
       "Titel": "Übersetzen",
@@ -499,7 +512,7 @@
     },
     "Werte": {
       "Titel": "Werte",
-      "Anzahl": "{n} Weltwert(e)",
+      "Anzahl": "{n} Weltwerte",
       "Hinweis": "Werte für {{#name}} im Text jedes Datenträgers. Änderst du hier einen, zeigt jedes Modul sofort den neuen. #serial und #name kommen vom Datenträger selbst.",
       "Spalte": {
         "Name": "Name",
@@ -523,7 +536,12 @@
       "EinfuegenTitel": "Wert einfügen",
       "Verwalten": "Werte verwalten",
       "VomTraeger": "Dieser Datenträger",
-      "AusDerWelt": "Welt"
+      "AusDerWelt": "Welt",
+      "AnzahlEins": "1 Weltwert",
+      "Eingebaut": "Immer da",
+      "SchliessenFrage": "Änderungen vorher speichern?",
+      "SchliessenFolge": "Gespeicherte Werte zeigt jeder Datenträger sofort.",
+      "Verwerfen": "Verwerfen"
     },
     "Stand": {
       "Niemand": "Noch bei niemandem",
