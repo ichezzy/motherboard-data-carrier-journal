@@ -132,7 +132,7 @@ export async function markierDialog({ seitenArt, auswahl, grund = CORDEX_GRUND, 
 
   const ergebnis = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Markieren.Titel"), icon: "fa-solid fa-highlighter" },
-    position: { width: 500 },
+    position: { width: 520 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,

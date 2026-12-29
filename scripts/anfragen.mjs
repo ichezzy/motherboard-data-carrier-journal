@@ -151,7 +151,7 @@ async function meldeGM(page, versuch, folge, daten) {
     const angabe = (titel, wert) => `<div><div class="mb-fact-label">${escapeHtml(titel)}</div><div class="mb-fact-value">${escapeHtml(wert)}</div></div>`;
     foundry.applications.api.DialogV2.prompt({
       window: { title: F("DATENTRAEGER.Entschluesseln.PreisTitel", { seite: page.name }), icon: "fa-solid fa-skull" },
-      position: { width: 440 },
+      position: { width: 460 },
       classes: DIALOG_CLASSES,
       content: dialogBody(`<div class="mb-ticket mdcj-cost">
         <span class="mb-stamp">${escapeHtml(versuch.stufe)}</span>

@@ -88,7 +88,7 @@ export async function vonHandDialog(page) {
 
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: F("DATENTRAEGER.VonHand.Titel", { seite: page.name }), icon: "fa-solid fa-hand" },
-    position: { width: 480 },
+    position: { width: 500 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,

@@ -80,7 +80,7 @@ export async function zeigenDialog(page) {
   const lies = f => ({ stufe: f.stufe.value, total: f.total.value ? Math.round(Number(f.total.value)) : null });
   const ergebnis = await foundry.applications.api.DialogV2.wait({
     window: { title: F("DATENTRAEGER.Stufe.ZeigenTitel", { seite: page.name }), icon: "fa-solid fa-eye" },
-    position: { width: 480 },
+    position: { width: 500 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,

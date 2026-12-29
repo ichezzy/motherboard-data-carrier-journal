@@ -287,7 +287,7 @@ function fundDialog({ title, icon, img, stamp = "", text, buttons }) {
   return foundry.applications.api.DialogV2.wait({
     window: { title, icon: `fa-solid ${icon}` },
     classes: [...DIALOG_CLASSES, "mdcj-found"],
-    position: { width: 400 },
+    position: { width: 420 },
     content: spotlight(img, stamp) + dialogBody(desc(text)),
     buttons,
     rejectClose: false

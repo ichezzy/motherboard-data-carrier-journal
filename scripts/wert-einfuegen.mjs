@@ -32,7 +32,7 @@ export async function wertDialog(traeger, welt) {
   let gewaehlt = null;
   const antwort = await foundry.applications.api.DialogV2.wait({
     window: { title: L("DATENTRAEGER.Werte.EinfuegenTitel"), icon: "fa-solid fa-hashtag" },
-    position: { width: 420 },
+    position: { width: 440 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,

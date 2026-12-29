@@ -61,7 +61,7 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
   static DEFAULT_OPTIONS = {
     classes: ["datentraeger"],
     window: { icon: "fa-solid fa-compact-disc" },
-    position: { width: 1080, height: 840 }
+    position: { width: 1106, height: 866 }
   };
 
   static EDIT_PARTS = {
@@ -266,10 +266,11 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       show: { aktion: "zeigen", icon: "fa-eye", label: L("DATENTRAEGER.Stufe.ZeigenKnopf"), tip: L("DATENTRAEGER.Stufe.ZeigenTip") },
       enter: { aktion: "von-hand", icon: "fa-hand", label: L("DATENTRAEGER.VonHand.Knopf"), tip: L("DATENTRAEGER.VonHand.Tip") },
       card: { aktion: "karte", icon: "fa-id-card", label: L("DATENTRAEGER.Karten.Knopf"), tip: L("DATENTRAEGER.Karten.Tip") },
-      readers: { aktion: "leser", icon: "fa-glasses", label: L("DATENTRAEGER.Ansicht.Leser"), tip: "" }
+      readers: { aktion: "leser", icon: "fa-glasses", label: L("DATENTRAEGER.Ansicht.Leser"), tip: "" },
+      edit: { aktion: "bearbeiten", icon: "fa-pen", label: L("DATENTRAEGER.Ansicht.Bearbeiten"), tip: "" }
     };
     // Locked passages exist only on modules, Cordex only on Anthanen Discs; a second attempt needs a reset first.
-    const da = ["show", "enter", "loot", "card", "readers"].filter(k =>
+    const da = ["show", "enter", "loot", "card", "readers", "edit"].filter(k =>
       k !== key && !(k === "enter" && (versuch || zustand.zerstoert)) && !(k === "card" && !istModul) && !(k === "readers" && istModul));
     context.gm = {
       zustand: state,
@@ -588,6 +589,12 @@ export class DatentraegerSheet extends JournalEntryPageHandlebarsSheet {
       });
     }
     klick("leser", () => oeffneLeserFenster());
+    // As Foundry's own edit button does it: in the journal's window, also when that one was popped out
+    klick("bearbeiten", () => {
+      const journal = page.parent?.sheet;
+      if (journal?.rendered && journal.renderChild) journal.renderChild(page.sheet);
+      else page.sheet.render({ force: true });
+    });
     klick("zeigen", () => zeigenDialog(page));
     klick("von-hand", () => vonHandDialog(page));
     klick("entschluesseln", () => entschluesseln(page));

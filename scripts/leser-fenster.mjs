@@ -16,7 +16,7 @@ export class LeserFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "datentraeger-leser",
     classes: ["datentraeger-leser", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Leser.Titel", icon: "fa-solid fa-glasses", resizable: true },
-    position: { width: 720, height: "auto" }
+    position: { width: 746, height: "auto" }
   };
 
   static PARTS = {

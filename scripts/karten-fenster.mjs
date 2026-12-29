@@ -18,7 +18,7 @@ export class KartenFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "datentraeger-karten",
     classes: ["datentraeger-karten", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Karten.Uebersicht.Titel", icon: "fa-solid fa-id-card", resizable: true },
-    position: { width: 720, height: "auto" }
+    position: { width: 746, height: "auto" }
   };
 
   static PARTS = {

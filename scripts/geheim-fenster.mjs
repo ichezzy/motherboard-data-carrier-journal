@@ -19,7 +19,7 @@ export class GeheimFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "datentraeger-geheim",
     classes: ["datentraeger-geheim", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Geheim.Name", icon: "fa-solid fa-key", resizable: true },
-    position: { width: 520, height: "auto" }
+    position: { width: 546, height: "auto" }
   };
 
   static PARTS = {

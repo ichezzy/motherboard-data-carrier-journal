@@ -4,6 +4,9 @@
  *
  *   node tools/kit.mjs <kit bundle.css> <kit tokens.json>
  *
+ * The kit's pictures (sheet metal, paper …) lie in materials/ beside its bundle.css.
+ * Those that the module's styles mention are copied to styles/materials/.
+ *
  * The kit's components are scoped to .mb-ui; here they are scoped to the
  * Data Carrier Journal's root class, the tokens are declared on it, and the
  * accent and fonts are set. Don't edit the generated file by hand: change the
@@ -23,12 +26,11 @@ const ROOT_CLASS = ".mdcj-ui";
 /**
  * The Data Carrier's accent is phosphor. Phosphor reads as text on every dark ground
  * (7.8:1 on mb-card), so it is also the "soft" accent. White on phosphor is only 1.8:1,
- * so filled buttons use the dark phosphor (white on it 5.2:1), and on the full phosphor
- * (hover) the text is dark: mb-accent-ink points at mb-bg.
+ * so filled buttons are phosphor enamel with dark text: mb-accent-ink points at mb-bg.
  */
 const ACCENT = {
   "mb-accent": "mb-phosphor", "mb-accent-dark": "mb-phosphor-dark", "mb-accent-soft": "mb-phosphor",
-  "mb-accent-ink": "mb-bg"
+  "mb-accent-ink": "mb-bg", "mb-enamel": "mb-phosphor-enamel"
 };
 /** Tokens the kit doesn't have yet, with the Data Carrier's stand-in values (none at the moment). */
 const STAND_INS = {};
@@ -86,4 +88,17 @@ ${lines.join("\n")}
 ${css}
 `;
 fs.writeFileSync(OUT, out);
+
+// The materials: only what one of the module's stylesheets uses
+const STYLES = path.join(ROOT, "styles");
+const from = path.join(path.dirname(path.resolve(bundlePath)), "materials");
+const to = path.join(STYLES, "materials");
+const used = new Set();
+for (const file of fs.readdirSync(STYLES).filter(f => f.endsWith(".css"))) {
+  for (const [, name] of fs.readFileSync(path.join(STYLES, file), "utf8").matchAll(/url\(["']?materials\/([\w.-]+)/g)) used.add(name);
+}
+fs.mkdirSync(to, { recursive: true });
+for (const name of used) fs.copyFileSync(path.join(from, name), path.join(to, name));
+for (const name of fs.readdirSync(to)) if (!used.has(name)) fs.rmSync(path.join(to, name));
+console.log(`Materials: ${[...used].sort().join(", ")}.`);
 console.log(`Wrote ${path.relative(ROOT, OUT)} (${tokens.color.tokens.length} colours, ${out.length} bytes).`);

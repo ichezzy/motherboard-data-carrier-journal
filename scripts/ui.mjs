@@ -74,7 +74,7 @@ export async function ask({ title, icon, img = "", question, note = "", yes, yes
   const antwort = await foundry.applications.api.DialogV2.confirm({
     window: { title, icon: `fa-solid ${icon}` },
     classes: DIALOG_CLASSES,
-    position: { width: 440 },
+    position: { width: 460 },
     content: dialogBody(`<div class="mdcj-ask">
       ${img ? `<img src="${escapeHtml(img)}" alt="">` : ""}
       <div><p class="mdcj-ask-question">${question}</p>${note ? `<p class="mb-desc">${note}</p>` : ""}</div>

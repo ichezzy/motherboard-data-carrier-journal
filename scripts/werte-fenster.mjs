@@ -25,7 +25,7 @@ export class WerteFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "datentraeger-werte",
     classes: ["datentraeger-werte", "mdcj-ui", "mb-gm"],
     window: { title: "DATENTRAEGER.Werte.Titel", icon: "fa-solid fa-hashtag", resizable: true },
-    position: { width: 580, height: "auto" }
+    position: { width: 606, height: "auto" }
   };
 
   static PARTS = {

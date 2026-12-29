@@ -362,7 +362,7 @@ export async function kartenDialog(page) {
   const lies = f => ({ level: Number(f.level.value), name: f.name.value, karte: f.karte?.value || null, umfang: f.umfang?.value ?? "seite" });
   const eingabe = await foundry.applications.api.DialogV2.wait({
     window: { title: F("DATENTRAEGER.Karten.Titel", { seite: page.name }), icon: "fa-solid fa-id-card" },
-    position: { width: 480 },
+    position: { width: 500 },
     classes: DIALOG_CLASSES,
     content,
     rejectClose: false,

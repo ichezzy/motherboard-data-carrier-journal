@@ -143,6 +143,7 @@
     "Ansicht": {
       "Als": "View as",
       "GmAlles": "GM",
+      "Bearbeiten": "Edit",
       "Leser": "Readers",
       "FuerAlle": "Play for Everyone",
       "StoppAlle": "Stop for Everyone",
@@ -200,10 +201,10 @@
       },
       "Fenster": {
         "Name": "Journal Window",
-        "Hint": "How the journal window looks while it shows a data carrier.",
-        "art": "By type (Anthanen Discs as hologram)",
-        "holo": "Always as hologram",
-        "normal": "Normal journal"
+        "Hint": "How the window of a journal with data carriers looks.",
+        "art": "Reading device (Anthanen Discs as hologram)",
+        "holo": "Reading device, always as hologram",
+        "normal": "Foundry's own window"
       },
       "Leser": {
         "Name": "Readers",
