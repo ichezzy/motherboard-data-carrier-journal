@@ -6,7 +6,7 @@ A Foundry VTT module for the *White Signal* campaign (Daggerheart by Foundryborn
 - Plain ES modules, no build step. Tests: `node --test`
 - Module ID `motherboard-data-carrier-journal`, page type `motherboard-data-carrier-journal.datentraeger`
 
-> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character, 0.7.1 lets CTC Modules type their text, 0.7.2 puts the Cordex level on the character sheet as a feature. 0.8 adds values the device fills in itself, like its serial number. See *Roadmap*.
+> **Work in progress.** 0.6 simplified the gap system (two carrier types, the same five gap categories), moved the frame to the shared Motherboard UI look and made unlocking automatic. 0.7.0 makes Anthanen Discs Cordex with a level per character, 0.7.1 lets CTC Modules type their text, 0.7.2 puts the Cordex level on the character sheet as a feature. 0.8 adds values the device fills in itself, like its serial number. 0.9 adds network and master cards with a window that manages them. 0.10 rebuilds every window: one button for the next step, and the look of a device put together in Ferrond. See *Roadmap*.
 
 ## Installation
 
@@ -26,7 +26,7 @@ Then enable *Motherboard: Data Carrier Journal* in your world.
 
 **View:** Each player sees the page the way their character can read it. The GM sees everything highlighted (tooltip: gap and readers) and gets a tag above the screen. It says where things stand (who can open the page, what the roll did, its cost or hint) and has one filled button for the next click: **Create Loot Item** while nobody can open the page, then **Enter Result…** for a roll at the table. Below it: *View as* a player (an open eye can open the page), **Show to Players…** (a ladder of the five results with how many passages each opens, suggested from the last Duality roll in chat; **Only Set Result** changes the result without opening the page), **Access Card…** on modules, **Readers** on Anthanen Discs, **Reset**.
 
-**Look:** Each type has its own animated skin – a module types its text character by character, in bursts like incoming data; the journal window can turn into a hologram (setting *Journal Window*). *Motion* turns animations off.
+**Look:** Each type has its own animated skin – a module types its text character by character, in bursts like incoming data; a journal with data carriers opens as a reading device with a lit key per page, Anthanen Discs as a hologram. The setting *Journal Window* brings Foundry's own window back. *Motion* turns animations off.
 
 **Audio (Anthanen Discs):** Everyone can play it in the window, with a quiet noise bed underneath. The GM can *Play for Everyone*.
 
@@ -141,4 +141,5 @@ node tools/cordex-vorschau.mjs     # all Cordex glyphs as HTML
    ✔ **0.7.2:** compendium *Motherboard: Cordex* with the feature Cordex (Level 1–3), kept on every character automatically; frame on the extended Motherboard UI kit
 6. ✔ **0.8 – Values:** ✔ **0.8.0:** `{{#serial}}` and `{{#name}}`, a serial number per CTC Module, world values in the *Values* window, an *Insert Value* button, the serial number on access cards
 7. ✔ **0.9 – Access cards 2:** ✔ **0.9.0:** `{{#reader}}`, the text editor keeps its height, one card for several modules, network cards and master cards, a header with serial number and Cyware on modules, *Insufficient Permissions* as the locked default, the kit's round 2 (buttons keep their look next to Carolingian UI), the *Access Cards* window with blocking · ✔ **0.9.1:** the kit's round 2b (form rows, file picker and text weight hold up next to Carolingian UI) · ✔ **0.9.2:** a dice next to *Serial Number* rolls one no other module has · ✔ **0.9.3:** the module's styles load without a cascade layer, so windows, buttons and fields really keep their look next to Carolingian UI
-8. Later: text from audio (forced alignment), gaps in the audio per listener
+8. ✔ **0.10 – Windows:** ✔ **0.10.0:** one key for players under the screen, a tag that shows the GM the next click, picking a carrier up first and reading it later, dialogs that show what will happen, writing on the carrier's own screen with gaps in colour, cards drawn as the cards they are, the journal as a reading device; sheet metal, keys, lamps and dark paper from the kit's rounds 3 to 5
+9. Later: text from audio (forced alignment), gaps in the audio per listener
